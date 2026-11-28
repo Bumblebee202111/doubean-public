@@ -8,13 +8,14 @@ import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage
 import com.github.bumblebee202111.doubean.model.common.FeedContent
 import com.github.bumblebee202111.doubean.model.common.FeedItem
 import kotlinx.coroutines.flow.firstOrNull
+import java.util.concurrent.ConcurrentHashMap
 
 class TimelinePagingSource(
     private val apiService: FeedApiService,
     private val preferenceStorage: PreferenceStorage,
 ) : PagingSource<String, FeedItem<FeedContent>>() {
 
-    private val seenUids = mutableSetOf<String>()
+    private val seenUids = ConcurrentHashMap.newKeySet<String>()
 
     override suspend fun load(params: LoadParams<String>): LoadResult<String, FeedItem<FeedContent>> {
         return safePagingLoad {
@@ -31,7 +32,6 @@ class TimelinePagingSource(
             val feedItems = response.toFeedItems()
 
             if (maxId == null) {
-                seenUids.clear()
                 feedItems.firstOrNull()?.let { firstItem ->
                     preferenceStorage.setTimelineLastVisitId(firstItem.uid)
                 }

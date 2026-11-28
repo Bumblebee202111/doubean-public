@@ -6,6 +6,7 @@ import com.github.bumblebee202111.doubean.core.network.api.SubjectApiService
 import com.github.bumblebee202111.doubean.core.network.model.toSubjectWithRankAndInterest
 import com.github.bumblebee202111.doubean.data.paging.safePagingLoad
 import com.github.bumblebee202111.doubean.model.subject.SubjectWithRankAndInterest
+import java.util.concurrent.ConcurrentHashMap
 
 class SubjectCollectionItemPagingSource(
     private val apiService: SubjectApiService,
@@ -13,7 +14,7 @@ class SubjectCollectionItemPagingSource(
     private val onFirstPageLoaded: () -> Unit = {},
 ) : PagingSource<Int, SubjectWithRankAndInterest<*>>() {
 
-    private val seenIdsByStart = mutableMapOf<Int, Set<String>>()
+    private val seenIds = ConcurrentHashMap.newKeySet<String>()
 
     override fun getRefreshKey(state: PagingState<Int, SubjectWithRankAndInterest<*>>): Int? {
         return state.anchorPosition?.let { anchorPosition ->
@@ -43,18 +44,9 @@ class SubjectCollectionItemPagingSource(
                 onFirstPageLoaded()
             }
 
-            val previouslySeenIds = seenIdsByStart
-                .filterKeys { it != start }
-                .values
-                .flatten()
-                .toHashSet()
-
             val deduplicatedItems = response.items
                 .mapIndexed { index, item -> item.toSubjectWithRankAndInterest(start + index + 1) }
-                .distinctBy { it.subject.id }
-                .filter { it.subject.id !in previouslySeenIds }
-
-            seenIdsByStart[start] = deduplicatedItems.mapTo(mutableSetOf()) { it.subject.id }
+                .filter { seenIds.add(it.subject.id) }
 
             LoadResult.Page(
                 data = deduplicatedItems,
@@ -63,5 +55,4 @@ class SubjectCollectionItemPagingSource(
             )
         }
     }
-
 }

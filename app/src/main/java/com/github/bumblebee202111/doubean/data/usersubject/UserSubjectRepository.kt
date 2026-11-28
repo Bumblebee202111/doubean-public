@@ -2,7 +2,6 @@ package com.github.bumblebee202111.doubean.data.usersubject
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import androidx.paging.map
 import com.github.bumblebee202111.doubean.core.network.api.SubjectApiService
 import com.github.bumblebee202111.doubean.core.network.api.UserApiService
 import com.github.bumblebee202111.doubean.core.network.model.NetworkUserProfileSubjects
@@ -13,7 +12,6 @@ import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectWi
 import com.github.bumblebee202111.doubean.core.network.model.toMySubjects
 import com.github.bumblebee202111.doubean.core.network.model.toNetworkSubjectType
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
-import com.github.bumblebee202111.doubean.data.paging.UserSubjectInterestItemPagingSource
 import com.github.bumblebee202111.doubean.data.subject.toNetworkStatus
 import com.github.bumblebee202111.doubean.data.subject.toSubjectInterestWithUserList
 import com.github.bumblebee202111.doubean.model.AppResult
@@ -24,7 +22,6 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestWithUserList
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.model.subject.SubjectWithInterest
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -60,7 +57,7 @@ class UserSubjectRepository @Inject constructor(
                     onTotalFetched = onTotalFetched,
                 )
             }
-        ).flow.map { pagingData -> pagingData.map(NetworkSubjectInterestWithSubject::toSubjectWithInterest) }
+        ).flow
 
 
     suspend fun addSubjectToInterests(
