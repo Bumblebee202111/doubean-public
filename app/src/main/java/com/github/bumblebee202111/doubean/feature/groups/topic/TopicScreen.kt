@@ -198,6 +198,15 @@ fun TopicScreen(
     }
 
     val isRefreshingComments = allCommentLazyPagingItems.loadState.refresh is LoadState.Loading
+    val isRefreshing = topicResult is CachedAppResult.Loading || isRefreshingComments
+    val displayTopic = remember(topicResult) {
+        when (topicResult) {
+            is CachedAppResult.Success -> topicResult.data
+            is CachedAppResult.Loading -> topicResult.cache?.takeIf { it.content != null }
+            is CachedAppResult.Error -> topicResult.cache?.takeIf { it.content != null }
+            null -> null
+        }
+    }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
@@ -220,23 +229,11 @@ fun TopicScreen(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { innerPadding ->
-        when (topicResult) {
-            is CachedAppResult.Loading, null -> {
-                FullScreenLoadingIndicator(contentPadding = innerPadding)
-            }
-
-            is CachedAppResult.Error -> {
-                FullScreenErrorWithRetry(
-                    message = topicResult.error.asUiMessage().getString(),
-                    onRetryClick = onRefresh,
-                    contentPadding = innerPadding
-                )
-            }
-
-            is CachedAppResult.Success -> {
-                val topic = topicResult.data
+        when {
+            displayTopic != null -> {
+                val topic = displayTopic
                 PullToRefreshBox(
-                    isRefreshing = isRefreshingComments,
+                    isRefreshing = isRefreshing,
                     onRefresh = onRefresh,
                     modifier = Modifier
                         .padding(
@@ -276,58 +273,70 @@ fun TopicScreen(
                             )
                         }
 
-                            item(
-                                key = "CommentActions",
-                                contentType = "CommentActions"
-                            ) {
-                                TopicCommentActions(
-                                    shouldShowSpinner = shouldShowSpinner,
-                                    commentSortBy = commentSortBy,
-                                    updateCommentSortBy = updateCommentSortBy,
-                                    authorOnlyMode = authorOnlyMode,
-                                    updateAuthorOnlyMode = updateAuthorOnlyMode
+                        item(
+                            key = "CommentActions",
+                            contentType = "CommentActions"
+                        ) {
+                            TopicCommentActions(
+                                shouldShowSpinner = shouldShowSpinner,
+                                commentSortBy = commentSortBy,
+                                updateCommentSortBy = updateCommentSortBy,
+                                authorOnlyMode = authorOnlyMode,
+                                updateAuthorOnlyMode = updateAuthorOnlyMode
+                            )
+                        }
+                        when (commentSortBy) {
+                            TopicCommentSortBy.POPULAR -> {
+                                popularComments(
+                                    comments = popularComments,
+                                    topic = topic,
+                                    onUserClick = onUserClick,
+                                    onImageClick = onImageClick
                                 )
                             }
-                            when (commentSortBy) {
-                                TopicCommentSortBy.POPULAR -> {
-                                    popularComments(
-                                        comments = popularComments,
-                                        topic = topic,
-                                        onUserClick = onUserClick,
-                                        onImageClick = onImageClick
-                                    )
-                                }
 
-                                TopicCommentSortBy.ALL -> {
-                                    if (authorOnlyMode && allCommentLazyPagingItems.itemCount == 0 && allCommentLazyPagingItems.loadState.refresh is LoadState.NotLoading) {
-                                        item {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(32.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = stringResource(R.string.empty_author_comments_list),
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
+                            TopicCommentSortBy.ALL -> {
+                                if (authorOnlyMode && allCommentLazyPagingItems.itemCount == 0 && allCommentLazyPagingItems.loadState.refresh is LoadState.NotLoading) {
+                                    item {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(32.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.empty_author_comments_list),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                         }
                                     }
-                                    allComments(
-                                        comments = allCommentLazyPagingItems,
-                                        topic = topic,
-                                        onUserClick = onUserClick,
-                                        onImageClick = onImageClick
-                                    )
                                 }
+                                allComments(
+                                    comments = allCommentLazyPagingItems,
+                                    topic = topic,
+                                    onUserClick = onUserClick,
+                                    onImageClick = onImageClick
+                                )
                             }
                         }
                     }
                 }
             }
+
+            topicResult is CachedAppResult.Error -> {
+                FullScreenErrorWithRetry(
+                    message = topicResult.error.asUiMessage().getString(),
+                    onRetryClick = onRefresh,
+                    contentPadding = innerPadding
+                )
+            }
+
+            else -> {
+                FullScreenLoadingIndicator(contentPadding = innerPadding)
+            }
         }
+    }
 
     val commentCount = remember(
         commentSortBy,

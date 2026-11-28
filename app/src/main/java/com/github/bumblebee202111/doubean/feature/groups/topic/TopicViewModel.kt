@@ -10,6 +10,7 @@ import com.github.bumblebee202111.doubean.data.doulist.DouListRepository
 import com.github.bumblebee202111.doubean.data.group.GroupTopicRepository
 import com.github.bumblebee202111.doubean.data.itemdoulist.ItemDouListRepository
 import com.github.bumblebee202111.doubean.model.AppResult
+import com.github.bumblebee202111.doubean.model.CachedAppResult
 import com.github.bumblebee202111.doubean.model.common.CollectType
 import com.github.bumblebee202111.doubean.model.data
 import com.github.bumblebee202111.doubean.model.doulist.ItemDouList
@@ -26,11 +27,13 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
 @HiltViewModel(assistedFactory = TopicViewModel.Factory::class)
 class TopicViewModel @AssistedInject constructor(
     val authRepository: AuthRepository,
@@ -51,7 +54,7 @@ class TopicViewModel @AssistedInject constructor(
 
     val popularComments = commentsDataResult
         .flatMapLatest { it.popularComments }
-        .stateInUi(emptyList())
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     val allComments = commentsDataResult
         .flatMapLatest { it.allCommentsPagingData }
@@ -61,17 +64,21 @@ class TopicViewModel @AssistedInject constructor(
         MutableStateFlow(TopicCommentSortBy.ALL)
     val commentsSortBy = _commentsSortBy.asStateFlow()
 
-    val shouldShowSpinner = popularComments.map { it.isNotEmpty() }.stateInUi(false)
+    val shouldShowSpinner = popularComments
+        .map { it.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val retryTrigger = MutableStateFlow(0)
 
     val topicResult = retryTrigger.flatMapLatest {
-        topicRepository.getTopic(topicId, spmId)
-    }.stateInUi()
-
-    val topic = topicResult.map {
-        it?.data
-    }.stateInUi()
+        var errorShown = false
+        topicRepository.getTopic(topicId, spmId).onEach { result ->
+            if (result is CachedAppResult.Error && result.cache?.content != null && !errorShown) {
+                errorShown = true
+                snackbarManager.showMessage(result.error.asUiMessage())
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     val isLoggedIn = authRepository.isLoggedIn().stateInUi(false)
 
@@ -130,8 +137,8 @@ class TopicViewModel @AssistedInject constructor(
     }
 
     val shouldShowPhotoList =
-        topic.map { it?.content?.contains("image-container") == false }
-            .stateInUi()
+        topicResult.map { it?.data?.content?.contains("image-container") == false }
+            .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun updateCommentsSortBy(commentSortBy: TopicCommentSortBy) {
         _commentsSortBy.value = commentSortBy

@@ -7,6 +7,8 @@ import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage
 import com.github.bumblebee202111.doubean.model.theme.ThemeMode
 import com.github.bumblebee202111.doubean.ui.stateInUi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -14,21 +16,42 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val preferenceStorage: PreferenceStorage,
     private val authRepository: AuthRepository,
-) :
-    ViewModel() {
-    val enableNotifications =
-        preferenceStorage.preferToReceiveNotifications.stateInUi()
-    val themeMode = preferenceStorage.themeMode.stateInUi()
-    val useDynamicColor = preferenceStorage.useDynamicColor.stateInUi()
-    val startupTab = preferenceStorage.startupTab.stateInUi()
-    val visibleTabs = preferenceStorage.visibleTabs.stateInUi()
-    val autoImportSessionAtStartup =
-        preferenceStorage.preferToAutoImportSessionAtStartup.stateInUi()
-    val isLoggedIn = authRepository.isLoggedIn().stateInUi()
+) : ViewModel() {
+
+    private data class CoreSettings(
+        val enableNotifications: Boolean,
+        val themeMode: ThemeMode,
+        val useDynamicColor: Boolean,
+        val startupTab: String,
+    )
+
+    val uiState: StateFlow<SettingsUiState?> = combine(
+        combine(
+            preferenceStorage.preferToReceiveNotifications,
+            preferenceStorage.themeMode,
+            preferenceStorage.useDynamicColor,
+            preferenceStorage.startupTab,
+            ::CoreSettings,
+        ),
+        preferenceStorage.visibleTabs,
+        preferenceStorage.preferToAutoImportSessionAtStartup,
+        authRepository.isLoggedIn(),
+    ) { core, visibleTabs, autoImportSessionAtStartup, isLoggedIn ->
+        SettingsUiState(
+            enableNotifications = core.enableNotifications,
+            themeMode = core.themeMode,
+            useDynamicColor = core.useDynamicColor,
+            startupTab = core.startupTab,
+            visibleTabs = visibleTabs,
+            autoImportSessionAtStartup = autoImportSessionAtStartup,
+            isLoggedIn = isLoggedIn,
+        )
+    }.stateInUi()
 
     fun toggleEnableNotifications() {
+        val current = uiState.value?.enableNotifications ?: return
         viewModelScope.launch {
-            preferenceStorage.preferToReceiveNotifications(!enableNotifications.value!!)
+            preferenceStorage.preferToReceiveNotifications(!current)
         }
     }
 
@@ -37,7 +60,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun toggleUseDynamicColor() {
-        val current = useDynamicColor.value ?: return
+        val current = uiState.value?.useDynamicColor ?: return
         viewModelScope.launch { preferenceStorage.setUseDynamicColor(!current) }
     }
 
@@ -50,11 +73,10 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun toggleAutoImportSessionAtStartup() {
-        val oldValue = autoImportSessionAtStartup.value ?: return
+        val current = uiState.value?.autoImportSessionAtStartup ?: return
         viewModelScope.launch {
-            preferenceStorage.preferToAutoImportSessionAtStartup(!oldValue)
+            preferenceStorage.preferToAutoImportSessionAtStartup(!current)
         }
-
     }
 
     fun logout() {

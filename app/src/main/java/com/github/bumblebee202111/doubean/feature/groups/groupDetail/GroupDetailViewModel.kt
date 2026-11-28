@@ -9,7 +9,6 @@ import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.CachedAppResult
 import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferences
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
-import com.github.bumblebee202111.doubean.ui.stateInUi
 import com.github.bumblebee202111.doubean.ui.util.asUiMessage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -47,7 +46,7 @@ class GroupDetailViewModel @AssistedInject constructor(
     private val notificationPreferences =
         groupRepository.getGroupNotificationPreferences(groupId)
     private val defaultNotificationPreferences =
-        preferenceStorage.defaultGroupNotificationPreferences.stateInUi()
+        preferenceStorage.defaultGroupNotificationPreferences
 
     init {
         observeCombinedData()

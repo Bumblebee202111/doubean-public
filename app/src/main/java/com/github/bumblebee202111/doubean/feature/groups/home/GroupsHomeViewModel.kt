@@ -1,6 +1,7 @@
 package com.github.bumblebee202111.doubean.feature.groups.home
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.github.bumblebee202111.doubean.data.auth.AuthRepository
 import com.github.bumblebee202111.doubean.data.group.GroupRepository
 import com.github.bumblebee202111.doubean.data.group.GroupTopicRepository
@@ -14,12 +15,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -33,19 +36,21 @@ class GroupsHomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val joinedGroupsRetryTrigger = MutableStateFlow(0)
-    val joinedGroupsUiState = combine(
+    val joinedGroupsUiState: StateFlow<JoinedGroupsUiState> = combine(
         authRepository.loggedInUserId,
         joinedGroupsRetryTrigger
     ) { userId, _ -> userId }.flatMapLatest { userId ->
         when (userId) {
             null -> flowOf(JoinedGroupsUiState(isLoading = false))
-            else ->
+            else -> {
+                var errorShown = false
                 userGroupRepository.getUserJoinedGroups(userId).map { result ->
                     when (result) {
                         is CachedAppResult.Error -> {
                             val errorMessage = result.error.asUiMessage()
                             val hasCache = !result.cache.isNullOrEmpty()
-                            if (hasCache) {
+                            if (hasCache && !errorShown) {
+                                errorShown = true
                                 snackbarManager.showMessage(errorMessage)
                             }
                             JoinedGroupsUiState(
@@ -64,8 +69,9 @@ class GroupsHomeViewModel @Inject constructor(
                         }
                     }
                 }
+            }
         }
-    }.stateInUi(JoinedGroupsUiState())
+    }.stateIn(viewModelScope, SharingStarted.Lazily, JoinedGroupsUiState())
 
     val pinnedTabs =
         groupRepository.getPinnedTabs().stateInUi()
@@ -74,7 +80,6 @@ class GroupsHomeViewModel @Inject constructor(
 
     private val dayRankingRetryTrigger = MutableStateFlow(0)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val dayRankingUiState: StateFlow<DayRankingUiState> = combine(
         isLoggedIn,
         dayRankingRetryTrigger
@@ -95,45 +100,49 @@ class GroupsHomeViewModel @Inject constructor(
                 }
             }
         }
-    }.stateInUi(DayRankingUiState.Loading)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, DayRankingUiState.Loading)
 
     private val recentTopicsFeedRetryTrigger = MutableStateFlow(0)
-    val recentTopicsFeedUiState = combine(
+    val recentTopicsFeedUiState: StateFlow<RecentTopicsFeedUiState> = combine(
         isLoggedIn,
         recentTopicsFeedRetryTrigger
     ) { isLoggedIn, _ -> isLoggedIn }.flatMapLatest { isLoggedIn ->
         when (isLoggedIn) {
-            true -> topicRepository.getRecentTopicsFeed()
-                .map { result ->
-                    when (result) {
-                        is CachedAppResult.Loading -> RecentTopicsFeedUiState(
-                            isLoading = true,
-                            topics = result.cache
-                        )
+            true -> {
+                var errorShown = false
+                topicRepository.getRecentTopicsFeed()
+                    .map { result ->
+                        when (result) {
+                            is CachedAppResult.Loading -> RecentTopicsFeedUiState(
+                                isLoading = true,
+                                topics = result.cache
+                            )
 
-                        is CachedAppResult.Error -> {
-                            val errorMessage = result.error.asUiMessage()
-                            val hasCache = !result.cache.isNullOrEmpty()
-                            if (hasCache) {
-                                snackbarManager.showMessage(errorMessage)
+                            is CachedAppResult.Error -> {
+                                val errorMessage = result.error.asUiMessage()
+                                val hasCache = !result.cache.isNullOrEmpty()
+                                if (hasCache && !errorShown) {
+                                    errorShown = true
+                                    snackbarManager.showMessage(errorMessage)
+                                }
+                                RecentTopicsFeedUiState(
+                                    isLoading = false,
+                                    topics = result.cache,
+                                    errorMessage = if (hasCache) null else errorMessage
+                                )
                             }
-                            RecentTopicsFeedUiState(
+
+                            is CachedAppResult.Success -> RecentTopicsFeedUiState(
                                 isLoading = false,
-                                topics = result.cache,
-                                errorMessage = if (hasCache) null else errorMessage
+                                topics = result.data
                             )
                         }
-
-                        is CachedAppResult.Success -> RecentTopicsFeedUiState(
-                            isLoading = false,
-                            topics = result.data
-                        )
                     }
-                }
+            }
 
             false -> flowOf(RecentTopicsFeedUiState(isLoading = false, topics = null))
         }
-    }.stateInUi(RecentTopicsFeedUiState(isLoading = true))
+    }.stateIn(viewModelScope, SharingStarted.Lazily, RecentTopicsFeedUiState(isLoading = true))
 
     fun retryJoinedGroups() {
         joinedGroupsRetryTrigger.value++
@@ -147,4 +156,3 @@ class GroupsHomeViewModel @Inject constructor(
         dayRankingRetryTrigger.value++
     }
 }
-

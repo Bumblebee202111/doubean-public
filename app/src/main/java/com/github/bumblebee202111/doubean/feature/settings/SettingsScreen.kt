@@ -52,21 +52,9 @@ fun SettingsScreen(
     onLoginClick: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val enableNotifications by viewModel.enableNotifications.collectAsStateWithLifecycle()
-    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-    val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
-    val startupTab by viewModel.startupTab.collectAsStateWithLifecycle()
-    val visibleTabs by viewModel.visibleTabs.collectAsStateWithLifecycle()
-    val autoImportSessionAtStartup by viewModel.autoImportSessionAtStartup.collectAsStateWithLifecycle()
-    val isLoggedIn by viewModel.isLoggedIn.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     SettingsScreen(
-        enableNotifications = enableNotifications,
-        themeMode = themeMode,
-        useDynamicColor = useDynamicColor,
-        startupTab = startupTab,
-        visibleTabs = visibleTabs,
-        autoImportSessionAtStartup = autoImportSessionAtStartup,
-        isLoggedIn = isLoggedIn,
+        uiState = uiState,
         onBackClick = onBackClick,
         setThemeMode = viewModel::setThemeMode,
         toggleUseDynamicColor = viewModel::toggleUseDynamicColor,
@@ -83,13 +71,7 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    enableNotifications: Boolean?,
-    themeMode: ThemeMode?,
-    useDynamicColor: Boolean?,
-    startupTab: String?,
-    visibleTabs: Set<String>?,
-    autoImportSessionAtStartup: Boolean?,
-    isLoggedIn: Boolean?,
+    uiState: SettingsUiState?,
     onBackClick: () -> Unit,
     setThemeMode: (ThemeMode) -> Unit,
     toggleUseDynamicColor: () -> Unit,
@@ -114,8 +96,7 @@ fun SettingsScreen(
         )
     }
 
-    
-    if (showThemeModeDialog && themeMode != null) {
+    if (showThemeModeDialog && uiState != null) {
         AlertDialog(
             onDismissRequest = { showThemeModeDialog = false },
             title = { Text(stringResource(R.string.pref_title_theme_mode)) },
@@ -132,7 +113,7 @@ fun SettingsScreen(
                                 }
                                 .padding(vertical = 12.dp)
                         ) {
-                            RadioButton(selected = mode == themeMode, onClick = null)
+                            RadioButton(selected = mode == uiState.themeMode, onClick = null)
                             Text(
                                 stringResource(mode.labelResId()),
                                 modifier = Modifier.padding(start = 16.dp)
@@ -149,8 +130,8 @@ fun SettingsScreen(
         )
     }
 
-    if (showStartupTabDialog && startupTab != null && visibleTabs != null) {
-        val availableTabs = TopLevelDestination.entries.filter { it.name in visibleTabs }
+    if (showStartupTabDialog && uiState != null) {
+        val availableTabs = TopLevelDestination.entries.filter { it.name in uiState.visibleTabs }
         AlertDialog(
             onDismissRequest = { showStartupTabDialog = false },
             title = { Text(stringResource(R.string.pref_title_startup_tab)) },
@@ -167,7 +148,7 @@ fun SettingsScreen(
                                 }
                                 .padding(vertical = 12.dp)
                         ) {
-                            RadioButton(selected = tab.name == startupTab, onClick = null)
+                            RadioButton(selected = tab.name == uiState.startupTab, onClick = null)
                             Text(
                                 stringResource(tab.labelResId),
                                 modifier = Modifier.padding(start = 16.dp)
@@ -184,8 +165,8 @@ fun SettingsScreen(
         )
     }
 
-    if (showVisibleTabsDialog && visibleTabs != null) {
-        var selectedTabs by remember(visibleTabs) { mutableStateOf(visibleTabs) }
+    if (showVisibleTabsDialog && uiState != null) {
+        var selectedTabs by remember(uiState.visibleTabs) { mutableStateOf(uiState.visibleTabs) }
         AlertDialog(
             onDismissRequest = { showVisibleTabsDialog = false },
             title = { Text(stringResource(R.string.pref_title_visible_tabs)) },
@@ -247,44 +228,40 @@ fun SettingsScreen(
         }
     ) { innerPadding ->
         val context = LocalContext.current
-        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = innerPadding) {
+        if (uiState != null) {
+            LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = innerPadding) {
 
-            
-            item {
-                PreferenceCategoryHeader(title = stringResource(R.string.pref_cat_title_appearance))
-            }
-            if (themeMode != null) {
+                item {
+                    PreferenceCategoryHeader(title = stringResource(R.string.pref_cat_title_appearance))
+                }
                 item {
                     ClickablePreferenceItem(
                         title = stringResource(R.string.pref_title_theme_mode),
-                        summary = stringResource(themeMode.labelResId()),
+                        summary = stringResource(uiState.themeMode.labelResId()),
                         onClick = { showThemeModeDialog = true }
                     )
                 }
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && useDynamicColor != null) {
-                item {
-                    SwitchPreferenceItem(
-                        title = stringResource(R.string.pref_title_dynamic_color),
-                        summary = stringResource(R.string.pref_summary_dynamic_color),
-                        checked = useDynamicColor,
-                        onCheckedChange = { toggleUseDynamicColor() }
-                    )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    item {
+                        SwitchPreferenceItem(
+                            title = stringResource(R.string.pref_title_dynamic_color),
+                            summary = stringResource(R.string.pref_summary_dynamic_color),
+                            checked = uiState.useDynamicColor,
+                            onCheckedChange = { toggleUseDynamicColor() }
+                        )
+                    }
                 }
-            }
 
-            item {
-                PreferenceDivider()
-            }
+                item {
+                    PreferenceDivider()
+                }
 
-            
-            item {
-                PreferenceCategoryHeader(title = stringResource(R.string.pref_title_navigation))
-            }
-            if (startupTab != null && visibleTabs != null) {
+                item {
+                    PreferenceCategoryHeader(title = stringResource(R.string.pref_title_navigation))
+                }
                 item {
                     val currentTabLabel =
-                        TopLevelDestination.entries.find { it.name == startupTab }?.labelResId
+                        TopLevelDestination.entries.find { it.name == uiState.startupTab }?.labelResId
                     ClickablePreferenceItem(
                         title = stringResource(R.string.pref_title_startup_tab),
                         summary = currentTabLabel?.let { stringResource(it) } ?: "",
@@ -296,28 +273,25 @@ fun SettingsScreen(
                         title = stringResource(R.string.pref_title_visible_tabs),
                         summary = stringResource(
                             R.string.pref_summary_visible_tabs_count,
-                            visibleTabs.size
+                            uiState.visibleTabs.size
                         ),
                         onClick = { showVisibleTabsDialog = true }
                     )
                 }
-            }
 
-            item {
-                PreferenceDivider()
-            }
+                item {
+                    PreferenceDivider()
+                }
 
-            
-            item {
-                PreferenceCategoryHeader(title = stringResource(R.string.pref_cat_title_notifications))
-            }
-            if (enableNotifications != null) {
+                item {
+                    PreferenceCategoryHeader(title = stringResource(R.string.pref_cat_title_notifications))
+                }
                 item {
                     val showWarning = !checkNotificationPermission(context)
 
                     SwitchPreferenceItem(
                         title = stringResource(R.string.enable_notifications_title),
-                        checked = enableNotifications,
+                        checked = uiState.enableNotifications,
                         onCheckedChange = { toggleEnableNotifications() },
                         summary = if (showWarning) {
                             stringResource(
@@ -330,103 +304,95 @@ fun SettingsScreen(
                         onInfoClick = { showNotificationInfoDialog = true }
                     )
                 }
-            }
-            item {
-                ClickablePreferenceItem(
-                    title = stringResource(R.string.group_default_notification_preferences_settings_title),
-                    onClick = onGroupDefaultNotificationsPreferencesSettingsClick
-                )
-            }
+                item {
+                    ClickablePreferenceItem(
+                        title = stringResource(R.string.group_default_notification_preferences_settings_title),
+                        onClick = onGroupDefaultNotificationsPreferencesSettingsClick
+                    )
+                }
 
-            item {
-                PreferenceDivider()
-            }
+                item {
+                    PreferenceDivider()
+                }
 
-            
-            item {
-                PreferenceCategoryHeader(stringResource(R.string.title_account_and_session))
-            }
-
-            if (autoImportSessionAtStartup != null) {
+                item {
+                    PreferenceCategoryHeader(stringResource(R.string.title_account_and_session))
+                }
                 item {
                     SwitchPreferenceItem(
                         title = stringResource(R.string.settings_auto_import_title),
                         summary = stringResource(R.string.settings_auto_import_summary),
-                        checked = autoImportSessionAtStartup,
+                        checked = uiState.autoImportSessionAtStartup,
                         onCheckedChange = { toggleAutoImportSessionAtStartup() }
                     )
                 }
-            }
 
-            if (isLoggedIn == false) {
-                item {
-                    ClickablePreferenceItem(
-                        title = stringResource(R.string.settings_open_login_screen),
-                        onClick = onLoginClick
-                    )
+                if (!uiState.isLoggedIn) {
+                    item {
+                        ClickablePreferenceItem(
+                            title = stringResource(R.string.settings_open_login_screen),
+                            onClick = onLoginClick
+                        )
+                    }
                 }
-            }
 
-            item {
-                PreferenceDivider()
-            }
-
-            
-            item {
-                PreferenceCategoryHeader(title = stringResource(R.string.about_header))
-            }
-            item {
-                ClickablePreferenceItem(
-                    title = stringResource(R.string.app_version_title),
-                    summary = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                    onClick = {
-                        OpenInUtils.viewInActivity(
-                            context,
-                            "https:
-                        )
-                    }
-                )
-            }
-            item {
-                ClickablePreferenceItem(
-                    title = stringResource(R.string.app_author_title),
-                    summary = stringResource(R.string.app_author),
-                    onClick = {
-                        OpenInUtils.viewInActivity(
-                            context,
-                            "https:
-                        )
-                    }
-                )
-            }
-            item {
-                ClickablePreferenceItem(
-                    title = stringResource(R.string.send_feedback_title),
-                    onClick = {
-                        OpenInUtils.viewInActivity(
-                            context,
-                            "https:
-                        )
-                    }
-                )
-            }
-
-            if (isLoggedIn == true) {
                 item {
                     PreferenceDivider()
                 }
+
                 item {
-                    DangerButtonPreferenceItem(
-                        title = stringResource(R.string.settings_logout_button),
-                        onClick = logout
+                    PreferenceCategoryHeader(title = stringResource(R.string.about_header))
+                }
+                item {
+                    ClickablePreferenceItem(
+                        title = stringResource(R.string.app_version_title),
+                        summary = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                        onClick = {
+                            OpenInUtils.viewInActivity(
+                                context,
+                                "https:
+                            )
+                        }
+                    )
+                }
+                item {
+                    ClickablePreferenceItem(
+                        title = stringResource(R.string.app_author_title),
+                        summary = stringResource(R.string.app_author),
+                        onClick = {
+                            OpenInUtils.viewInActivity(
+                                context,
+                                "https:
+                            )
+                        }
+                    )
+                }
+                item {
+                    ClickablePreferenceItem(
+                        title = stringResource(R.string.send_feedback_title),
+                        onClick = {
+                            OpenInUtils.viewInActivity(
+                                context,
+                                "https:
+                            )
+                        }
                     )
                 }
 
+                if (uiState.isLoggedIn) {
+                    item {
+                        PreferenceDivider()
+                    }
+                    item {
+                        DangerButtonPreferenceItem(
+                            title = stringResource(R.string.settings_logout_button),
+                            onClick = logout
+                        )
+                    }
+                }
             }
-
         }
     }
-
 }
 
 private fun checkNotificationPermission(context: Context): Boolean {

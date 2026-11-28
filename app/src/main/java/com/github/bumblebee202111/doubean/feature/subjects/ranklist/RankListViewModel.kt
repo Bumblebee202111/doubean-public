@@ -8,6 +8,7 @@ import com.github.bumblebee202111.doubean.data.auth.AuthRepository
 import com.github.bumblebee202111.doubean.data.subject.SubjectCollectionRepository
 import com.github.bumblebee202111.doubean.data.usersubject.UserSubjectRepository
 import com.github.bumblebee202111.doubean.model.AppResult
+import com.github.bumblebee202111.doubean.model.subject.SubjectCollection
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectWithInterest
 import com.github.bumblebee202111.doubean.model.subject.SubjectWithRankAndInterest
@@ -18,11 +19,10 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -35,12 +35,8 @@ class RankListViewModel @AssistedInject constructor(
     @Assisted val collectionId: String,
 ) : ViewModel() {
 
-    private val retryTrigger = MutableStateFlow(0)
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val rankListResult = retryTrigger.flatMapLatest {
-        flow { emit(subjectCollectionRepository.getSubjectCollection(collectionId)) }
-    }
+    private val rankListResult = MutableStateFlow<AppResult<SubjectCollection>?>(null)
+    private var loadJob: Job? = null
 
     private val updatedItems = MutableStateFlow(listOf<SubjectWithInterest<*>>())
     val itemsPagingData =
@@ -57,11 +53,12 @@ class RankListViewModel @AssistedInject constructor(
 
     private val isLoggedIn = authRepository.isLoggedIn()
 
-    val rankListUiState = combine(
+    val rankListUiState: StateFlow<RankListUiState> = combine(
         rankListResult,
         isLoggedIn
     ) { rankListResult, isLoggedIn ->
         when (rankListResult) {
+            null -> RankListUiState.Loading
             is AppResult.Success -> {
                 RankListUiState.Success(
                     rankList = rankListResult.data,
@@ -74,6 +71,18 @@ class RankListViewModel @AssistedInject constructor(
             }
         }
     }.stateInUi(RankListUiState.Loading)
+
+    init {
+        loadRankList()
+    }
+
+    private fun loadRankList() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            rankListResult.value = null
+            rankListResult.value = subjectCollectionRepository.getSubjectCollection(collectionId)
+        }
+    }
 
     fun onMarkSubject(subject: SubjectWithRankAndInterest<*>) {
         viewModelScope.launch {
@@ -104,7 +113,7 @@ class RankListViewModel @AssistedInject constructor(
     }
 
     fun retry() {
-        retryTrigger.value++
+        loadRankList()
     }
 
     @AssistedFactory

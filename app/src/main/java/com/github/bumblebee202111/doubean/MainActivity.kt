@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -23,7 +25,6 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.github.bumblebee202111.doubean.core.theme.DoubeanTheme
-import com.github.bumblebee202111.doubean.data.auth.AuthRepository
 import com.github.bumblebee202111.doubean.feature.groups.workers.TopicNotificationsWorker
 import com.github.bumblebee202111.doubean.feature.groups.workers.TopicNotificationsWorker.Companion.WORK_NAME
 import com.github.bumblebee202111.doubean.model.theme.ThemeMode
@@ -32,7 +33,6 @@ import com.github.bumblebee202111.doubean.navigation.toNavKeyOrNull
 import com.github.bumblebee202111.doubean.ui.DoubeanApp
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -41,9 +41,6 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     private lateinit var workManager: WorkManager
-
-    @Inject
-    lateinit var authRepository: AuthRepository
 
     private val viewModel: MainActivityViewModel by viewModels()
 
@@ -68,67 +65,71 @@ class MainActivity : ComponentActivity() {
         pendingDeepLinkKey = intent.data?.toString()?.toNavKeyOrNull()
 
         setContent {
-            val startupTabName by viewModel.startupTab.collectAsStateWithLifecycle()
-            val visibleTabNames by viewModel.visibleTabs.collectAsStateWithLifecycle()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
-            val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-            val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
 
-            if (startupTabName != null && visibleTabNames != null && themeMode != null && useDynamicColor != null) {
-                val systemDarkTheme = isSystemInDarkTheme()
-                val darkTheme = when (themeMode!!) {
-                    ThemeMode.SYSTEM -> systemDarkTheme
-                    ThemeMode.LIGHT -> false
-                    ThemeMode.DARK -> true
-                }
-
-                DisposableEffect(darkTheme) {
-                    val barStyle = if (darkTheme) {
-                        SystemBarStyle.dark(Color.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            when (val state = uiState) {
+                MainActivityUiState.Loading -> Unit
+                is MainActivityUiState.Ready -> {
+                    val systemDarkTheme = isSystemInDarkTheme()
+                    val darkTheme = when (state.themeMode) {
+                        ThemeMode.SYSTEM -> systemDarkTheme
+                        ThemeMode.LIGHT -> false
+                        ThemeMode.DARK -> true
                     }
-                    enableEdgeToEdge(
-                        statusBarStyle = barStyle,
-                        navigationBarStyle = barStyle,
-                    )
-                    onDispose {}
-                }
 
-                DoubeanTheme(
-                    themeMode = themeMode!!,
-                    dynamicColor = useDynamicColor!!,
-                ) {
-                    val topLevelDestinations =
-                        TopLevelDestination.entries.filter { it.name in visibleTabNames!! }
+                    DisposableEffect(darkTheme) {
+                        val barStyle = if (darkTheme) {
+                            SystemBarStyle.dark(Color.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                        }
+                        enableEdgeToEdge(
+                            statusBarStyle = barStyle,
+                            navigationBarStyle = barStyle,
+                        )
+                        onDispose {}
+                    }
 
-                    val startRoute =
-                        TopLevelDestination.entries.find { it.name == startupTabName }?.route
-                            ?: topLevelDestinations.first().route
+                    DoubeanTheme(
+                        themeMode = state.themeMode,
+                        dynamicColor = state.useDynamicColor,
+                    ) {
+                        val topLevelDestinations =
+                            TopLevelDestination.entries.filter { it.name in state.visibleTabNames }
 
-                    DoubeanApp(
-                        snackbarManager = snackbarManager,
-                        startRoute = startRoute as NavKey,
-                        topLevelDestinations = topLevelDestinations,
-                        currentUser = currentUser,
-                        pendingDeepLinkKey = pendingDeepLinkKey,
-                        onDeepLinkConsumed = { pendingDeepLinkKey = null }
-                    )
+                        val startRoute =
+                            TopLevelDestination.entries.find { it.name == state.startupTabName }?.route
+                                ?: topLevelDestinations.first().route
+
+                        DoubeanApp(
+                            snackbarManager = snackbarManager,
+                            startRoute = startRoute as NavKey,
+                            topLevelDestinations = topLevelDestinations,
+                            currentUser = currentUser,
+                            pendingDeepLinkKey = pendingDeepLinkKey,
+                            onDeepLinkConsumed = { pendingDeepLinkKey = null }
+                        )
+                    }
                 }
             }
         }
+
+        val contentView: View = findViewById(android.R.id.content)
+        contentView.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    return if (viewModel.uiState.value is MainActivityUiState.Ready) {
+                        contentView.viewTreeObserver.removeOnPreDrawListener(this)
+                        true
+                    } else {
+                        false
+                    }
+                }
+            }
+        )
 
         setupWorkManager()
-
-        lifecycleScope.launch {
-            viewModel.autoImportSessionAtStartup.take(1).collect {
-                if (it == true) {
-                    syncDoubanSession()
-                }
-            }
-
-        }
-
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -138,10 +139,6 @@ class MainActivity : ComponentActivity() {
         if (deepLinkKey != null) {
             pendingDeepLinkKey = deepLinkKey
         }
-    }
-
-    private fun syncDoubanSession() {
-        authRepository.syncSessionFromDoubanPrefs()
     }
 
     private fun setupWorkManager() {
@@ -158,22 +155,16 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             viewModel.enableNotifications.collect { enableNotifications ->
-                when (enableNotifications) {
-                    true -> {
-                        workManager.enqueueUniquePeriodicWork(
-                            WORK_NAME,
-                            ExistingPeriodicWorkPolicy.KEEP, notifyTopicsRequest
-                        )
-                    }
-
-                    false -> {
-                        workManager.cancelUniqueWork(WORK_NAME)
-                    }
-
-                    null -> Unit
+                if (enableNotifications) {
+                    workManager.enqueueUniquePeriodicWork(
+                        WORK_NAME,
+                        ExistingPeriodicWorkPolicy.KEEP,
+                        notifyTopicsRequest
+                    )
+                } else {
+                    workManager.cancelUniqueWork(WORK_NAME)
                 }
             }
         }
     }
-
 }
