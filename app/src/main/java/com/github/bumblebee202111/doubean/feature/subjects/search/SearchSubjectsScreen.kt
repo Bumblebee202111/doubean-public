@@ -30,13 +30,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.R
-import com.github.bumblebee202111.doubean.feature.search.common.searchHistory
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectItemBasicContent
 import com.github.bumblebee202111.doubean.model.search.SearchHistory
 import com.github.bumblebee202111.doubean.model.subject.SearchResultSubjectItem
 import com.github.bumblebee202111.doubean.model.subject.SubjectSubTag
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.model.subject.SubjectsSearchType
+import com.github.bumblebee202111.doubean.ui.common.search.searchHistory
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectItem
 import com.github.bumblebee202111.doubean.ui.component.DoubeanAppBarWithSearch
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty

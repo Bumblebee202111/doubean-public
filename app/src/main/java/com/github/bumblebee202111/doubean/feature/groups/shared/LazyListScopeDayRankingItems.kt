@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.model.group.GroupItemWithIntroInfo
+import com.github.bumblebee202111.doubean.ui.common.group.DayRankingGroupItem
 
 fun LazyListScope.dayRankingItems(
     items: List<GroupItemWithIntroInfo>,

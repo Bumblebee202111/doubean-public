@@ -42,7 +42,7 @@ import com.github.bumblebee202111.doubean.model.common.TopicFeedContent
 import com.github.bumblebee202111.doubean.model.common.UnknownFeedContent
 import com.github.bumblebee202111.doubean.model.subject.MarkableSubject
 import com.github.bumblebee202111.doubean.model.user.User
-import com.github.bumblebee202111.doubean.navigation.toNavKeyOrNull
+import com.github.bumblebee202111.doubean.ui.common.LocalCanOpenUriInternally
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectItem
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectItemBasicContent
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectSimpleInterestButton
@@ -67,7 +67,9 @@ fun FeedItem(
         val content = feedItem.content
         val layout = feedItem.layout
 
-        val willOpenExternally = remember(feedItem.uri) { feedItem.uri.toNavKeyOrNull() == null }
+        val canOpenInternally = LocalCanOpenUriInternally.current
+        val willOpenExternally =
+            remember(feedItem.uri, canOpenInternally) { !canOpenInternally(feedItem.uri) }
 
         val hasHeaderAndFooter = layout in setOf(
             FeedItemLayout.LAYOUT_STATUS,

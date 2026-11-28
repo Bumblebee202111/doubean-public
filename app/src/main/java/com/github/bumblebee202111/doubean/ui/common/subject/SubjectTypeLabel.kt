@@ -1,4 +1,4 @@
-package com.github.bumblebee202111.doubean.feature.subjects.common
+package com.github.bumblebee202111.doubean.ui.common.subject
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface

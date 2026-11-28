@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.entryProvider
 import com.github.bumblebee202111.doubean.feature.doulists.createddoulists.navigation.createdDouListsEntry
 import com.github.bumblebee202111.doubean.feature.doulists.doulist.navigation.douListEntry
 import com.github.bumblebee202111.doubean.feature.doulists.doulist.navigation.navigateToDouList
+import com.github.bumblebee202111.doubean.feature.doulists.mydoulists.navigation.myDouListsEntry
 import com.github.bumblebee202111.doubean.feature.groups.groupdetail.navigation.groupDetailEntry
 import com.github.bumblebee202111.doubean.feature.groups.groupdetail.navigation.navigateToGroup
 import com.github.bumblebee202111.doubean.feature.groups.home.navigation.groupsHomeEntry
@@ -20,7 +21,6 @@ import com.github.bumblebee202111.doubean.feature.login.navigation.LoginNavKey
 import com.github.bumblebee202111.doubean.feature.login.navigation.loginEntry
 import com.github.bumblebee202111.doubean.feature.login.navigation.navigateToLogin
 import com.github.bumblebee202111.doubean.feature.login.navigation.verifyPhoneEntry
-import com.github.bumblebee202111.doubean.feature.mydoulists.navigation.myDouListsEntry
 import com.github.bumblebee202111.doubean.feature.notifications.navigation.navigateToNotifications
 import com.github.bumblebee202111.doubean.feature.notifications.navigation.notificationsEntry
 import com.github.bumblebee202111.doubean.feature.settings.navigation.groupDefaultNotificationsPreferencesSettingsEntry

@@ -65,6 +65,8 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectReview
 import com.github.bumblebee202111.doubean.model.subject.SubjectReviewList
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.model.user.User
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBar
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
 import com.github.bumblebee202111.doubean.ui.component.ExpandCollapseText
 import com.github.bumblebee202111.doubean.ui.component.ListItemCount

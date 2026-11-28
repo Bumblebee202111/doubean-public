@@ -28,13 +28,13 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicActivityItemUserProfileImage
-import com.github.bumblebee202111.doubean.feature.statuses.UserNameText
 import com.github.bumblebee202111.doubean.model.group.GroupTopicCommentReshareItem
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
+import com.github.bumblebee202111.doubean.ui.component.UserNameText
 import com.github.bumblebee202111.doubean.ui.util.toUiMessage
 import com.github.bumblebee202111.doubean.util.DateTimeStyle
 import com.github.bumblebee202111.doubean.util.toRelativeString

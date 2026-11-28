@@ -4,7 +4,10 @@ import androidx.core.text.HtmlCompat
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectCollection
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectCollectionWithItems
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectInterestStatus
+import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectModule
+import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectModules
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectType
+import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectWithInterest
 import com.github.bumblebee202111.doubean.core.network.model.fangorns.NetworkSizedPhoto
 import com.github.bumblebee202111.doubean.core.network.model.fangorns.asEntityAndExternalModel
 import com.github.bumblebee202111.doubean.core.network.model.fangorns.toPhoto
@@ -12,6 +15,8 @@ import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkCele
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkCreditList
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkRecommendSubject
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkReviewDetail
+import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterestWithUser
+import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterestWithUserList
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectReview
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectReviewList
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkVendor
@@ -26,7 +31,9 @@ import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectIn
 import com.github.bumblebee202111.doubean.core.network.model.toBackgroundColorScheme
 import com.github.bumblebee202111.doubean.core.network.model.toNonNullRating
 import com.github.bumblebee202111.doubean.core.network.model.toRating
+import com.github.bumblebee202111.doubean.core.network.model.toSubjectInterestStatus
 import com.github.bumblebee202111.doubean.core.network.model.toSubjectType
+import com.github.bumblebee202111.doubean.core.network.model.toSubjectWithInterest
 import com.github.bumblebee202111.doubean.core.network.model.toSubjectWithRank
 import com.github.bumblebee202111.doubean.data.user.toUser
 import com.github.bumblebee202111.doubean.model.subject.Celebrity
@@ -44,6 +51,9 @@ import com.github.bumblebee202111.doubean.model.subject.ReviewSubject
 import com.github.bumblebee202111.doubean.model.subject.SubjectCollection
 import com.github.bumblebee202111.doubean.model.subject.SubjectCollectionItem
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
+import com.github.bumblebee202111.doubean.model.subject.SubjectInterestWithUser
+import com.github.bumblebee202111.doubean.model.subject.SubjectInterestWithUserList
+import com.github.bumblebee202111.doubean.model.subject.SubjectModule
 import com.github.bumblebee202111.doubean.model.subject.SubjectReview
 import com.github.bumblebee202111.doubean.model.subject.SubjectReviewList
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
@@ -96,6 +106,105 @@ fun NetworkSubjectCollectionWithItems.toSubjectCollectionItem() = SubjectCollect
 fun NetworkSubjectCollection.toSubjectCollection() = SubjectCollection(
     id = id, title = title, total = total
 )
+
+fun NetworkSubjectInterestWithUser.toSubjectInterestWithUser() =
+    SubjectInterestWithUser(
+        comment = comment.takeIf(String::isNotEmpty),
+        rating = rating?.toNonNullRating(),
+        status = NetworkSubjectInterestStatus.of(status).toSubjectInterestStatus(),
+        voteCount = voteCount,
+        createTime = createTime,
+        user = user.toUser()
+    )
+
+fun NetworkSubjectInterestWithUserList.toSubjectInterestWithUserList() =
+    SubjectInterestWithUserList(
+        interests = interests.map(NetworkSubjectInterestWithUser::toSubjectInterestWithUser),
+        total = total
+    )
+
+fun NetworkSubjectModule.SelectedCollections.toSelectedCollectionsModule() =
+    SubjectModule.SelectedCollections(
+        data.selectedCollections.map(NetworkSubjectCollectionWithItems::toSubjectCollectionItem)
+    )
+
+fun NetworkSubjectModules.toSubjectModules(): List<SubjectModule> {
+    val consumedCollections = mutableSetOf<String>()
+
+    modules.forEach { module ->
+        when (module) {
+            is NetworkSubjectModule.SubjectUnions -> {
+                module.data.forEach { union -> consumedCollections.addAll(union.collectionKeys) }
+            }
+
+            is NetworkSubjectModule.SubjectUnion -> {
+                consumedCollections.addAll(module.data.collectionKeys)
+            }
+
+            else -> {}
+        }
+    }
+
+    return modules.mapNotNull { module ->
+        when (module) {
+            is NetworkSubjectModule.SelectedCollections -> module.toSelectedCollectionsModule()
+
+            is NetworkSubjectModule.SubjectUnions -> {
+                val subjectUnions = module.data.mapNotNull { union ->
+                    union.collectionKeys.firstOrNull()?.let { collection ->
+                        val networkItems =
+                            modules.filterIsInstance<NetworkSubjectModule.SubjectCollectionBoards>()
+                                .firstOrNull { it.moduleName == collection }
+                                ?.data?.subjectCollectionBoards?.firstOrNull()?.items
+                                ?: return@let null
+                        val items =
+                            networkItems.map(NetworkSubjectWithInterest::toSubjectWithInterest)
+                        SubjectModule.SubjectUnions.SubjectUnion(
+                            title = union.title,
+                            collections = items
+                        )
+                    }
+                }
+                SubjectModule.SubjectUnions(subjectUnions)
+            }
+
+            is NetworkSubjectModule.SubjectUnion -> {
+                val collections = module.data.collectionKeys.mapNotNull { collectionId ->
+                    val boardModule =
+                        modules.filterIsInstance<NetworkSubjectModule.SubjectCollectionBoards>()
+                            .firstOrNull { it.moduleName == collectionId }
+                            ?.data?.subjectCollectionBoards?.firstOrNull() ?: return@mapNotNull null
+
+                    val title = boardModule.subjectCollection.shortName
+
+                    val items =
+                        boardModule.items.map(NetworkSubjectWithInterest::toSubjectWithInterest)
+                    SubjectModule.SubjectUnionCollection(title, items)
+                }
+                SubjectModule.SubjectUnion(title = module.data.title, collections = collections)
+            }
+
+            is NetworkSubjectModule.SubjectCollectionBoards -> {
+                if (module.moduleName !in consumedCollections) {
+                    val board = module.data.subjectCollectionBoards.firstOrNull()
+                    if (board != null) {
+                        val items =
+                            board.items.map(NetworkSubjectWithInterest::toSubjectWithInterest)
+                        SubjectModule.CollectionBoard(
+                            id = board.subjectCollection.id,
+                            title = board.subjectCollection.name,
+                            items = items
+                        )
+                    } else null
+                } else {
+                    null
+                }
+            }
+
+            else -> null
+        }
+    }
+}
 
 fun NetworkSubjectReview.toSubjectReview() = SubjectReview(
     rating = rating?.toNonNullRating(),

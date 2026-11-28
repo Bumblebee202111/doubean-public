@@ -28,6 +28,7 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -40,8 +41,8 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import com.github.bumblebee202111.doubean.R
+import com.github.bumblebee202111.doubean.feature.doulists.mydoulists.navigation.navigateToMyDouLists
 import com.github.bumblebee202111.doubean.feature.login.navigation.navigateToLogin
-import com.github.bumblebee202111.doubean.feature.mydoulists.navigation.navigateToMyDouLists
 import com.github.bumblebee202111.doubean.feature.settings.navigation.navigateToSettings
 import com.github.bumblebee202111.doubean.model.user.User
 import com.github.bumblebee202111.doubean.navigation.BottomNavSceneStrategy
@@ -51,6 +52,8 @@ import com.github.bumblebee202111.doubean.navigation.TopLevelDestination
 import com.github.bumblebee202111.doubean.navigation.UserDrawerHeader
 import com.github.bumblebee202111.doubean.navigation.createDoubeanEntryProvider
 import com.github.bumblebee202111.doubean.navigation.toEntries
+import com.github.bumblebee202111.doubean.navigation.toNavKeyOrNull
+import com.github.bumblebee202111.doubean.ui.common.LocalCanOpenUriInternally
 import kotlinx.coroutines.launch
 
 private const val NAV_SLIDE_DURATION_MS = 260
@@ -112,69 +115,73 @@ fun MainNavScreen(
         }
     }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        gesturesEnabled = drawerState.isOpen,
-        drawerContent = {
-            NavigationDrawerSheet(
-                isLoggedIn = isLoggedIn,
-                fallbackUserName = fallbackUserName,
-                currentUser = currentUser,
-                onHeaderClick = {
-                    scope.launch { drawerState.close() }
-                    if (isLoggedIn) {
-                        navigator.navigate(TopLevelDestination.Me.route as NavKey)
-                    } else {
-                        navigator.navigateToLogin()
+    val canOpenUriInternally = remember { { uri: String -> uri.toNavKeyOrNull() != null } }
+
+    CompositionLocalProvider(LocalCanOpenUriInternally provides canOpenUriInternally) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = drawerState.isOpen,
+            drawerContent = {
+                NavigationDrawerSheet(
+                    isLoggedIn = isLoggedIn,
+                    fallbackUserName = fallbackUserName,
+                    currentUser = currentUser,
+                    onHeaderClick = {
+                        scope.launch { drawerState.close() }
+                        if (isLoggedIn) {
+                            navigator.navigate(TopLevelDestination.Me.route as NavKey)
+                        } else {
+                            navigator.navigateToLogin()
+                        }
+                    },
+                    onCollectClick = {
+                        scope.launch { drawerState.close() }
+                        navigator.navigateToMyDouLists()
+                    },
+                    onSettingsClick = {
+                        scope.launch { drawerState.close() }
+                        navigator.navigateToSettings()
                     }
+                )
+            }
+        ) {
+            NavDisplay(
+                entries = navigationState.toEntries(
+                    createDoubeanEntryProvider(navigator) {
+                        scope.launch { drawerState.open() }
+                    }
+                ),
+                onBack = { navigator.goBack() },
+                sceneStrategies = listOf(dialogStrategy, bottomNavStrategy),
+                transitionSpec = {
+                    (slideInHorizontally(
+                        animationSpec = tween(NAV_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
+                        initialOffsetX = { it / 10 },
+                    ) + fadeIn(tween(NAV_FADE_IN_DURATION_MS))) togetherWith
+                            (slideOutHorizontally(
+                                animationSpec = tween(
+                                    NAV_SLIDE_DURATION_MS,
+                                    easing = FastOutSlowInEasing
+                                ),
+                                targetOffsetX = { -it / 20 },
+                            ) + fadeOut(tween(NAV_FADE_OUT_DURATION_MS)))
                 },
-                onCollectClick = {
-                    scope.launch { drawerState.close() }
-                    navigator.navigateToMyDouLists()
+                popTransitionSpec = {
+                    (slideInHorizontally(
+                        animationSpec = tween(NAV_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
+                        initialOffsetX = { -it / 20 },
+                    ) + fadeIn(tween(NAV_FADE_IN_DURATION_MS))) togetherWith
+                            (slideOutHorizontally(
+                                animationSpec = tween(
+                                    NAV_SLIDE_DURATION_MS,
+                                    easing = FastOutSlowInEasing
+                                ),
+                                targetOffsetX = { it / 10 },
+                            ) + fadeOut(tween(NAV_FADE_OUT_DURATION_MS)))
                 },
-                onSettingsClick = {
-                    scope.launch { drawerState.close() }
-                    navigator.navigateToSettings()
-                }
+                modifier = modifier.fillMaxSize()
             )
         }
-    ) {
-        NavDisplay(
-            entries = navigationState.toEntries(
-                createDoubeanEntryProvider(navigator) {
-                    scope.launch { drawerState.open() }
-                }
-            ),
-            onBack = { navigator.goBack() },
-            sceneStrategies = listOf(dialogStrategy, bottomNavStrategy),
-            transitionSpec = {
-                (slideInHorizontally(
-                    animationSpec = tween(NAV_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
-                    initialOffsetX = { it / 10 },
-                ) + fadeIn(tween(NAV_FADE_IN_DURATION_MS))) togetherWith
-                        (slideOutHorizontally(
-                            animationSpec = tween(
-                                NAV_SLIDE_DURATION_MS,
-                                easing = FastOutSlowInEasing
-                            ),
-                            targetOffsetX = { -it / 20 },
-                        ) + fadeOut(tween(NAV_FADE_OUT_DURATION_MS)))
-            },
-            popTransitionSpec = {
-                (slideInHorizontally(
-                    animationSpec = tween(NAV_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
-                    initialOffsetX = { -it / 20 },
-                ) + fadeIn(tween(NAV_FADE_IN_DURATION_MS))) togetherWith
-                        (slideOutHorizontally(
-                            animationSpec = tween(
-                                NAV_SLIDE_DURATION_MS,
-                                easing = FastOutSlowInEasing
-                            ),
-                            targetOffsetX = { it / 10 },
-                        ) + fadeOut(tween(NAV_FADE_OUT_DURATION_MS)))
-            },
-            modifier = modifier.fillMaxSize()
-        )
     }
 }
 

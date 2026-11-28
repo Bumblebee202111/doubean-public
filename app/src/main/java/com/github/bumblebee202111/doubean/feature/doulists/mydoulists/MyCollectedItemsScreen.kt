@@ -1,4 +1,4 @@
-package com.github.bumblebee202111.doubean.feature.mydoulists
+package com.github.bumblebee202111.doubean.feature.doulists.mydoulists
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize

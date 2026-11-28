@@ -22,9 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.github.bumblebee202111.doubean.core.theme.DoubeanTheme
-import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectRatingBar
-import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectRatingBarSize
-import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectTypeLabel
 import com.github.bumblebee202111.doubean.model.subject.Book
 import com.github.bumblebee202111.doubean.model.subject.Rating
 import com.github.bumblebee202111.doubean.model.subject.Subject

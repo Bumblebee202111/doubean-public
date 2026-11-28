@@ -58,11 +58,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.groupdetail.tab.GroupTab
 import com.github.bumblebee202111.doubean.feature.groups.shared.GroupNotificationPreferencesDialog
-import com.github.bumblebee202111.doubean.feature.groups.shared.LargeGroupAvatar
 import com.github.bumblebee202111.doubean.model.group.GroupDetail
 import com.github.bumblebee202111.doubean.model.group.GroupMemberRole
 import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferences
 import com.github.bumblebee202111.doubean.model.group.GroupTab
+import com.github.bumblebee202111.doubean.ui.common.group.LargeGroupAvatar
 import com.github.bumblebee202111.doubean.ui.common.headerWashBackground
 import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.BackButton

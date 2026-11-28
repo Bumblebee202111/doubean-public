@@ -2,13 +2,13 @@ package com.github.bumblebee202111.doubean.data.doulist
 
 import com.github.bumblebee202111.doubean.core.network.model.common.NetworkDouListItem
 import com.github.bumblebee202111.doubean.core.network.model.common.NetworkDouLists
-import com.github.bumblebee202111.doubean.core.network.model.common.toFeedItem
 import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkDouList
 import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkItemDouList
 import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkItemDouLists
 import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkMyCollectedItemDouList
 import com.github.bumblebee202111.doubean.core.network.model.fangorns.toColorScheme
 import com.github.bumblebee202111.doubean.core.network.model.toNonNullRating
+import com.github.bumblebee202111.doubean.data.common.toFeedItem
 import com.github.bumblebee202111.doubean.data.user.toUser
 import com.github.bumblebee202111.doubean.model.doulist.DouList
 import com.github.bumblebee202111.doubean.model.doulist.DouListItem

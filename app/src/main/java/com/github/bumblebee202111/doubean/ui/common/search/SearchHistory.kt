@@ -1,6 +1,6 @@
 @file:JvmName("SearchHistoryKt")
 
-package com.github.bumblebee202111.doubean.feature.search.common
+package com.github.bumblebee202111.doubean.ui.common.search
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

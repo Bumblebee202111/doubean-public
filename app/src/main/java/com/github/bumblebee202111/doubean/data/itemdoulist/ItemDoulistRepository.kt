@@ -1,12 +1,12 @@
 package com.github.bumblebee202111.doubean.data.itemdoulist
 
 import com.github.bumblebee202111.doubean.core.network.api.DouListApiService
+import com.github.bumblebee202111.doubean.core.network.model.common.CollectTypeRequestPaths
 import com.github.bumblebee202111.doubean.core.network.model.structure.toCollectionItem
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
 import com.github.bumblebee202111.doubean.data.doulist.toDouListItem
 import com.github.bumblebee202111.doubean.data.doulist.toItemDouLists
 import com.github.bumblebee202111.doubean.model.common.CollectType
-import com.github.bumblebee202111.doubean.model.common.toRequestPath
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,4 +38,12 @@ class ItemDouListRepository @Inject constructor(private val apiService: DouListA
         },
         mapSuccess = { it.toCollectionItem() }
     )
+}
+
+private fun CollectType.toRequestPath(): String = when (this) {
+    CollectType.GROUP_TOPIC -> CollectTypeRequestPaths.GROUP_TOPIC
+    CollectType.MOVIE -> CollectTypeRequestPaths.MOVIE
+    CollectType.TV -> CollectTypeRequestPaths.TV
+    CollectType.BOOK -> CollectTypeRequestPaths.BOOK
+    CollectType.MUSIC -> CollectTypeRequestPaths.MUSIC
 }

@@ -33,6 +33,8 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.model.group.AbstractTopicItem
 import com.github.bumblebee202111.doubean.model.group.SimpleGroup
 import com.github.bumblebee202111.doubean.model.group.TopicItemWithGroup
+import com.github.bumblebee202111.doubean.ui.common.group.SmallGroupAvatar
+import com.github.bumblebee202111.doubean.ui.common.group.TopicActionsBottomSheet
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
 import com.github.bumblebee202111.doubean.ui.component.ListItemCount
 import com.github.bumblebee202111.doubean.ui.component.UserProfileImage

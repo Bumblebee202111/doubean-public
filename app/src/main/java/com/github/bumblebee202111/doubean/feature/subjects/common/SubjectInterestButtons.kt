@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -17,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,6 +23,7 @@ import com.github.bumblebee202111.doubean.model.subject.MarkableSubject
 import com.github.bumblebee202111.doubean.model.subject.Rating
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectCurrentStatusIconVector
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectSingleInterestButtonContent
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectStatusActionIconsMap
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
 import com.github.bumblebee202111.doubean.ui.component.doubeanItemShape
@@ -115,21 +114,5 @@ fun SubjectInterestUnmarkButton(
                 .asVector(),
             textResId = subject.type.statusActionTextResIds.getValue(SubjectInterestStatus.MARK_STATUS_UNMARK)
         )
-    }
-}
-
-@Composable
-fun SubjectSingleInterestButtonContent(iconVector: ImageVector, textResId: Int?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = iconVector,
-            contentDescription = null
-        )
-        if (textResId != null) {
-            Text(
-                text = stringResource(id = textResId),
-                style = MaterialTheme.typography.labelMedium
-            )
-        }
     }
 }

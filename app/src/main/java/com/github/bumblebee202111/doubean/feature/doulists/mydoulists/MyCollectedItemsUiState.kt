@@ -1,4 +1,4 @@
-package com.github.bumblebee202111.doubean.feature.mydoulists
+package com.github.bumblebee202111.doubean.feature.doulists.mydoulists
 
 import com.github.bumblebee202111.doubean.model.doulist.DouListPostItem
 import com.github.bumblebee202111.doubean.ui.model.UiMessage

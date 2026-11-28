@@ -25,13 +25,15 @@ import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage.Preferenc
 import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage.PreferencesKeys.PREF_TIMELINE_LAST_VISIT_ID
 import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage.PreferencesKeys.PREF_UDID
 import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage.PreferencesKeys.PREF_USE_DYNAMIC_COLOR
+import com.github.bumblebee202111.doubean.model.AppTab
 import com.github.bumblebee202111.doubean.model.auth.AuthSession
 import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferences
 import com.github.bumblebee202111.doubean.model.group.TopicSortBy
 import com.github.bumblebee202111.doubean.model.theme.ThemeMode
-import com.github.bumblebee202111.doubean.navigation.TopLevelDestination
+import com.github.bumblebee202111.doubean.util.UdidStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import javax.inject.Singleton
@@ -40,7 +42,7 @@ import javax.inject.Singleton
 @Singleton
 class PreferenceStorage(
     private val dataStore: DataStore<Preferences>, private val json: Json,
-) {
+) : UdidStorage {
     companion object {
         private const val PREFS_NAME = "doubean"
         private const val LEGACY_DURATION_THRESHOLD_SECONDS = 1_000_000_000L
@@ -112,7 +114,7 @@ class PreferenceStorage(
     }
 
     val startupTab = dataStore.data.map {
-        it[PreferencesKeys.PREF_STARTUP_TAB] ?: TopLevelDestination.Subjects.name
+        it[PreferencesKeys.PREF_STARTUP_TAB] ?: AppTab.Subjects.name
     }
 
     suspend fun setStartupTab(tabName: String) {
@@ -120,17 +122,18 @@ class PreferenceStorage(
     }
 
     val visibleTabs = dataStore.data.map {
-        it[PreferencesKeys.PREF_VISIBLE_TABS] ?: TopLevelDestination.entries.map { e -> e.name }
+        it[PreferencesKeys.PREF_VISIBLE_TABS] ?: AppTab.entries.map { e -> e.name }
             .toSet()
     }
 
     suspend fun setVisibleTabs(tabs: Set<String>) {
+        val normalizedTabs = tabs + AppTab.Me.name
         dataStore.edit { preferences ->
-            preferences[PreferencesKeys.PREF_VISIBLE_TABS] = tabs
+            preferences[PreferencesKeys.PREF_VISIBLE_TABS] = normalizedTabs
             val currentStartup =
-                preferences[PreferencesKeys.PREF_STARTUP_TAB] ?: TopLevelDestination.Subjects.name
-            if (currentStartup !in tabs) {
-                preferences[PreferencesKeys.PREF_STARTUP_TAB] = TopLevelDestination.Me.name
+                preferences[PreferencesKeys.PREF_STARTUP_TAB] ?: AppTab.Subjects.name
+            if (currentStartup !in normalizedTabs) {
+                preferences[PreferencesKeys.PREF_STARTUP_TAB] = AppTab.Me.name
             }
         }
     }
@@ -166,6 +169,10 @@ class PreferenceStorage(
     val udid = dataStore.data.map { p ->
         p[PREF_UDID]
     }
+
+    override suspend fun getUdid(): String? = udid.first()
+
+    override suspend fun setUdid(udid: String) = setUDID(udid)
 
     val authSession: Flow<AuthSession?> = dataStore.data.map { p ->
         val userId = p[PREF_DOUBAN_USER_ID]

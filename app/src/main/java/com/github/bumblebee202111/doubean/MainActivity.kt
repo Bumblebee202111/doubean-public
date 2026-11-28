@@ -25,11 +25,11 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.github.bumblebee202111.doubean.core.theme.DoubeanTheme
-import com.github.bumblebee202111.doubean.feature.groups.workers.TopicNotificationsWorker
-import com.github.bumblebee202111.doubean.feature.groups.workers.TopicNotificationsWorker.Companion.WORK_NAME
 import com.github.bumblebee202111.doubean.model.theme.ThemeMode
 import com.github.bumblebee202111.doubean.navigation.TopLevelDestination
 import com.github.bumblebee202111.doubean.navigation.toNavKeyOrNull
+import com.github.bumblebee202111.doubean.notifications.TopicNotificationsWorker
+import com.github.bumblebee202111.doubean.notifications.TopicNotificationsWorker.Companion.WORK_NAME
 import com.github.bumblebee202111.doubean.ui.DoubeanApp
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
 import dagger.hilt.android.AndroidEntryPoint

@@ -8,7 +8,6 @@ import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkRevi
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectReviewList
 import com.github.bumblebee202111.doubean.core.network.model.toBook
 import com.github.bumblebee202111.doubean.core.network.model.toNetworkSubjectType
-import com.github.bumblebee202111.doubean.core.network.model.toSubjectModules
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.PhotoList

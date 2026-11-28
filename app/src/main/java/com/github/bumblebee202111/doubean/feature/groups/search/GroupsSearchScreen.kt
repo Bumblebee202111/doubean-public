@@ -31,11 +31,11 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.github.bumblebee202111.doubean.R
-import com.github.bumblebee202111.doubean.feature.groups.shared.SearchResultGroupItem
 import com.github.bumblebee202111.doubean.feature.groups.shared.dayRankingItems
-import com.github.bumblebee202111.doubean.feature.search.common.searchHistory
 import com.github.bumblebee202111.doubean.model.group.GroupItemWithIntroInfo
 import com.github.bumblebee202111.doubean.model.search.SearchHistory
+import com.github.bumblebee202111.doubean.ui.common.group.SearchResultGroupItem
+import com.github.bumblebee202111.doubean.ui.common.search.searchHistory
 import com.github.bumblebee202111.doubean.ui.component.DoubeanAppBarWithSearch
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry

@@ -1,6 +1,5 @@
 package com.github.bumblebee202111.doubean.model.group
 
-import android.util.Log
 import java.time.LocalDateTime
 
 data class GroupDetail(
@@ -21,10 +20,7 @@ data class GroupDetail(
     val isSubscriptionEnabled: Boolean?,
     val isSubscribed: Boolean?,
 ) {
-    fun findTab(tabId: String?): GroupTab? {
-        Log.d("xxx", tabs.firstOrNull { tab -> tab.id == tabId }.toString())
-        return tabs.firstOrNull { tab -> tab.id == tabId }
-    }
+    fun findTab(tabId: String?): GroupTab? = tabs.firstOrNull { tab -> tab.id == tabId }
 }
 
 data class GroupTab(

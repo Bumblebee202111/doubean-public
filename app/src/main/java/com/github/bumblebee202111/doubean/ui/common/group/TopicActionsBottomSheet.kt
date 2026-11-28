@@ -1,4 +1,4 @@
-package com.github.bumblebee202111.doubean.feature.groups.shared
+package com.github.bumblebee202111.doubean.ui.common.group
 
 import android.content.Context
 import androidx.compose.foundation.clickable

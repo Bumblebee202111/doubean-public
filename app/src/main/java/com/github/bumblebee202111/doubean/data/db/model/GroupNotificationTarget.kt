@@ -18,3 +18,29 @@ fun GroupNotificationTarget.toGroupNotificationPreferences() = GroupNotification
     maxTopicNotificationsPerFetch = maxTopicNotificationsPerFetch,
     notifyOnUpdates = notifyOnUpdates,
 )
+
+fun GroupNotificationPreferences.toGroupNotificationTargetPartialEntity(
+    groupId: String,
+): GroupGroupNotificationTargetPartialEntity {
+    return GroupGroupNotificationTargetPartialEntity(
+        groupId = groupId,
+        notificationsEnabled = notificationsEnabled,
+        sortBy = sortBy,
+        maxTopicNotificationsPerFetch = maxTopicNotificationsPerFetch,
+        notifyOnUpdates = notifyOnUpdates
+    )
+}
+
+fun GroupNotificationPreferences.toGroupTabNotificationTargetPartialEntity(
+    groupId: String,
+    tabId: String,
+): GroupTabNotificationTargetPartialEntity {
+    return GroupTabNotificationTargetPartialEntity(
+        groupId = groupId,
+        tabId = tabId,
+        notificationsEnabled = notificationsEnabled,
+        sortBy = sortBy,
+        maxTopicNotificationsPerFetch = maxTopicNotificationsPerFetch,
+        notifyOnUpdates = notifyOnUpdates
+    )
+}

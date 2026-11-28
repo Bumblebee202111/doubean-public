@@ -64,13 +64,13 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.subjects.common.MySubjectActionsBottomSheet
 import com.github.bumblebee202111.doubean.feature.subjects.common.MySubjectGridRatingMode
 import com.github.bumblebee202111.doubean.feature.subjects.common.MySubjectItem
-import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectRatingBar
-import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectRatingBarSize
 import com.github.bumblebee202111.doubean.model.subject.Rating
 import com.github.bumblebee202111.doubean.model.subject.Subject
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.model.subject.SubjectWithInterest
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBar
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
 import com.github.bumblebee202111.doubean.ui.component.DoubeanRatingBar

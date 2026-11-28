@@ -18,6 +18,8 @@ import com.github.bumblebee202111.doubean.model.subject.Music
 import com.github.bumblebee202111.doubean.model.subject.Rating
 import com.github.bumblebee202111.doubean.model.subject.Subject
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBar
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBarSize
 
 @Composable
 fun SimpleSubjectItemContent(subject: Subject) {

@@ -42,6 +42,8 @@ import com.github.bumblebee202111.doubean.model.subject.Rating
 import com.github.bumblebee202111.doubean.model.subject.SubjectDetail
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBar
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.DoubeanRatingBar
 import com.github.bumblebee202111.doubean.ui.component.DoubeanRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.InlineLoginPrompt

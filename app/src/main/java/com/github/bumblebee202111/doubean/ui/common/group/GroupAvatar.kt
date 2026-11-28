@@ -1,4 +1,4 @@
-package com.github.bumblebee202111.doubean.feature.groups.shared
+package com.github.bumblebee202111.doubean.ui.common.group
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
