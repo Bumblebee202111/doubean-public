@@ -19,7 +19,7 @@ import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 @Composable
 fun BooksScreen(
     onRankListClick: (collectionId: String) -> Unit,
-    onBookClick: (bookId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: BooksViewModel = hiltViewModel(),
@@ -30,7 +30,7 @@ fun BooksScreen(
         modulesUiState = modulesUiState,
         contentPadding = contentPadding,
         onRankListClick = onRankListClick,
-        onBookClick = onBookClick,
+        onSubjectClick = onSubjectClick,
         onRetryClick = viewModel::retry
     )
 }
@@ -41,7 +41,7 @@ fun BooksScreen(
     modulesUiState: SubjectModulesUiState,
     contentPadding: PaddingValues = PaddingValues(),
     onRankListClick: (collectionId: String) -> Unit,
-    onBookClick: (bookId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     onRetryClick: () -> Unit,
 ) {
 
@@ -63,10 +63,7 @@ fun BooksScreen(
                                     rankLists = module.selectedCollections,
                                     onRankListClick = onRankListClick,
                                     onSubjectClick = { subject ->
-                                        when (subject.type) {
-                                            SubjectType.BOOK -> onBookClick(subject.id)
-                                            else -> Unit 
-                                        }
+                                        onSubjectClick(subject.id, subject.type)
                                     }
                                 )
                             }

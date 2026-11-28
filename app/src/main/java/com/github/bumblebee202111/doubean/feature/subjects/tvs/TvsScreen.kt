@@ -20,7 +20,7 @@ import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 @Composable
 fun TvsScreen(
     onRankListClick: (collectionId: String) -> Unit,
-    onTvClick: (tvId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: TvsViewModel = hiltViewModel(),
@@ -31,7 +31,7 @@ fun TvsScreen(
         modulesUiState = tvsUiState,
         contentPadding = contentPadding,
         onRankListClick = onRankListClick,
-        onTvClick = onTvClick,
+        onSubjectClick = onSubjectClick,
         onRetryClick = viewModel::retry
     )
 }
@@ -42,7 +42,7 @@ fun TvsScreen(
     modulesUiState: SubjectModulesUiState,
     contentPadding: PaddingValues = PaddingValues(),
     onRankListClick: (collectionId: String) -> Unit,
-    onTvClick: (tvId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     onRetryClick: () -> Unit,
 ) {
     LazyColumn(
@@ -63,10 +63,7 @@ fun TvsScreen(
                                     rankLists = module.selectedCollections,
                                     onRankListClick = onRankListClick,
                                     onSubjectClick = { subject ->
-                                        when (subject.type) {
-                                            SubjectType.TV -> onTvClick(subject.id)
-                                            else -> Unit 
-                                        }
+                                        onSubjectClick(subject.id, subject.type)
                                     }
                                 )
                             }
@@ -77,10 +74,7 @@ fun TvsScreen(
                                 SubjectUnions(
                                     module = module,
                                     onSubjectClick = { subject ->
-                                        when (subject.type) {
-                                            SubjectType.TV -> onTvClick(subject.id)
-                                            else -> Unit 
-                                        }
+                                        onSubjectClick(subject.id, subject.type)
                                     }
                                 )
                             }

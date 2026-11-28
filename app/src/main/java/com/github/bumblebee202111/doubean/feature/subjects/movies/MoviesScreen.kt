@@ -20,7 +20,7 @@ import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 @Composable
 fun MoviesScreen(
     onRankListClick: (collectionId: String) -> Unit,
-    onMovieClick: (movieId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: MoviesViewModel = hiltViewModel(),
@@ -31,7 +31,7 @@ fun MoviesScreen(
         modulesUiState = modulesUiState,
         contentPadding = contentPadding,
         onRankListClick = onRankListClick,
-        onMovieClick = onMovieClick,
+        onSubjectClick = onSubjectClick,
         onRetryClick = viewModel::retry,
     )
 }
@@ -42,7 +42,7 @@ fun MoviesScreen(
     modulesUiState: SubjectModulesUiState,
     contentPadding: PaddingValues = PaddingValues(),
     onRankListClick: (collectionId: String) -> Unit,
-    onMovieClick: (movieId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     onRetryClick: () -> Unit,
 ) {
     LazyColumn(
@@ -64,10 +64,7 @@ fun MoviesScreen(
                                     rankLists = module.selectedCollections,
                                     onRankListClick = onRankListClick,
                                     onSubjectClick = { subject ->
-                                        when (subject.type) {
-                                            SubjectType.MOVIE -> onMovieClick(subject.id)
-                                            else -> Unit 
-                                        }
+                                        onSubjectClick(subject.id, subject.type)
                                     }
                                 )
                             }
@@ -77,15 +74,13 @@ fun MoviesScreen(
                             item {
                                 SubjectUnions(
                                     module = module,
-                                    onSubjectClick = {
+                                    onSubjectClick = { subject ->
                                         when (it.type) {
-                                            SubjectType.MOVIE -> onMovieClick(it.id)
-                                            else -> Unit
-                                        }
                                     }
                                 )
                             }
-                        else -> Unit
+
+                                    else -> Unit
                     }
                 }
             }

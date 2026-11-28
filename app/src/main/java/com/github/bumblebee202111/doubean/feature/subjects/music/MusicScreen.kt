@@ -19,6 +19,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,14 +31,15 @@ import com.github.bumblebee202111.doubean.feature.subjects.SubjectModulesUiState
 import com.github.bumblebee202111.doubean.feature.subjects.common.SimpleSubjectItemContent
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectModuleTitle
 import com.github.bumblebee202111.doubean.model.subject.SubjectModule
+import com.github.bumblebee202111.doubean.model.subject.SubjectType
+import com.github.bumblebee202111.doubean.model.subject.SubjectWithInterest
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 import kotlinx.coroutines.launch
 
 @Composable
 fun MusicScreen(
-    onRankListClick: (collectionId: String) -> Unit,
-    onMusicClick: (musicId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: MusicViewModel = hiltViewModel(),
@@ -47,8 +49,7 @@ fun MusicScreen(
         modifier = modifier,
         modulesUiState = modulesUiState,
         contentPadding = contentPadding,
-        onRankListClick = onRankListClick,
-        onMusicClick = onMusicClick,
+        onSubjectClick = onSubjectClick,
         onRetryClick = viewModel::retry
     )
 }
@@ -58,8 +59,7 @@ fun MusicScreen(
     modifier: Modifier = Modifier,
     modulesUiState: SubjectModulesUiState,
     contentPadding: PaddingValues = PaddingValues(),
-    onRankListClick: (collectionId: String) -> Unit,
-    onMusicClick: (musicId: String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
     onRetryClick: () -> Unit,
 ) {
 
@@ -79,7 +79,7 @@ fun MusicScreen(
                             item {
                                 MusicSubjectUnionModule(
                                     module = module,
-                                    onMusicClick = onMusicClick
+                                    onSubjectClick = onSubjectClick
                                 )
                             }
                         }
@@ -88,7 +88,7 @@ fun MusicScreen(
                             item {
                                 MusicCollectionBoardModule(
                                     module = module,
-                                    onMusicClick = onMusicClick
+                                    onSubjectClick = onSubjectClick
                                 )
                             }
                         }
@@ -120,34 +120,22 @@ fun MusicScreen(
 @Composable
 private fun MusicCollectionBoardModule(
     module: SubjectModule.CollectionBoard,
-    onMusicClick: (String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
 ) {
     Column {
         SubjectModuleTitle(title = module.title)
         Spacer(modifier = Modifier.height(12.dp))
-
-        val chunkedItems = module.items.chunked(2)
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(items = chunkedItems, key = { it.first().subject.id }) { columnItems ->
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    columnItems.forEach { subjectWithInterest ->
-                        Box(Modifier.clickable { onMusicClick(subjectWithInterest.subject.id) }) {
-                            SimpleSubjectItemContent(subjectWithInterest.subject)
-                        }
-                    }
-                }
-            }
-        }
+        MusicTwoRowSubjectRow(
+            items = module.items,
+            onSubjectClick = onSubjectClick
+        )
     }
 }
 
 @Composable
 private fun MusicSubjectUnionModule(
     module: SubjectModule.SubjectUnion,
-    onMusicClick: (String) -> Unit,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val pagerState = rememberPagerState { module.collections.size }
@@ -191,18 +179,36 @@ private fun MusicSubjectUnionModule(
             userScrollEnabled = false,
             key = { module.collections[it].title }
         ) { page ->
-            val chunkedItems = module.collections[page].items.chunked(2)
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(items = chunkedItems, key = { it.first().subject.id }) { columnItems ->
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        columnItems.forEach { subjectWithInterest ->
-                            Box(Modifier.clickable { onMusicClick(subjectWithInterest.subject.id) }) {
-                                SimpleSubjectItemContent(subjectWithInterest.subject)
-                            }
+            MusicTwoRowSubjectRow(
+                items = module.collections[page].items,
+                onSubjectClick = onSubjectClick
+            )
+        }
+    }
+}
+
+@Composable
+private fun MusicTwoRowSubjectRow(
+    items: List<SubjectWithInterest<*>>,
+    onSubjectClick: (id: String, type: SubjectType) -> Unit,
+) {
+    val chunkedItems = remember(items) { items.chunked(2) }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(items = chunkedItems, key = { it.first().subject.id }) { columnItems ->
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                columnItems.forEach { subjectWithInterest ->
+                    Box(
+                        Modifier.clickable {
+                            onSubjectClick(
+                                subjectWithInterest.subject.id,
+                                subjectWithInterest.subject.type
+                            )
                         }
+                    ) {
+                        SimpleSubjectItemContent(subjectWithInterest.subject)
                     }
                 }
             }

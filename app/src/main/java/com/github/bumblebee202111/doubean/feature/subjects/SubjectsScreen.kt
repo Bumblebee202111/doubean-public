@@ -131,7 +131,7 @@ private fun SubjectsPager(
             SubjectsTab.MOVIES -> {
                 MoviesScreen(
                     onRankListClick = onRankListClick,
-                    onMovieClick = { onSubjectClick(it, SubjectType.MOVIE) },
+                    onSubjectClick = onSubjectClick,
                     modifier = modifier,
                     contentPadding = contentPadding
                 )
@@ -140,7 +140,7 @@ private fun SubjectsPager(
             SubjectsTab.TVS -> {
                 TvsScreen(
                     onRankListClick = onRankListClick,
-                    onTvClick = { onSubjectClick(it, SubjectType.TV) },
+                    onSubjectClick = onSubjectClick,
                     modifier = modifier,
                     contentPadding = contentPadding
                 )
@@ -149,7 +149,7 @@ private fun SubjectsPager(
             SubjectsTab.BOOKS -> {
                 BooksScreen(
                     onRankListClick = onRankListClick,
-                    onBookClick = { onSubjectClick(it, SubjectType.BOOK) },
+                    onSubjectClick = onSubjectClick,
                     modifier = modifier,
                     contentPadding = contentPadding
                 )
@@ -157,8 +157,7 @@ private fun SubjectsPager(
 
             SubjectsTab.MUSIC -> {
                 MusicScreen(
-                    onRankListClick = onRankListClick,
-                    onMusicClick = { onSubjectClick(it, SubjectType.MUSIC) },
+                    onSubjectClick = onSubjectClick,
                     modifier = modifier,
                     contentPadding = contentPadding
                 )
