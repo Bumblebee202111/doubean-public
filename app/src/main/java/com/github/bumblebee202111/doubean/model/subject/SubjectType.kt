@@ -86,10 +86,10 @@ enum class SubjectType(
     ),
     MUSIC(
         statuses = listOf(
+            SubjectInterestStatus.MARK_STATUS_UNMARK,
+            SubjectInterestStatus.MARK_STATUS_MARK,
             SubjectInterestStatus.MARK_STATUS_DOING,
             SubjectInterestStatus.MARK_STATUS_DONE,
-            SubjectInterestStatus.MARK_STATUS_MARK,
-            SubjectInterestStatus.MARK_STATUS_UNMARK
         ),
         typeNameResId = R.string.music_album,
         titleNameResId = R.string.title_music,

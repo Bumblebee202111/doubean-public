@@ -8,11 +8,9 @@ import com.github.bumblebee202111.doubean.core.network.api.UserApiService
 import com.github.bumblebee202111.doubean.core.network.model.NetworkUserProfileSubjects
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterest
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterestWithSubject
-import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterestWithSubjectList
 import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectInterest
 import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectInterestWithUserList
 import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectWithInterest
-import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectWithInterestList
 import com.github.bumblebee202111.doubean.core.network.model.toMySubjects
 import com.github.bumblebee202111.doubean.core.network.model.toNetworkSubjectType
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
@@ -41,24 +39,11 @@ class UserSubjectRepository @Inject constructor(
         mapSuccess = NetworkUserProfileSubjects::toMySubjects
     )
 
-    suspend fun getUserInterests(
-        userId: String,
-        subjectType: SubjectType,
-    ): AppResult<List<SubjectWithInterest<Subject>>> = makeApiCall(
-        apiCall = {
-            userApiService.getUserSubjectInterests(
-                userId = userId,
-                type = subjectType.toNetworkSubjectType().value,
-                count = USER_SUBJECT_COUNT
-            )
-        },
-        mapSuccess = NetworkSubjectInterestWithSubjectList::toSubjectWithInterestList
-    )
-
     fun getUserInterestsPagingData(
         userId: String,
         subjectType: SubjectType,
-        skipFirstPage: Boolean = true,
+        status: SubjectInterestStatus? = null,
+        onTotalFetched: (Int) -> Unit = {},
     ) =
         Pager(
             config = PagingConfig(
@@ -71,7 +56,8 @@ class UserSubjectRepository @Inject constructor(
                     apiService = userApiService,
                     userId = userId,
                     subjectType = subjectType,
-                    initialStart = if (skipFirstPage) USER_SUBJECT_COUNT else 0
+                    status = status,
+                    onTotalFetched = onTotalFetched,
                 )
             }
         ).flow.map { pagingData -> pagingData.map(NetworkSubjectInterestWithSubject::toSubjectWithInterest) }
