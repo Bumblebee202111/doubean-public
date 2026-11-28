@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.ui.common.subject
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +60,10 @@ fun SubjectItem(
 
 @Composable
 fun RowScope.SubjectItemBasicContent(subject: Subject, showType: Boolean = false) {
-    SubjectItemImage(url = subject.imageUrl)
+    SubjectItemImage(
+        url = subject.imageUrl,
+        isSquare = subject.type == SubjectType.MUSIC
+    )
     Spacer(modifier = Modifier.size(8.dp))
     SubjectItemColumn(subject = subject, showType = showType)
 }
@@ -131,17 +134,24 @@ internal fun RowScope.SubjectItemColumn(
 }
 
 @Composable
-fun SubjectItemImage(url: String) {
+fun SubjectItemImage(
+    url: String,
+    isSquare: Boolean = false,
+) {
+    val sizeModifier = if (isSquare) {
+        Modifier.size(50.dp)
+    } else {
+        Modifier.size(width = 50.dp, height = 70.dp)
+    }
     AsyncImage(
         model = url,
         contentDescription = null,
-        modifier = Modifier
-            .width(50.dp)
-            .clip(MaterialTheme.shapes.extraSmall),
-        contentScale = ContentScale.FillWidth
+        modifier = sizeModifier
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        contentScale = ContentScale.Crop
     )
 }
-
 
 @Composable
 fun SubjectItemRank(rankValue: Int, listSize: Int) {

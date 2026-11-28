@@ -13,7 +13,6 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.ui.component.BackButton
+import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import kotlinx.coroutines.launch
 
 
@@ -45,8 +45,8 @@ fun MyDouListsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(id = R.string.title_slide_menu_collect)) },
+            DoubeanTopAppBar(
+                titleResId = R.string.title_slide_menu_collect,
                 navigationIcon = {
                     BackButton(onClick = onBackClick)
                 },

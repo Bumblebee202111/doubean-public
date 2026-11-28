@@ -55,7 +55,7 @@ import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferenc
 import com.github.bumblebee202111.doubean.model.group.TopicItem
 import com.github.bumblebee202111.doubean.model.group.TopicSortBy
 import com.github.bumblebee202111.doubean.model.group.toSimpleGroup
-import com.github.bumblebee202111.doubean.ui.component.FullScreenCenteredContent
+import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.InfoButton
 import com.github.bumblebee202111.doubean.ui.component.InfoDialog
@@ -168,9 +168,10 @@ fun GroupTab(
 
                     if (topicPagingItems.itemCount == 0 && !isRefreshing) {
                         item {
-                            FullScreenCenteredContent(contentPadding = PaddingValues(top = 128.dp)) {
-                                Text(stringResource(R.string.empty_content_title))
-                            }
+                            FullScreenEmpty(
+                                message = stringResource(R.string.empty_content_title),
+                                contentPadding = PaddingValues(top = 128.dp)
+                            )
                         }
                     } else {
                         topicItems(

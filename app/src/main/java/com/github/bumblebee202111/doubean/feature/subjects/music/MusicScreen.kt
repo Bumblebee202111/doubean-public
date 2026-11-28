@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -21,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +31,7 @@ import com.github.bumblebee202111.doubean.feature.subjects.common.SimpleSubjectI
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectModuleTitle
 import com.github.bumblebee202111.doubean.model.subject.SubjectModule
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
+import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 import kotlinx.coroutines.launch
 
 @Composable
@@ -101,14 +100,7 @@ fun MusicScreen(
 
             SubjectModulesUiState.Loading -> {
                 item {
-                    Box(
-                        modifier = Modifier
-                            .fillParentMaxWidth()
-                            .height(200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                    SectionLoadingIndicator(height = 200.dp)
                 }
             }
 

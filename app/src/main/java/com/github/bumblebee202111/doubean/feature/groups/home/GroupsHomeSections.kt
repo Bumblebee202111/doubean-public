@@ -2,7 +2,6 @@ package com.github.bumblebee202111.doubean.feature.groups.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +50,7 @@ import com.github.bumblebee202111.doubean.model.group.SimpleGroup
 import com.github.bumblebee202111.doubean.ui.component.InfoButton
 import com.github.bumblebee202111.doubean.ui.component.InfoDialog
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
+import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 import java.util.Calendar
 
 fun LazyListScope.itemSpacer() {
@@ -152,14 +151,7 @@ fun LazyListScope.dayRanking(
         is DayRankingUiState.Loading -> {
             item(key = "day_ranking_loading") {
                 GroupsSectionHeader(title = stringResource(id = R.string.title_day_ranking))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                SectionLoadingIndicator(height = 120.dp)
             }
         }
 

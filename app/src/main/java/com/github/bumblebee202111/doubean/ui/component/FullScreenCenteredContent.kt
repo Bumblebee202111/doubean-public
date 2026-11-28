@@ -12,10 +12,11 @@ import androidx.compose.ui.Modifier
 @Composable
 fun FullScreenCenteredContent(
     contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(contentPadding),
         contentAlignment = Alignment.Center,

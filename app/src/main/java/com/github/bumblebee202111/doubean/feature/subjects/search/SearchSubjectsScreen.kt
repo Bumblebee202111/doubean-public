@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +39,7 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.model.subject.SubjectsSearchType
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectItem
 import com.github.bumblebee202111.doubean.ui.component.DoubeanAppBarWithSearch
+import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
 import com.github.bumblebee202111.doubean.util.OpenInUtils
 
@@ -150,12 +150,11 @@ fun SearchSubjectsScreen(
                     }
                     uiState.isLoading -> LinearProgressIndicator(Modifier.fillMaxWidth())
                     items == null -> Unit
-                    items.isEmpty() && types.isNullOrEmpty() -> Text(
-                        stringResource(R.string.empty_search_result),
+                    items.isEmpty() && types.isNullOrEmpty() -> FullScreenEmpty(
+                        message = stringResource(R.string.empty_search_result),
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(bottom = innerPadding.calculateBottomPadding())
-                            .wrapContentSize()
                     )
 
                     else -> SearchResultBody(

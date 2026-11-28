@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.feature.subjects.common
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.model.subject.Rating
 import com.github.bumblebee202111.doubean.model.subject.SubjectDetail
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
+import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.ui.component.DoubeanRatingBar
 import com.github.bumblebee202111.doubean.ui.component.DoubeanRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.InlineLoginPrompt
@@ -61,14 +63,19 @@ fun SubjectDetailHeader(
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        val coverSizeModifier = if (subject.type == SubjectType.MUSIC) {
+            Modifier.size(100.dp)
+        } else {
+            Modifier.size(width = 100.dp, height = 140.dp)
+        }
         AsyncImage(
             model = subject.coverUrl,
             contentDescription = null,
-            modifier = Modifier
-                .size(width = 100.dp, height = 140.dp)
+            modifier = coverSizeModifier
                 .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable { onImageClick(subject.coverUrl) },
-            contentScale = ContentScale.FillBounds
+            contentScale = ContentScale.Crop
         )
         Column(
             modifier = Modifier

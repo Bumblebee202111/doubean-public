@@ -58,10 +58,10 @@ import com.github.bumblebee202111.doubean.model.user.UserDetail
 import com.github.bumblebee202111.doubean.ui.common.headerWashBackground
 import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.BackButton
-import com.github.bumblebee202111.doubean.ui.component.DoubeanButton
 import com.github.bumblebee202111.doubean.ui.component.FullScreenCenteredContent
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.FullScreenLoadingIndicator
+import com.github.bumblebee202111.doubean.ui.component.FullScreenLoginPrompt
 import com.github.bumblebee202111.doubean.ui.component.MenuButton
 import com.github.bumblebee202111.doubean.ui.component.UserProfileImage
 import com.github.bumblebee202111.doubean.ui.component.doubeanExpandedTopBarContentPadding
@@ -260,9 +260,10 @@ private fun UserProfileContentArea(
 
         uiState.isTargetingCurrentUser && !uiState.isLoggedIn -> {
             FullScreenCenteredContent(innerPadding) {
-                DoubeanButton(onClick = onLoginClick) {
-                    Text(text = stringResource(R.string.title_login))
-                }
+                FullScreenLoginPrompt(
+                    message = stringResource(R.string.need_login_hint),
+                    onLoginClick = onLoginClick
+                )
             }
         }
 

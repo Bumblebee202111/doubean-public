@@ -33,7 +33,7 @@ import com.github.bumblebee202111.doubean.model.group.GroupTopicCommentReshareIt
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
-import com.github.bumblebee202111.doubean.ui.component.FullScreenCenteredContent
+import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.util.toUiMessage
 import com.github.bumblebee202111.doubean.util.DateTimeStyle
@@ -92,9 +92,10 @@ fun ReshareStatusesScreen(
                 }
 
                 is LoadState.NotLoading if reshareStatusLazyPagingItems.itemCount == 0 -> {
-                    FullScreenCenteredContent(contentPadding = PaddingValues()) {
-                        Text(stringResource(R.string.empty_reshare_list))
-                    }
+                    FullScreenEmpty(
+                        message = stringResource(R.string.empty_reshare_list),
+                        contentPadding = PaddingValues()
+                    )
                 }
 
                 else -> {

@@ -196,8 +196,10 @@ private fun SubjectArchiveItem(subject: SubjectWithInterest<*>, onClick: () -> U
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable(onClick = onClick)
     ) {
-        
-        SubjectItemImage(url = subject.subject.imageUrl)
+        SubjectItemImage(
+            url = subject.subject.imageUrl,
+            isSquare = subject.type == SubjectType.MUSIC
+        )
         Spacer(Modifier.width(16.dp))
         Column {
             

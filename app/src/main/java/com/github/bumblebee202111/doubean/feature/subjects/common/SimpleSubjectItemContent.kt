@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.feature.subjects.common
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -48,8 +49,10 @@ fun SimpleSubjectItemContent(
         AsyncImage(
             model = imageUrl,
             contentDescription = null,
-            modifier = imageModifier.clip(MaterialTheme.shapes.extraSmall),
-            contentScale = ContentScale.FillBounds
+            modifier = imageModifier
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentScale = ContentScale.Crop
         )
         Text(
             text = title,

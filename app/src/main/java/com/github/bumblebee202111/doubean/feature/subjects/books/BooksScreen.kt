@@ -1,14 +1,10 @@
 package com.github.bumblebee202111.doubean.feature.subjects.books
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -18,6 +14,7 @@ import com.github.bumblebee202111.doubean.feature.subjects.common.RankLists
 import com.github.bumblebee202111.doubean.model.subject.SubjectModule
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
+import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 
 @Composable
 fun BooksScreen(
@@ -82,14 +79,7 @@ fun BooksScreen(
 
             SubjectModulesUiState.Loading -> {
                 item {
-                    Box(
-                        modifier = Modifier
-                            .fillParentMaxWidth()
-                            .height(200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                    SectionLoadingIndicator(height = 200.dp)
                 }
             }
 

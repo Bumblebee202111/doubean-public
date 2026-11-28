@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PersonOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.R
-
 
 @Composable
 fun FullScreenLoginPrompt(
@@ -53,8 +51,6 @@ fun FullScreenLoginPrompt(
     }
 }
 
-
-
 @Composable
 fun InlineLoginPrompt(
     promptText: String,
@@ -67,30 +63,4 @@ fun InlineLoginPrompt(
     ) {
         Text(promptText)
     }
-}
-
-
-
-@Composable
-fun LoginPromptDialog(
-    onDismissRequest: () -> Unit,
-    onLoginClick: () -> Unit,
-    title: String = stringResource(R.string.need_login_hint),
-    message: String,
-) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = {
-            DoubeanTextButton(onClick = onLoginClick) {
-                Text(stringResource(R.string.login_button))
-            }
-        },
-        dismissButton = {
-            DoubeanTextButton(onClick = onDismissRequest) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
-    )
 }

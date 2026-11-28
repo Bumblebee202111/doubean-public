@@ -1,6 +1,5 @@
 package com.github.bumblebee202111.doubean.feature.notifications
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,6 +35,7 @@ import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemDisplay
 import com.github.bumblebee202111.doubean.model.group.TopicItemWithGroup
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
+import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.InfoButton
 import com.github.bumblebee202111.doubean.ui.component.InfoDialog
 import com.github.bumblebee202111.doubean.util.DEEP_LINK_SCHEME_AND_HOST
@@ -118,16 +118,10 @@ fun NotificationsScreen(
                 notificationPagingItems.loadState.refresh is LoadState.NotLoading
             ) {
                 item {
-                    Box(
-                        modifier = Modifier.fillParentMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.empty_notifications),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    FullScreenEmpty(
+                        message = stringResource(R.string.empty_notifications),
+                        modifier = Modifier.fillParentMaxSize()
+                    )
                 }
             } else {
                 items(

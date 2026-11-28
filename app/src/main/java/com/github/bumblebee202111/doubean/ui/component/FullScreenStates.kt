@@ -27,9 +27,13 @@ fun FullScreenLoadingIndicator(
 @Composable
 fun FullScreenEmpty(
     message: String,
-    contentPadding: PaddingValues,
+    contentPadding: PaddingValues = PaddingValues(),
+    modifier: Modifier = Modifier,
 ) {
-    FullScreenCenteredContent(contentPadding = contentPadding) {
+    FullScreenCenteredContent(
+        contentPadding = contentPadding,
+        modifier = modifier,
+    ) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
