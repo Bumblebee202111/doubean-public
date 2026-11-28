@@ -98,9 +98,9 @@ private fun SubjectsAppBar(
 
 @Composable
 private fun SubjectsTabRow(pagerState: PagerState) {
+    val coroutineScope = rememberCoroutineScope()
     PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
         SubjectsTab.entries.forEachIndexed { index, tab ->
-            val coroutineScope = rememberCoroutineScope()
             val text = stringResource(id = tab.textResId)
             Tab(
                 selected = pagerState.currentPage == index,

@@ -75,12 +75,12 @@ fun MoviesScreen(
                                 SubjectUnions(
                                     module = module,
                                     onSubjectClick = { subject ->
-                                        when (it.type) {
+                                        onSubjectClick(subject.id, subject.type)
                                     }
                                 )
                             }
 
-                                    else -> Unit
+                        else -> Unit
                     }
                 }
             }
