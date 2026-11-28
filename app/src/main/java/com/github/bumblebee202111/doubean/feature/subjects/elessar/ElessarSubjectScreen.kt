@@ -26,6 +26,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -93,12 +96,15 @@ fun ElessarSubjectScreen(
     onRetryClick: () -> Unit,
 ) {
     val elessarSubject = (uiState as? ElessarSubjectUiState.Success)?.elessarSubject
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ElessarSubjectTopBar(
                 elessarSubject = elessarSubject,
                 onBackClick = onBackClick,
+                scrollBehavior = scrollBehavior,
             )
         }
     ) { innerPadding ->
@@ -180,6 +186,7 @@ fun ElessarSubjectScreen(
 private fun ElessarSubjectTopBar(
     elessarSubject: ElessarSubject?,
     onBackClick: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val context = LocalContext.current
     var showMenu by remember { mutableStateOf(false) }
@@ -225,7 +232,8 @@ private fun ElessarSubjectTopBar(
                     }
                 }
             }
-        }
+        },
+        scrollBehavior = scrollBehavior,
     )
 }
 

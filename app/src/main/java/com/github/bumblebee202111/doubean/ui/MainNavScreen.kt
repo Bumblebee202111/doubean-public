@@ -1,15 +1,22 @@
 package com.github.bumblebee202111.doubean.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +52,10 @@ import com.github.bumblebee202111.doubean.navigation.UserDrawerHeader
 import com.github.bumblebee202111.doubean.navigation.createDoubeanEntryProvider
 import com.github.bumblebee202111.doubean.navigation.toEntries
 import kotlinx.coroutines.launch
+
+private const val NAV_SLIDE_DURATION_MS = 260
+private const val NAV_FADE_IN_DURATION_MS = 210
+private const val NAV_FADE_OUT_DURATION_MS = 150
 
 @Composable
 fun MainNavScreen(
@@ -101,7 +112,7 @@ fun MainNavScreen(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = isTopLevel,
+        gesturesEnabled = drawerState.isOpen,
         drawerContent = {
             NavigationDrawerSheet(
                 currentUser = currentUser,
@@ -132,6 +143,32 @@ fun MainNavScreen(
             ),
             onBack = { navigator.goBack() },
             sceneStrategies = listOf(dialogStrategy, bottomNavStrategy),
+            transitionSpec = {
+                (slideInHorizontally(
+                    animationSpec = tween(NAV_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
+                    initialOffsetX = { it / 10 },
+                ) + fadeIn(tween(NAV_FADE_IN_DURATION_MS))) togetherWith
+                        (slideOutHorizontally(
+                            animationSpec = tween(
+                                NAV_SLIDE_DURATION_MS,
+                                easing = FastOutSlowInEasing
+                            ),
+                            targetOffsetX = { -it / 20 },
+                        ) + fadeOut(tween(NAV_FADE_OUT_DURATION_MS)))
+            },
+            popTransitionSpec = {
+                (slideInHorizontally(
+                    animationSpec = tween(NAV_SLIDE_DURATION_MS, easing = FastOutSlowInEasing),
+                    initialOffsetX = { -it / 20 },
+                ) + fadeIn(tween(NAV_FADE_IN_DURATION_MS))) togetherWith
+                        (slideOutHorizontally(
+                            animationSpec = tween(
+                                NAV_SLIDE_DURATION_MS,
+                                easing = FastOutSlowInEasing
+                            ),
+                            targetOffsetX = { it / 10 },
+                        ) + fadeOut(tween(NAV_FADE_OUT_DURATION_MS)))
+            },
             modifier = modifier.fillMaxSize()
         )
     }
@@ -144,27 +181,33 @@ private fun NavigationDrawerSheet(
     onCollectClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
-    ModalDrawerSheet {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+    ModalDrawerSheet(modifier = Modifier.widthIn(max = 300.dp)) {
+        Column(modifier = Modifier.fillMaxHeight()) {
             UserDrawerHeader(currentUser = currentUser, onHeaderClick = onHeaderClick)
             HorizontalDivider()
-            Spacer(Modifier.height(12.dp))
-            NavigationDrawerItem(
-                label = { Text(stringResource(id = R.string.title_slide_menu_collect)) },
-                selected = false,
-                onClick = onCollectClick,
-                icon = { Icon(Icons.Default.Collections, contentDescription = null) },
-                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-            )
-            Spacer(Modifier.height(12.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp)
+            ) {
+                NavigationDrawerItem(
+                    label = { Text(stringResource(id = R.string.title_slide_menu_collect)) },
+                    selected = false,
+                    onClick = onCollectClick,
+                    icon = { Icon(Icons.Outlined.Collections, contentDescription = null) },
+                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                )
+            }
             HorizontalDivider()
-            Spacer(Modifier.height(12.dp))
             NavigationDrawerItem(
                 label = { Text(text = stringResource(id = R.string.settings)) },
                 selected = false,
                 icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
                 onClick = onSettingsClick,
-                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                modifier = Modifier
+                    .padding(vertical = 8.dp)
+                    .padding(NavigationDrawerItemDefaults.ItemPadding)
             )
         }
     }

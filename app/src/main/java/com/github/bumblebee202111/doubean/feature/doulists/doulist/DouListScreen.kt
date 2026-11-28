@@ -14,12 +14,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -69,6 +72,7 @@ fun DouListScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DouListScreen(
     uiState: DouListUiState,
@@ -97,13 +101,17 @@ fun DouListScreen(
         )
     }
 
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             DouListTopAppBar(
                 douList = uiState.douList,
                 isOwner = uiState.isOwner,
                 onBackClick = onBackClick,
-                onShowEditDialog = onShowEditDialog
+                onShowEditDialog = onShowEditDialog,
+                scrollBehavior = scrollBehavior,
             )
         }
     ) { innerPadding ->
@@ -154,6 +162,7 @@ fun DouListTopAppBar(
     isOwner: Boolean,
     onBackClick: () -> Unit,
     onShowEditDialog: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -195,7 +204,8 @@ fun DouListTopAppBar(
                     )
                 }
             }
-        }
+        },
+        scrollBehavior = scrollBehavior,
     )
 }
 

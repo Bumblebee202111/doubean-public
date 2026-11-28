@@ -1,17 +1,21 @@
 package com.github.bumblebee202111.doubean.ui
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,6 +26,8 @@ import com.github.bumblebee202111.doubean.navigation.Navigator
 import com.github.bumblebee202111.doubean.navigation.TopLevelDestination
 import com.github.bumblebee202111.doubean.navigation.rememberNavigationState
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
+
+private val SHORT_NAV_BAR_HEIGHT = 64.dp
 
 @Composable
 fun DoubeanApp(
@@ -44,6 +50,19 @@ fun DoubeanApp(
     )
 
     val navigator = remember { Navigator(navigationState) }
+
+    val isBottomBarVisible by remember(navigationState, topLevelRoutes, topLevelDestinations.size) {
+        derivedStateOf {
+            if (topLevelDestinations.size <= 1) return@derivedStateOf false
+            val currentStack = navigationState.backStacks[navigationState.topLevelRoute]
+            val currentRoute = currentStack?.lastOrNull() ?: navigationState.topLevelRoute
+            currentRoute in topLevelRoutes
+        }
+    }
+    val snackbarBottomOffset by animateDpAsState(
+        targetValue = if (isBottomBarVisible) SHORT_NAV_BAR_HEIGHT else 0.dp,
+        label = "snackbarBottomOffset",
+    )
 
     val currentMessage by snackbarManager.currentMessage.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -77,6 +96,7 @@ fun DoubeanApp(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .systemBarsPadding()
+                .padding(bottom = snackbarBottomOffset)
         )
     }
 }

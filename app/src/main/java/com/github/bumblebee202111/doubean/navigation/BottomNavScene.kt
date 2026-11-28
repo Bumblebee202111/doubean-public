@@ -51,10 +51,16 @@ class BottomNavScene(
             if (showBottomBar) {
                 ShortNavigationBar {
                     topLevelDestinations.forEach { destination ->
+                        val selected = destination.route == navigator.state.topLevelRoute
                         ShortNavigationBarItem(
-                            icon = { Icon(destination.iconVector, contentDescription = null) },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                                    contentDescription = null
+                                )
+                            },
                             label = { Text(stringResource(destination.labelResId)) },
-                            selected = destination.route == navigator.state.topLevelRoute,
+                            selected = selected,
                             onClick = { navigator.navigate(destination.route as NavKey) }
                         )
                     }

@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
@@ -39,6 +42,7 @@ fun RankListScreen(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RankListScreen(
     uiState: RankListUiState,
@@ -48,9 +52,17 @@ fun RankListScreen(
     onSubjectClick: (id: String, type: SubjectType) -> Unit,
     onRetryClick: () -> Unit,
 ) {
-    Scaffold(topBar = {
-        RankListTopBar(onBackClick = onBackClick)
-    }) { innerPadding ->
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            RankListTopBar(
+                onBackClick = onBackClick,
+                scrollBehavior = scrollBehavior,
+            )
+        }
+    ) { innerPadding ->
         when (uiState) {
             is RankListUiState.Error -> {
                 FullScreenErrorWithRetry(
@@ -85,11 +97,15 @@ fun RankListScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RankListTopBar(onBackClick: () -> Unit) {
+private fun RankListTopBar(
+    onBackClick: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+) {
     DoubeanTopAppBar(
         titleResId = R.string.title_subject_rank_list,
         navigationIcon = {
             BackButton(onClick = onBackClick)
-        }
+        },
+        scrollBehavior = scrollBehavior,
     )
 }
