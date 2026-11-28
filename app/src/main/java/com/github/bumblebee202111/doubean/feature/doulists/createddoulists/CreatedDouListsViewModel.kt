@@ -11,53 +11,52 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = CreatedDouListsViewModel.Factory::class)
 class CreatedDouListsViewModel @AssistedInject constructor(
     private val userDouListRepository: UserDouListRepository,
-    private val authRepository: AuthRepository,
+    authRepository: AuthRepository,
     @Assisted val userId: String,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UserDouListsUiState>(UserDouListsUiState.Loading)
     val uiState: StateFlow<UserDouListsUiState> = _uiState.asStateFlow()
 
-    private var fetchJob: Job? = null
+    private val retryTrigger = MutableStateFlow(0)
 
     init {
-        fetchCreatedDouLists()
-    }
+        viewModelScope.launch {
+            combine(
+                authRepository.loggedInUserId,
+                retryTrigger,
+            ) { loggedInUserId, _ -> loggedInUserId }.collectLatest { loggedInUserId ->
+                _uiState.value = UserDouListsUiState.Loading
+                val isViewingOwnLists = (loggedInUserId != null && loggedInUserId == userId)
+                when (val result =
+                    userDouListRepository.getUserOwnedDouLists(
+                        userId = userId,
+                        publicOnly = !isViewingOwnLists
+                    )) {
+                    is AppResult.Success -> {
+                        _uiState.value = UserDouListsUiState.Success(result.data)
+                    }
 
-    private fun fetchCreatedDouLists() {
-        fetchJob?.cancel()
-        fetchJob = viewModelScope.launch {
-            _uiState.value = UserDouListsUiState.Loading
-            val loggedInUserId: String? = authRepository.loggedInUserId.first()
-            val isViewingOwnLists = (loggedInUserId != null && loggedInUserId == userId)
-            when (val result =
-                userDouListRepository.getUserOwnedDouLists(
-                    userId = userId,
-                    publicOnly = !isViewingOwnLists
-                )) {
-                is AppResult.Success -> {
-                    _uiState.value = UserDouListsUiState.Success(result.data)
-                }
-
-                is AppResult.Error -> {
-                    _uiState.value = UserDouListsUiState.Error(result.error.asUiMessage())
+                    is AppResult.Error -> {
+                        _uiState.value = UserDouListsUiState.Error(result.error.asUiMessage())
+                    }
                 }
             }
         }
     }
 
     fun onRetry() {
-        fetchCreatedDouLists()
+        retryTrigger.value++
     }
 
     @AssistedFactory

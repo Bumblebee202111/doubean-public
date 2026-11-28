@@ -15,17 +15,17 @@ import com.github.bumblebee202111.doubean.ui.model.toUiMessage
 import com.github.bumblebee202111.doubean.ui.stateInUi
 import com.github.bumblebee202111.doubean.ui.util.asUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class MyCollectedItemsViewModel @Inject constructor(
-    private val authRepository: AuthRepository,
+    authRepository: AuthRepository,
     private val userDouListRepository: UserDouListRepository,
     private val userSubjectRepository: UserSubjectRepository,
     private val snackbarManager: SnackbarManager,
@@ -36,39 +36,44 @@ class MyCollectedItemsViewModel @Inject constructor(
 
     val isLoggedIn = authRepository.isLoggedIn().stateInUi(false)
 
-    private var fetchJob: Job? = null
+    private val retryTrigger = MutableStateFlow(0)
 
     init {
-        fetchMyCollectedItems()
-    }
-
-    fun fetchMyCollectedItems() {
-        fetchJob?.cancel()
-        fetchJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-
-            val loggedInUserId = authRepository.loggedInUserId.first()
-            if (loggedInUserId == null) {
-                _uiState.update {
-                    it.copy(isLoading = false, errorMessage = R.string.title_unlogin.toUiMessage())
+        viewModelScope.launch {
+            combine(
+                authRepository.loggedInUserId,
+                retryTrigger,
+            ) { userId, _ -> userId }.collectLatest { loggedInUserId ->
+                if (loggedInUserId == null) {
+                    _uiState.value = MyCollectedItemsUiState(
+                        isLoading = false,
+                        items = emptyList(),
+                        errorMessage = R.string.title_unlogin.toUiMessage(),
+                    )
+                    return@collectLatest
                 }
-                return@launch
-            }
 
-            when (val result = userDouListRepository.getUserDouListPosts(loggedInUserId)) {
-                is AppResult.Success -> {
-                    _uiState.update {
-                        it.copy(isLoading = false, items = result.data)
+                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+                when (val result = userDouListRepository.getUserDouListPosts(loggedInUserId)) {
+                    is AppResult.Success -> {
+                        _uiState.update {
+                            it.copy(isLoading = false, items = result.data, errorMessage = null)
+                        }
                     }
-                }
 
-                is AppResult.Error -> {
-                    _uiState.update {
-                        it.copy(isLoading = false, errorMessage = result.error.asUiMessage())
+                    is AppResult.Error -> {
+                        _uiState.update {
+                            it.copy(isLoading = false, errorMessage = result.error.asUiMessage())
+                        }
                     }
                 }
             }
         }
+    }
+
+    fun fetchMyCollectedItems() {
+        retryTrigger.value++
     }
 
     fun markSubject(subject: MarkableSubject) {

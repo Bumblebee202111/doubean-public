@@ -30,6 +30,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -37,7 +38,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 @HiltViewModel(assistedFactory = TopicViewModel.Factory::class)
 class TopicViewModel @AssistedInject constructor(
-    val authRepository: AuthRepository,
+    private val authRepository: AuthRepository,
     private val topicRepository: GroupTopicRepository,
     itemDouListRepository: ItemDouListRepository,
     douListRepository: DouListRepository,
@@ -78,7 +79,10 @@ class TopicViewModel @AssistedInject constructor(
 
     private val retryTrigger = MutableStateFlow(0)
 
-    val topicResult = retryTrigger.flatMapLatest {
+    val topicResult = combine(
+        authRepository.loggedInUserId,
+        retryTrigger,
+    ) { _, _ -> Unit }.flatMapLatest {
         var errorShown = false
         topicRepository.getTopic(topicId, spmId).onEach { result ->
             if (result is CachedAppResult.Error && result.cache?.content != null && !errorShown) {

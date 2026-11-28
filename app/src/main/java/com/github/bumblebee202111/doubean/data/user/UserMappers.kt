@@ -35,5 +35,8 @@ fun UserEntity.toUser() = User(
 fun NetworkUser.toUserEntity() =
     UserEntity(id = id, uid = uid, name = name, avatar = avatar, uri = uri, url = alt)
 
+fun NetworkUserDetail.toUserEntity() =
+    UserEntity(id = id, uid = uid, name = name, avatar = avatar, uri = uri, url = alt)
+
 fun NetworkUser.toUser() =
     User(id = id, uid = uid, name = name, avatar = avatar, uri = uri, alt = alt)

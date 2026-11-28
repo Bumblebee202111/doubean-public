@@ -104,11 +104,12 @@ class GroupsHomeViewModel @Inject constructor(
 
     private val recentTopicsFeedRetryTrigger = MutableStateFlow(0)
     val recentTopicsFeedUiState: StateFlow<RecentTopicsFeedUiState> = combine(
-        isLoggedIn,
+        authRepository.loggedInUserId,
         recentTopicsFeedRetryTrigger
-    ) { isLoggedIn, _ -> isLoggedIn }.flatMapLatest { isLoggedIn ->
-        when (isLoggedIn) {
-            true -> {
+    ) { userId, _ -> userId }.flatMapLatest { userId ->
+        when (userId) {
+            null -> flowOf(RecentTopicsFeedUiState(isLoading = false, topics = null))
+            else -> {
                 var errorShown = false
                 topicRepository.getRecentTopicsFeed()
                     .map { result ->
@@ -139,8 +140,6 @@ class GroupsHomeViewModel @Inject constructor(
                         }
                     }
             }
-
-            false -> flowOf(RecentTopicsFeedUiState(isLoading = false, topics = null))
         }
     }.stateIn(viewModelScope, SharingStarted.Lazily, RecentTopicsFeedUiState(isLoading = true))
 

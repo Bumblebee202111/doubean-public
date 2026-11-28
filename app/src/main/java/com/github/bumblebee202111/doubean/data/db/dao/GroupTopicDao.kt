@@ -60,4 +60,7 @@ interface GroupTopicDao {
 
     @Query("UPDATE topics SET is_collected = :isCollected WHERE id = :topicId")
     suspend fun updateIsCollected(topicId: String, isCollected: Boolean)
+
+    @Query("UPDATE topics SET is_collected = NULL, reaction_type = NULL")
+    suspend fun clearUserTopicStates()
 }

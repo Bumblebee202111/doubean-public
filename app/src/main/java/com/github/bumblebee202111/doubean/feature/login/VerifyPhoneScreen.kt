@@ -121,7 +121,7 @@ private fun ActiveContent(
             onValueChange = { onPhoneCodeChanged(it) },
             enabled = activeUiState.isCodeSent,
             label = { Text(stringResource(R.string.verify_phone_code_label)) },
-            isError = !activeUiState.isPhoneCodeValid,
+            isError = activeUiState.phoneCode.isNotEmpty() && !activeUiState.isPhoneCodeValid,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
 

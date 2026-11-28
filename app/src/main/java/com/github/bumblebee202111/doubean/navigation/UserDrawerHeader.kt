@@ -28,6 +28,8 @@ import com.github.bumblebee202111.doubean.ui.component.UserProfileImage
 
 @Composable
 fun UserDrawerHeader(
+    isLoggedIn: Boolean,
+    fallbackUserName: String?,
     currentUser: User?,
     onHeaderClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -39,28 +41,7 @@ fun UserDrawerHeader(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (currentUser == null) {
-            Surface(
-                modifier = Modifier.size(44.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Spacer(Modifier.width(16.dp))
-            Text(
-                text = stringResource(R.string.title_login),
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        } else {
+        if (currentUser != null) {
             UserProfileImage(
                 url = currentUser.avatar,
                 size = 44.dp,
@@ -81,6 +62,32 @@ fun UserDrawerHeader(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        } else {
+            Surface(
+                modifier = Modifier.size(44.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.width(16.dp))
+            Text(
+                text = if (isLoggedIn) {
+                    fallbackUserName?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.title_me)
+                } else {
+                    stringResource(R.string.title_login)
+                },
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

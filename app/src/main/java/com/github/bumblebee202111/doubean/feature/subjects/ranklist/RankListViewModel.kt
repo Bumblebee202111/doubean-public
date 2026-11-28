@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package com.github.bumblebee202111.doubean.feature.subjects.ranklist
 
 import androidx.lifecycle.ViewModel
@@ -19,10 +21,12 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -39,23 +43,26 @@ class RankListViewModel @AssistedInject constructor(
     private var loadJob: Job? = null
 
     private val updatedInterests = MutableStateFlow<Map<String, SubjectInterest>>(emptyMap())
-    val itemsPagingData =
-        subjectCollectionRepository.getSubjectCollectionItemsPagingData(
-            collectionId = collectionId,
-            onFirstPageLoaded = { updatedInterests.value = emptyMap() }
-        )
-            .cachedIn(viewModelScope)
-            .combine(updatedInterests) { pagingData, updates ->
-                if (updates.isEmpty()) {
-                    pagingData
-                } else {
-                    pagingData.map { pagingDataItem ->
-                        updates[pagingDataItem.id]?.let {
-                            pagingDataItem.copy(interest = it)
-                        } ?: pagingDataItem
-                    }
+    val itemsPagingData = authRepository.loggedInUserId
+        .flatMapLatest {
+            updatedInterests.value = emptyMap()
+            subjectCollectionRepository.getSubjectCollectionItemsPagingData(
+                collectionId = collectionId,
+                onFirstPageLoaded = { updatedInterests.value = emptyMap() }
+            )
+        }
+        .cachedIn(viewModelScope)
+        .combine(updatedInterests) { pagingData, updates ->
+            if (updates.isEmpty()) {
+                pagingData
+            } else {
+                pagingData.map { pagingDataItem ->
+                    updates[pagingDataItem.id]?.let {
+                        pagingDataItem.copy(interest = it)
+                    } ?: pagingDataItem
                 }
-            }.cachedIn(viewModelScope)
+            }
+        }.cachedIn(viewModelScope)
 
     private val isLoggedIn = authRepository.isLoggedIn()
 

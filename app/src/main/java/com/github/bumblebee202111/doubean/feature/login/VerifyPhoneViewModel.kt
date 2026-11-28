@@ -42,11 +42,10 @@ class VerifyPhoneViewModel @AssistedInject constructor(
     }
 
     fun requestPhoneCode() {
+        val currentState = activeState() ?: return
+        if (currentState.isRequestingCode || currentState.countdownSeconds > 0) return
+
         viewModelScope.launch {
-            val currentState = activeState() ?: return@launch
-
-            startCountdown()
-
             _uiState.value = currentState.copy(
                 isRequestingCode = true,
                 isVerifyingCode = false,
@@ -86,17 +85,18 @@ class VerifyPhoneViewModel @AssistedInject constructor(
     }
 
     fun verifyPhoneCode() {
+        val currentState = activeState() ?: return
+        if (currentState.isVerifyingCode) return
+        val currentCode = currentState.phoneCode.takeIf {
+            currentState.isPhoneCodeValid && currentState.isCodeSent
+        } ?: return
+        val solution = currentState.captchaSolution
+
+        if (currentState.jCaptcha != null && solution == null) {
+            return
+        }
+
         viewModelScope.launch {
-            val currentState = activeState() ?: return@launch
-            val currentCode = currentState.phoneCode.takeIf {
-                currentState.isPhoneCodeValid && currentState.isCodeSent
-            } ?: return@launch
-            val solution = currentState.captchaSolution
-
-            if (currentState.jCaptcha != null && solution == null) {
-                return@launch
-            }
-
             _uiState.value = currentState.copy(
                 isVerifyingCode = true,
                 error = null
@@ -125,18 +125,21 @@ class VerifyPhoneViewModel @AssistedInject constructor(
     private fun handleRequestResult(result: RequestPhoneCodeResult) {
         val currentState = activeState() ?: return
         when (result) {
-            is RequestPhoneCodeResult.Success ->
+            is RequestPhoneCodeResult.Success -> {
                 _uiState.value = currentState.copy(
                     isCodeSent = true,
                     isRequestingCode = false,
                     message = result.description
                 )
+                startCountdown()
+            }
 
             is RequestPhoneCodeResult.Failed -> {
                 snackbarManager.showMessage(result.description.toUiMessage())
                 _uiState.value = currentState.copy(
                     isRequestingCode = false,
                     jCaptcha = result.jCaptcha,
+                    captchaSolution = if (result.jCaptcha != null) null else currentState.captchaSolution,
                     message = result.description
                 )
             }

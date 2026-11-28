@@ -81,7 +81,7 @@ class SettingsViewModel @Inject constructor(
 
     fun logout() {
         viewModelScope.launch {
-            authRepository.unregisterDevice()
+            authRepository.logout()
         }
     }
 }

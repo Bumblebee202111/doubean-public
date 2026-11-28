@@ -17,13 +17,13 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 class DouListViewModel @AssistedInject constructor(
     private val douListRepository: DouListRepository,
     private val userSubjectRepository: UserSubjectRepository,
-    private val authRepository: AuthRepository,
+    authRepository: AuthRepository,
     private val snackbarManager: SnackbarManager,
     @Assisted val douListId: String,
 ) : ViewModel() {
@@ -43,48 +43,54 @@ class DouListViewModel @AssistedInject constructor(
     private val _showEditDialog = MutableStateFlow(false)
     val showEditDialog = _showEditDialog.asStateFlow()
 
-    private var fetchJob: Job? = null
+    private val retryTrigger = MutableStateFlow(0)
 
     init {
-        fetchDouListDetails()
+        viewModelScope.launch {
+            combine(
+                authRepository.loggedInUserId,
+                retryTrigger,
+            ) { loggedInUserId, _ -> loggedInUserId }.collectLatest { loggedInUserId ->
+                loadDouListDetails(loggedInUserId)
+            }
+        }
     }
 
     fun fetchDouListDetails() {
-        fetchJob?.cancel()
-        fetchJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        retryTrigger.value++
+    }
 
-            val loggedInUserId = authRepository.loggedInUserId.first()
+    private suspend fun loadDouListDetails(loggedInUserId: String?) {
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            val (detailResult, postsResult) = coroutineScope {
-                val detailDeferred = async { douListRepository.getDouList(douListId) }
-                val postsDeferred = async { douListRepository.getDouListPosts(douListId) }
-                detailDeferred.await() to postsDeferred.await()
-            }
+        val (detailResult, postsResult) = coroutineScope {
+            val detailDeferred = async { douListRepository.getDouList(douListId) }
+            val postsDeferred = async { douListRepository.getDouListPosts(douListId) }
+            detailDeferred.await() to postsDeferred.await()
+        }
 
-            val listDetail = (detailResult as? AppResult.Success)?.data
-            val listItems = (postsResult as? AppResult.Success)?.data
-            val firstError = listOf(detailResult, postsResult)
-                .filterIsInstance<AppResult.Error>()
-                .firstOrNull()
-            val finalErrorMessage = firstError?.error?.asUiMessage()
+        val listDetail = (detailResult as? AppResult.Success)?.data
+        val listItems = (postsResult as? AppResult.Success)?.data
+        val firstError = listOf(detailResult, postsResult)
+            .filterIsInstance<AppResult.Error>()
+            .firstOrNull()
+        val finalErrorMessage = firstError?.error?.asUiMessage()
 
-            val resolvedDouList = listDetail ?: _uiState.value.douList
-            if (firstError != null && resolvedDouList != null && finalErrorMessage != null) {
-                snackbarManager.showMessage(finalErrorMessage)
-            }
+        val resolvedDouList = listDetail ?: _uiState.value.douList
+        if (firstError != null && resolvedDouList != null && finalErrorMessage != null) {
+            snackbarManager.showMessage(finalErrorMessage)
+        }
 
-            _uiState.update {
-                val isOwner =
-                    (resolvedDouList?.owner?.id == loggedInUserId) && (loggedInUserId != null)
-                it.copy(
-                    douList = resolvedDouList,
-                    items = listItems ?: it.items,
-                    isLoading = false,
-                    errorMessage = if (firstError != null && resolvedDouList == null) finalErrorMessage else null,
-                    isOwner = isOwner
-                )
-            }
+        _uiState.update {
+            val isOwner =
+                (resolvedDouList?.owner?.id == loggedInUserId) && (loggedInUserId != null)
+            it.copy(
+                douList = resolvedDouList,
+                items = listItems ?: it.items,
+                isLoading = false,
+                errorMessage = if (firstError != null && resolvedDouList == null) finalErrorMessage else null,
+                isOwner = isOwner
+            )
         }
     }
 

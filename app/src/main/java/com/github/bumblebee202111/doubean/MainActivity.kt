@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val authSession by viewModel.authSession.collectAsStateWithLifecycle()
             val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
 
             when (val state = uiState) {
@@ -106,6 +107,8 @@ class MainActivity : ComponentActivity() {
                             snackbarManager = snackbarManager,
                             startRoute = startRoute as NavKey,
                             topLevelDestinations = topLevelDestinations,
+                            isLoggedIn = authSession != null,
+                            fallbackUserName = authSession?.userName ?: authSession?.userId,
                             currentUser = currentUser,
                             pendingDeepLinkKey = pendingDeepLinkKey,
                             onDeepLinkConsumed = { pendingDeepLinkKey = null }

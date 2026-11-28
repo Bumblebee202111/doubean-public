@@ -1,16 +1,17 @@
 package com.github.bumblebee202111.doubean.feature.login
 
 import android.annotation.SuppressLint
-import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.R
-import com.github.bumblebee202111.doubean.model.auth.LoginResult
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
@@ -44,76 +44,48 @@ fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel(),
     onOpenDeepLinkUrl: (url: String) -> Boolean,
 ) {
-
     val isFormValid by viewModel.isFormValid.collectAsStateWithLifecycle()
-    val sessionLoginResult by viewModel.sessionLoginResult.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val phoneNumber = viewModel.phoneNumber
     val password = viewModel.password
-    val loginResult by viewModel.loginResult.collectAsStateWithLifecycle()
-    val solutionUri by viewModel.solutionUri.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.navigationEvents.collect { event ->
+            when (event) {
+                LoginNavigationEvent.NavigateBack -> onBackClick()
+                is LoginNavigationEvent.OpenSolutionUri -> onOpenDeepLinkUrl(event.uri)
+            }
+        }
+    }
 
     LoginScreen(
-        sessionLoginResult = sessionLoginResult,
         phoneNumber = phoneNumber,
         password = password,
         isFormValid = isFormValid,
-        loginResult = loginResult,
-        solutionUri = solutionUri,
+        isLoading = isLoading,
         updatePhoneNumber = viewModel::updatePhoneNumber,
         updatePassword = viewModel::updatePassword,
         triggerAutoImport = viewModel::triggerAutoImport,
         onSubmitSessionPreference = viewModel::loginWithDoubanSession,
         login = viewModel::login,
-        clearSolutionUri = viewModel::clearSolutionUri,
         onPopBackStack = onBackClick,
-        onOpenDeepLinkUrl = onOpenDeepLinkUrl
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
-    sessionLoginResult: Boolean?,
     phoneNumber: String,
     password: String,
     isFormValid: Boolean,
-    loginResult: LoginResult?,
-    solutionUri: String?,
+    isLoading: Boolean,
     updatePhoneNumber: (phoneNumberInput: String) -> Unit,
     updatePassword: (passwordInput: String) -> Unit,
     triggerAutoImport: () -> Unit,
     onSubmitSessionPreference: (sessionPref: String) -> Unit,
     login: () -> Unit,
-    clearSolutionUri: () -> Unit,
     onPopBackStack: () -> Unit,
-    onOpenDeepLinkUrl: (url: String) -> Boolean,
 ) {
-
-    LaunchedEffect(loginResult) {
-        when (loginResult) {
-            is LoginResult.Success -> {
-                onPopBackStack()
-            }
-            else -> Unit
-
-        }
-    }
-
-    LaunchedEffect(key1 = sessionLoginResult) {
-        when (sessionLoginResult) {
-            true -> onPopBackStack()
-            else -> Unit
-        }
-    }
-
-    if (solutionUri != null) {
-        LaunchedEffect(solutionUri) {
-            Log.d("SolutionNavigationEffect", "Processing solution URI: $solutionUri")
-            onOpenDeepLinkUrl(solutionUri)
-            clearSolutionUri()
-        }
-    }
-
     Scaffold(
         topBar = {
             DoubeanTopAppBar(
@@ -135,6 +107,7 @@ fun LoginScreen(
                 phoneNumber = phoneNumber,
                 password = password,
                 isFormValid = isFormValid,
+                isLoading = isLoading,
                 updatePhoneNumber = updatePhoneNumber,
                 updatePassword = updatePassword,
                 login = login
@@ -143,6 +116,7 @@ fun LoginScreen(
             HorizontalDivider()
             Spacer(modifier = Modifier.height(24.dp))
             SessionImportSection(
+                isLoading = isLoading,
                 triggerAutoImport = triggerAutoImport,
                 onSubmitSessionPreference = onSubmitSessionPreference,
             )
@@ -157,6 +131,7 @@ private fun LoginSection(
     phoneNumber: String,
     password: String,
     isFormValid: Boolean,
+    isLoading: Boolean,
     updatePhoneNumber: (String) -> Unit,
     updatePassword: (String) -> Unit,
     login: () -> Unit,
@@ -170,6 +145,7 @@ private fun LoginSection(
     OutlinedTextField(
         value = phoneNumber,
         onValueChange = updatePhoneNumber,
+        enabled = !isLoading,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.login_phone_label)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
@@ -178,6 +154,7 @@ private fun LoginSection(
     OutlinedTextField(
         value = password,
         onValueChange = updatePassword,
+        enabled = !isLoading,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.login_password_label)) },
         visualTransformation = PasswordVisualTransformation(),
@@ -187,15 +164,23 @@ private fun LoginSection(
     DoubeanButton(
         onClick = login,
         modifier = Modifier.fillMaxWidth(),
-        enabled = isFormValid
+        enabled = isFormValid && !isLoading
     ) {
-        Text(text = stringResource(R.string.login_button))
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+            )
+        } else {
+            Text(text = stringResource(R.string.login_button))
+        }
     }
 }
 
 @SuppressLint("SdCardPath")
 @Composable
 private fun SessionImportSection(
+    isLoading: Boolean,
     triggerAutoImport: () -> Unit,
     onSubmitSessionPreference: (String) -> Unit,
 ) {
@@ -212,7 +197,11 @@ private fun SessionImportSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(modifier = Modifier.height(8.dp))
-    DoubeanTextButton(onClick = triggerAutoImport, modifier = Modifier.fillMaxWidth()) {
+    DoubeanTextButton(
+        onClick = triggerAutoImport,
+        enabled = !isLoading,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Text(stringResource(R.string.login_session_import_auto_button))
     }
     Spacer(modifier = Modifier.height(16.dp))
@@ -226,6 +215,7 @@ private fun SessionImportSection(
     OutlinedTextField(
         value = pref,
         onValueChange = { pref = it },
+        enabled = !isLoading,
         modifier = Modifier
             .fillMaxWidth(),
         label = { Text(stringResource(R.string.login_session_import_textfield_label)) },
@@ -253,6 +243,7 @@ private fun SessionImportSection(
             keyboardController?.hide()
             onSubmitSessionPreference(pref)
         },
+        enabled = !isLoading,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(text = stringResource(R.string.login_session_import_manual_button))

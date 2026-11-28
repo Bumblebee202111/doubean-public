@@ -70,10 +70,10 @@ class SubjectViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            authRepository.isLoggedIn()
+            authRepository.loggedInUserId
                 .distinctUntilChanged()
-                .collect { isLoggedIn ->
-                    triggerDataLoad(isLoggedIn)
+                .collect { userId ->
+                    triggerDataLoad(userId != null)
                 }
         }
     }
@@ -218,7 +218,7 @@ class SubjectViewModel @AssistedInject constructor(
 
     fun refreshData() {
         viewModelScope.launch {
-            val currentLoginStatus = authRepository.isLoggedIn().first()
+            val currentLoginStatus = authRepository.loggedInUserId.first() != null
             triggerDataLoad(currentLoginStatus)
         }
     }

@@ -66,6 +66,8 @@ fun MainNavScreen(
     modifier: Modifier = Modifier,
     pendingDeepLinkKey: NavKey? = null,
     onDeepLinkConsumed: () -> Unit = {},
+    isLoggedIn: Boolean,
+    fallbackUserName: String?,
     currentUser: User?,
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -115,10 +117,12 @@ fun MainNavScreen(
         gesturesEnabled = drawerState.isOpen,
         drawerContent = {
             NavigationDrawerSheet(
+                isLoggedIn = isLoggedIn,
+                fallbackUserName = fallbackUserName,
                 currentUser = currentUser,
                 onHeaderClick = {
                     scope.launch { drawerState.close() }
-                    if (currentUser != null) {
+                    if (isLoggedIn) {
                         navigator.navigate(TopLevelDestination.Me.route as NavKey)
                     } else {
                         navigator.navigateToLogin()
@@ -176,6 +180,8 @@ fun MainNavScreen(
 
 @Composable
 private fun NavigationDrawerSheet(
+    isLoggedIn: Boolean,
+    fallbackUserName: String?,
     currentUser: User?,
     onHeaderClick: () -> Unit,
     onCollectClick: () -> Unit,
@@ -183,7 +189,12 @@ private fun NavigationDrawerSheet(
 ) {
     ModalDrawerSheet(modifier = Modifier.widthIn(max = 300.dp)) {
         Column(modifier = Modifier.fillMaxHeight()) {
-            UserDrawerHeader(currentUser = currentUser, onHeaderClick = onHeaderClick)
+            UserDrawerHeader(
+                isLoggedIn = isLoggedIn,
+                fallbackUserName = fallbackUserName,
+                currentUser = currentUser,
+                onHeaderClick = onHeaderClick,
+            )
             HorizontalDivider()
             Column(
                 modifier = Modifier

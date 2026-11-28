@@ -35,6 +35,7 @@ class UserRepository @Inject constructor(
                 apiService.getUser(userId)
             },
             mapSuccess = {
+                userDao.insertUser(it.toUserEntity())
                 it.toUserDetail()
             }
         )

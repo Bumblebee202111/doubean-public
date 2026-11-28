@@ -3,20 +3,13 @@ package com.github.bumblebee202111.doubean.core.network
 import android.content.Context
 import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
-import com.github.bumblebee202111.doubean.coroutines.ApplicationScope
-import com.github.bumblebee202111.doubean.security.DOUBAN_API_KEY
 import com.github.bumblebee202111.doubean.util.AppAndDeviceInfoProvider
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import io.ktor.client.plugins.cookies.AcceptAllCookiesStorage
 import io.ktor.client.plugins.cookies.CookiesStorage
-import io.ktor.client.plugins.cookies.addCookie
-import io.ktor.http.Cookie
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import javax.inject.Singleton
 
@@ -27,18 +20,8 @@ class NetworkModule {
     @Singleton
     @Provides
     fun provideCookieStorage(
-        @ApplicationScope coroutineScope: CoroutineScope,
-    ): CookiesStorage =
-        AcceptAllCookiesStorage().apply {
-            coroutineScope.launch {
-                addCookie(
-                    "https:
-                        name = "apiKey",
-                        value = DOUBAN_API_KEY
-                    )
-                )
-            }
-        }
+        resettableCookiesStorage: ResettableCookiesStorage,
+    ): CookiesStorage = resettableCookiesStorage
 
     @Provides
     @Singleton

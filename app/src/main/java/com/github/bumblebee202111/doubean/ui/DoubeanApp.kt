@@ -34,6 +34,8 @@ fun DoubeanApp(
     snackbarManager: SnackbarManager,
     startRoute: NavKey,
     topLevelDestinations: List<TopLevelDestination>,
+    isLoggedIn: Boolean,
+    fallbackUserName: String?,
     currentUser: User?,
     pendingDeepLinkKey: NavKey? = null,
     onDeepLinkConsumed: () -> Unit = {},
@@ -87,6 +89,8 @@ fun DoubeanApp(
             topLevelRoutes = topLevelRoutes,
             pendingDeepLinkKey = pendingDeepLinkKey,
             onDeepLinkConsumed = onDeepLinkConsumed,
+            isLoggedIn = isLoggedIn,
+            fallbackUserName = fallbackUserName,
             currentUser = currentUser,
             modifier = Modifier.fillMaxSize()
         )
