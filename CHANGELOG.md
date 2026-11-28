@@ -4,14 +4,13 @@ Change Log
 ## Version 0.15.0-beta.2
 
 - **Interests**: Redesigned with status tabs (Done / Doing / Wish), list & cover-grid toggle, and
-  personal ratings, dates, and
-  comments (https://github.com/Bumblebee202111/doubean-public/issues/53, https://github.com/Bumblebee202111/doubean-public/issues/55)
-- **Visual Polish**: Unified Material 3 tonal surfaces, added subtle group-colored headers and
-  badges across Group and Topic screens, and refreshed top-3 rank badges
-- **Navigation & Motion**: Refined drawer layout, dual-state bottom bar icons, smoother screen
-  transitions, top bar scroll feedback, and fixed snackbars overlapping the bottom bar
-- **Fixes**: Fixed stretched cover images, loading layout jumps, text contrast, and music status
-  order
+  personal ratings, dates, and comments (https://github.com/Bumblebee202111/doubean-public/issues/53, https://github.com/Bumblebee202111/doubean-public/issues/55)
+- **Visual Polish
+  **: Unified Material 3 tonal surfaces, added subtle group-colored headers and badges across Group and Topic screens, and refreshed top-3 rank badges
+- **Navigation & Motion
+  **: Refined drawer layout, dual-state bottom bar icons, smoother screen transitions, top bar scroll feedback, and fixed snackbars overlapping the bottom bar
+- **Fixes
+  **: Fixed stretched cover images, loading layout jumps, text contrast, and music status order
 
 ## Version 0.15.0-beta.1
 
@@ -121,6 +120,7 @@ more stable.
 ## Version 0.12.3
 
 ### Bug Fixes
+
 - Fix an issue where an error UI is shown for subjects without celebrity information (https://github.com/Bumblebee202111/doubean-public/issues/41).
 - Hide empty intro and trailer sections on the subject details screen.
 
@@ -293,6 +293,7 @@ more stable.
 ## Version 0.9.13
 
 **Improvements**
+
 - Updated list item menus to use a more modern and ergonomic bottom sheet.
 
 ## Version 0.9.12
@@ -329,11 +330,11 @@ more stable.
 
 ## Version 0.9.9(90900)
 
-**New Features** 
+**New Features**
 
 - Added recommendations for related items on subject detail pages.  ([#15](https://github.com/Bumblebee202111/doubean-public/issues/15))
 
-**Bug Fixes** 
+**Bug Fixes**
 
 - Fixed content scrolling over the status bar on search screens.
 - Fixed incorrect filter selection and misleading "No results" message for subject searches with unsupported types (e.g., "林俊杰").
@@ -376,14 +377,15 @@ more stable.
 
 ## Version 0.9.4(90400)
 
-**Bug Fixes** 
+**Bug Fixes**
 
 - Fixed an issue where some topics failed to load due to an unexpected date format. (fix #12 #13)
 
 ## Version 0.9.3(90300)
 
 - **New:** Added a navigation drawer, accessible from the main screens.
-- **New:** Added a "My Doulists" screen with two tabs: one for your collected items and one for your created doulists.
+- **New:
+  ** Added a "My Doulists" screen with two tabs: one for your collected items and one for your created doulists.
 - **Fix:** Avatars now use a crossfade animation for a smoother loading transition.
 
 ## Version 0.9.2(90200)
@@ -404,13 +406,13 @@ more stable.
 
 **Important changes since 0.8.x**
 
-- Enhance UserProfile 
+- Enhance UserProfile
   - More details (including the currently only entry of your created Doulists, if you have any public Doulist contribution)
   - View others
   - "Profile" tab renamed to "me"
--  Add basic Doulist support
-  - Only display item content of supported types
-  - Item clicks
+- Add basic Doulist support
+- Only display item content of supported types
+- Item clicks
 
 ## Version 0.9.0-beta3(90003)
 
@@ -456,7 +458,7 @@ more stable.
 - Add Subject Unions module support for Subjects tab
 - Update subject search
   - Implement official style (dynamic type/tag support)
-  - Remove individual tab entrances  
+  - Remove individual tab entrances
   - Improve error message handling
 - Fix blank trailing comments for Topic by stop using placeholders
   - Cause: Actual # comments in a page response can not be calculated early
@@ -475,15 +477,16 @@ more stable.
 - Login updates
   - Fixed frequent login failures
   - Added clearer error messages
-  - Implemented captcha support *(not fully tested — captcha prompts stopped appearing during development)*
+  - Implemented captcha support *(not fully tested — captcha prompts stopped appearing during
+    development)*
 
 - Notification updates
   - Fixed text color in dark mode for group/tab notification dialogs
   - Preference of max topics (queried) per fetch -> max topic *notifications* per fetch
     - Local create time orders now bring more relevant & less frequent notifications
 
-  - Fixed broken notification taps by simply updating the Navigation library *(took all afternoon – thanks, bug!)*
-
+  - Fixed broken notification taps by simply updating the Navigation library *(took all
+    afternoon – thanks, bug!)*
 
 ## Version 0.8.0(800)
 
@@ -493,8 +496,8 @@ more stable.
   → Next release: Captcha :eyes::eyes:
   ~~→ Code remains unoptimized (high failure rate)
   → Frozen development to avoid developer account restrictions
-  → Use may trigger platform safeguards~~  
-  
+  → Use may trigger platform safeguards~~
+
 - Fixed manual session imports
 
 - Fixed WebView not darkening in system dark theme (fix #7)
@@ -536,7 +539,7 @@ more stable.
 - Add pagination for RankList
 - Set status bar to transparent and enforce light icons for group-themed screens
 - Fix issues for TopicDetail header
-  - Add basic support for special photo lists outside the content WebView 
+  - Add basic support for special photo lists outside the content WebView
   - Fix scrolling into content WebView from off-screen is unsmooth
   - Set background of content WebView to transparent
 
@@ -649,7 +652,7 @@ more stable.
 
 ## Version 0.7.2(702)
 
-- Support browsing my subjects (我的书影~~音~~)! 
+- Support browsing my subjects (我的书影~~音~~)!
   - Also no pagination yet
   - User actions are not ready either, although they will soon be available
 - Tweak LoginScreen
@@ -697,7 +700,7 @@ more stable.
 - Update date & time
   - Fully migrated into Compose
   - Add new format for date-time of yesterday for topic items: `Yesterday HH:mm`
-- Fix initial scroll position of Groups Home (the previous fix does not work) 
+- Fix initial scroll position of Groups Home (the previous fix does not work)
 - Code optimizations and cleanups
 
 ## Version 0.6.1(601)
@@ -718,7 +721,7 @@ more stable.
 
 - Kotlin 2.0 & K2 Compiler!
 - Update launcher icon to use same background as the one of Douban app and text font Jebrains Mono
-- Fix Groups Home crash due to ridiculously non-sense API change. 
+- Fix Groups Home crash due to ridiculously non-sense API change.
 - Optimize Groups Home and Profile/Login UI
 - Slight adjustments and code optimizations
 
@@ -748,7 +751,7 @@ more stable.
   - Remove dependencies of Retrofit, Glide, ViewPager2, LiveData
 - Simplify network resource fetching and no longer use custom paging
 - Fix comment images not being reset when comment index changes
-- Other code optimizations 
+- Other code optimizations
 
 ## Version 0.5.7
 
@@ -769,16 +772,16 @@ more stable.
 - New: Show IP locations of posts & comments
 - Fix: Topic detail: Issue of topic content making other area flicker solved
 - Fix: WorkManager: Posts feed can function normally now
-- **Known issue**: Topic WebView scroll position tends to be totally reset when you are returning from comment list / other screens
+- **Known issue
+  **: Topic WebView scroll position tends to be totally reset when you are returning from comment list / other screens
 - Optimize: Topic detail
   - Comments are loaded with Ktor/Paging 3
   - Introduce Compose
   - Optimize details
-- Optimize: Starting tab 
-  - Toggling setting won't setup navigation again 
+- Optimize: Starting tab
+  - Toggling setting won't setup navigation again
   - Remove unnecessary icon animation when starting with groups tab
 - Optimize: Clean up unnecessary dependencies
-
 
 ## Version 0.5.4
 
