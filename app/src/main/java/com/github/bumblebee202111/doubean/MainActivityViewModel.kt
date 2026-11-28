@@ -65,38 +65,34 @@ class MainActivityViewModel @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     val currentUser = observeCurrentUserUseCase().stateInUi()
 
-    private fun autoImportSessionIfEnabled() {
-        viewModelScope.launch {
-            if (preferenceStorage.preferToAutoImportSessionAtStartup.first()) {
-                authRepository.syncSessionFromDoubanPrefs()
-            }
+    private suspend fun autoImportSessionIfEnabled() {
+        if (preferenceStorage.preferToAutoImportSessionAtStartup.first()) {
+            authRepository.syncSessionFromDoubanPrefs()
         }
     }
 
-    private fun checkAndRefreshToken() {
-        viewModelScope.launch {
-            val result = authRepository.checkAndRefreshToken()
-            if (result is AppResult.Error && authRepository.isLoggedIn().first()) {
-                snackbarManager.showMessage(result.error.asUiMessage())
-            }
+    private suspend fun checkAndRefreshToken() {
+        val result = authRepository.checkAndRefreshToken()
+        if (result is AppResult.Error && authRepository.isLoggedIn().first()) {
+            snackbarManager.showMessage(result.error.asUiMessage())
         }
     }
 
-    private fun refreshUser() {
-        viewModelScope.launch {
-            val currentUserId = authRepository.loggedInUserId.first()
-            if (currentUserId != null) {
-                val userResult = userRepository.fetchUser(currentUserId)
-                if (userResult is AppResult.Error) {
-                    snackbarManager.showMessage(userResult.error.asUiMessage())
-                }
+    private suspend fun refreshUser() {
+        val currentUserId = authRepository.loggedInUserId.first()
+        if (currentUserId != null) {
+            val userResult = userRepository.fetchUser(currentUserId)
+            if (userResult is AppResult.Error) {
+                snackbarManager.showMessage(userResult.error.asUiMessage())
             }
         }
     }
 
     init {
-        autoImportSessionIfEnabled()
-        checkAndRefreshToken()
-        refreshUser()
+        viewModelScope.launch {
+            autoImportSessionIfEnabled()
+            checkAndRefreshToken()
+            refreshUser()
+        }
     }
 }

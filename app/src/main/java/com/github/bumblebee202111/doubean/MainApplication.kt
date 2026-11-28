@@ -7,13 +7,14 @@ import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.topjohnwu.superuser.Shell
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
 class MainApplication : Application(), SingletonImageLoader.Factory, Configuration.Provider {
     @Inject
-    lateinit var imageLoader: ImageLoader
+    lateinit var imageLoader: Lazy<ImageLoader>
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -23,7 +24,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory, Configurati
             .setWorkerFactory(workerFactory)
             .build()
 
-    override fun newImageLoader(context: Context): ImageLoader = imageLoader
+    override fun newImageLoader(context: Context): ImageLoader = imageLoader.get()
 
     init {
         

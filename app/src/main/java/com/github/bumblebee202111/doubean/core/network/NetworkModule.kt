@@ -67,6 +67,7 @@ class NetworkModule {
             .build()
 
     private fun AppAndDeviceInfoProvider.getImageUA(): String {
+        val udid = getUdidBlocking()
         return "api-client/$apiClient com.douban.frodo/$doubanVersion Android/$android product/$product vendor/$vendor model/$model brand/$brand  rom/$rom  network/$network  udid/$udid  platform/$platform udid/$udid"
     }
 }

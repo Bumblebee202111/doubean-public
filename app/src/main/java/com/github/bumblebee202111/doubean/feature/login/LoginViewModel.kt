@@ -46,16 +46,23 @@ class LoginViewModel @Inject constructor(
 
     fun triggerAutoImport() {
         viewModelScope.launch {
-            authRepository.syncSessionFromDoubanPrefs()
+            sessionLoginResult.value = null
+            val loginResult = authRepository.syncSessionFromDoubanPrefs()
+            sessionLoginResult.value = loginResult
+            if (!loginResult) {
+                snackbarManager.showMessage(R.string.error_import_failed.toUiMessage())
+            }
         }
     }
 
     fun loginWithDoubanSession(sessionPref: String) {
-        sessionLoginResult.value = null
-        val loginResult = authRepository.loginWithDoubanSessionPref(sessionPref)
-        sessionLoginResult.value = loginResult
-        if (!loginResult) {
-            snackbarManager.showMessage(R.string.error_import_failed.toUiMessage())
+        viewModelScope.launch {
+            sessionLoginResult.value = null
+            val loginResult = authRepository.loginWithDoubanSessionPref(sessionPref)
+            sessionLoginResult.value = loginResult
+            if (!loginResult) {
+                snackbarManager.showMessage(R.string.error_import_failed.toUiMessage())
+            }
         }
     }
 
