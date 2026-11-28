@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -38,9 +37,6 @@ import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.InfoButton
 import com.github.bumblebee202111.doubean.ui.component.InfoDialog
-import com.github.bumblebee202111.doubean.util.DEEP_LINK_SCHEME_AND_HOST
-import com.github.bumblebee202111.doubean.util.GROUP_PATH
-import com.github.bumblebee202111.doubean.util.TOPIC_PATH
 
 @Composable
 fun NotificationsScreen(
@@ -139,6 +135,3 @@ fun NotificationsScreen(
         }
     }
 }
-
-
-fun String.topicDeepLinkUri() = "$DEEP_LINK_SCHEME_AND_HOST/$GROUP_PATH/$TOPIC_PATH/$this".toUri()

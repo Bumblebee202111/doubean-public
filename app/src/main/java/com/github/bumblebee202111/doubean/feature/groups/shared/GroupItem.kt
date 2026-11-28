@@ -15,11 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.github.bumblebee202111.doubean.core.theme.DoubeanTheme
 import com.github.bumblebee202111.doubean.model.group.GroupItemWithIntroInfo
 
 @Composable
@@ -41,7 +40,6 @@ fun SearchResultGroupItem(group: GroupItemWithIntroInfo?, onClick: () -> Unit) {
 fun DayRankingGroupItem(
     group: GroupItemWithIntroInfo,
     position: Int,
-    total: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -49,20 +47,37 @@ fun DayRankingGroupItem(
         modifier = modifier.clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val rankBackgroundColor = rankBackgroundColor(currentPosition = position, total = total)
-        Box(
+        val extendedColors = DoubeanTheme.extendedColors
+        val topRankColor = when (position) {
+            1 -> extendedColors.rankFirst
+            2 -> extendedColors.rankSecond
+            3 -> extendedColors.rankThird
+            else -> null
+        }
+        val badgeModifier = if (topRankColor != null) {
+            val containerAlpha = if (DoubeanTheme.isDark) 0.16f else 0.14f
             Modifier
                 .size(24.dp)
-                .background(color = rankBackgroundColor),
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(topRankColor.copy(alpha = containerAlpha))
+        } else {
+            Modifier.size(24.dp)
+        }
+        Box(
+            modifier = badgeModifier,
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = position.toString(),
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White
+                style = if (topRankColor != null) {
+                    MaterialTheme.typography.labelMediumEmphasized
+                } else {
+                    MaterialTheme.typography.labelMedium
+                },
+                color = topRankColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         GroupItemContent(
             avatarUrl = group.avatar,
             name = group.name,
@@ -89,7 +104,6 @@ fun GroupItemContent(
         Column {
             Text(
                 text = name ?: "",
-                fontWeight = FontWeight.Bold,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
                 style = MaterialTheme.typography.titleMedium
@@ -97,27 +111,17 @@ fun GroupItemContent(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = (memberCount?.toString() ?: "") + (memberName ?: ""),
-                fontWeight = FontWeight.Light,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = descAbstract ?: "",
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-}
-
-@Composable
-fun rankBackgroundColor(
-    currentPosition: Int,
-    total: Int,
-): Color {
-    val rankStartColor = Color(0xFFFF0000)
-    val rankEndColor = Color(0xFFFF9900)
-    val ratio = (currentPosition - 1) / (total - 1f)
-    return lerp(rankStartColor, rankEndColor, ratio)
 }

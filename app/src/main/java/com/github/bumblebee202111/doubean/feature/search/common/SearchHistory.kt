@@ -61,7 +61,7 @@ fun LazyListScope.searchHistory(
             Icon(
                 imageVector = Icons.Default.History,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.outline
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.width(16.dp))
             Text(item.query, modifier = Modifier.weight(1f))

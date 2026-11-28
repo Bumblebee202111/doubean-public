@@ -578,8 +578,7 @@ private fun ReviewHeader(
             Text(
                 text = stringResource(id = ratingActionResId),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
-                fontWeight = FontWeight.Light
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         review.rating?.let { rating ->

@@ -264,6 +264,6 @@ private fun FinalReminderText() {
     Text(
         text = stringResource(R.string.login_final_reminder),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.outline
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

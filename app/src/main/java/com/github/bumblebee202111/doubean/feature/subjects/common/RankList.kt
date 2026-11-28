@@ -63,7 +63,11 @@ fun LazyListScope.rankList(
                 }
             },
             rankContent = {
-                SubjectItemRank(rankValue = subject.rankValue, listSize = subjectCollection.total)
+                SubjectItemRank(
+                    rankValue = subject.rankValue,
+                    listSize = subjectCollection.total,
+                    highlightTopThree = true
+                )
             },
             interestButton = when (isLoggedIn) {
                 true -> {

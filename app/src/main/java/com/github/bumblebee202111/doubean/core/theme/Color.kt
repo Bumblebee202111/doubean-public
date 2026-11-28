@@ -86,9 +86,9 @@ data class DoubeanExtendedColors(
 
 internal val LightDoubeanExtendedColors = DoubeanExtendedColors(
     ratingStar = Color(0xFFE59800),
-    rankFirst = Color(0xFFC87D00),
-    rankSecond = Color(0xFF6E7781),
-    rankThird = Color(0xFFA6633C),
+    rankFirst = Color(0xFF9E6100),
+    rankSecond = Color(0xFF5C656E),
+    rankThird = Color(0xFF965530),
 )
 
 internal val DarkDoubeanExtendedColors = DoubeanExtendedColors(

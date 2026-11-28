@@ -15,11 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.github.bumblebee202111.doubean.core.theme.DoubeanTheme
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectRatingBar
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectRatingBarSize
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectTypeLabel
@@ -154,12 +156,32 @@ fun SubjectItemImage(
 }
 
 @Composable
-fun SubjectItemRank(rankValue: Int, listSize: Int) {
+fun SubjectItemRank(
+    rankValue: Int,
+    listSize: Int,
+    highlightTopThree: Boolean = false,
+) {
     val rankTextLength = listSize.toString().length
     val rankText = rankValue.toString().padStart(rankTextLength)
+    val extendedColors = DoubeanTheme.extendedColors
+    val rankColor = if (highlightTopThree) {
+        when (rankValue) {
+            1 -> extendedColors.rankFirst
+            2 -> extendedColors.rankSecond
+            3 -> extendedColors.rankThird
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    } else {
+        Color.Unspecified
+    }
     Text(
         text = rankText,
-        style = MaterialTheme.typography.bodyMedium,
+        style = if (highlightTopThree && rankValue in 1..3) {
+            MaterialTheme.typography.bodyMediumEmphasized
+        } else {
+            MaterialTheme.typography.bodyMedium
+        },
+        color = rankColor,
         fontFamily = FontFamily.Monospace
     )
 }

@@ -20,7 +20,6 @@ fun LazyListScope.dayRankingItems(
         DayRankingGroupItem(
             group = group,
             position = index + 1,
-            total = items.size,
             onClick = {
                 onItemClick(group.id)
             },
