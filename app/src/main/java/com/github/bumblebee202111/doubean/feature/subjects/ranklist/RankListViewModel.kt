@@ -9,8 +9,8 @@ import com.github.bumblebee202111.doubean.data.subject.SubjectCollectionReposito
 import com.github.bumblebee202111.doubean.data.usersubject.UserSubjectRepository
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.subject.SubjectCollection
+import com.github.bumblebee202111.doubean.model.subject.SubjectInterest
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
-import com.github.bumblebee202111.doubean.model.subject.SubjectWithInterest
 import com.github.bumblebee202111.doubean.model.subject.SubjectWithRankAndInterest
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
 import com.github.bumblebee202111.doubean.ui.stateInUi
@@ -38,17 +38,23 @@ class RankListViewModel @AssistedInject constructor(
     private val rankListResult = MutableStateFlow<AppResult<SubjectCollection>?>(null)
     private var loadJob: Job? = null
 
-    private val updatedItems = MutableStateFlow(listOf<SubjectWithInterest<*>>())
+    private val updatedInterests = MutableStateFlow<Map<String, SubjectInterest>>(emptyMap())
     val itemsPagingData =
-        subjectCollectionRepository.getSubjectCollectionItemsPagingData(collectionId)
-            .cachedIn(viewModelScope).combine(updatedItems) { pagingData, updatedItem ->
-
-                pagingData.map { pagingDataItem ->
-                    updatedItem.find { it.id == pagingDataItem.id }?.let {
-                        pagingDataItem.copy(interest = it.interest)
-                    } ?: pagingDataItem
+        subjectCollectionRepository.getSubjectCollectionItemsPagingData(
+            collectionId = collectionId,
+            onFirstPageLoaded = { updatedInterests.value = emptyMap() }
+        )
+            .cachedIn(viewModelScope)
+            .combine(updatedInterests) { pagingData, updates ->
+                if (updates.isEmpty()) {
+                    pagingData
+                } else {
+                    pagingData.map { pagingDataItem ->
+                        updates[pagingDataItem.id]?.let {
+                            pagingDataItem.copy(interest = it)
+                        } ?: pagingDataItem
+                    }
                 }
-
             }.cachedIn(viewModelScope)
 
     private val isLoggedIn = authRepository.isLoggedIn()
@@ -94,15 +100,7 @@ class RankListViewModel @AssistedInject constructor(
             when (result) {
                 is AppResult.Success -> {
                     val updatedItem = result.data
-                    updatedItems.update { oldUpdatedItems ->
-                        val existingIndex = oldUpdatedItems.indexOfFirst { it.id == updatedItem.id }
-                        if (existingIndex != -1) {
-                            oldUpdatedItems.toMutableList()
-                                .apply { this[existingIndex] = updatedItem }
-                        } else {
-                            oldUpdatedItems + updatedItem
-                        }
-                    }
+                    updatedInterests.update { it + (updatedItem.id to updatedItem.interest) }
                 }
 
                 is AppResult.Error -> {

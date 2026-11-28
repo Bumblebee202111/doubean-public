@@ -11,6 +11,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,12 +28,15 @@ class CreatedDouListsViewModel @AssistedInject constructor(
     private val _uiState = MutableStateFlow<UserDouListsUiState>(UserDouListsUiState.Loading)
     val uiState: StateFlow<UserDouListsUiState> = _uiState.asStateFlow()
 
+    private var fetchJob: Job? = null
+
     init {
         fetchCreatedDouLists()
     }
 
     private fun fetchCreatedDouLists() {
-        viewModelScope.launch {
+        fetchJob?.cancel()
+        fetchJob = viewModelScope.launch {
             _uiState.value = UserDouListsUiState.Loading
             val loggedInUserId: String? = authRepository.loggedInUserId.first()
             val isViewingOwnLists = (loggedInUserId != null && loggedInUserId == userId)

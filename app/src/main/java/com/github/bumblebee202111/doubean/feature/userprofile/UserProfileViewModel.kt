@@ -14,13 +14,13 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -38,26 +38,26 @@ class UserProfileViewModel @AssistedInject constructor(
 
     private val retryTrigger = MutableStateFlow(0)
 
-    private val baseTargetUserIdFlow: Flow<String?> =
-        authRepository.loggedInUserId.map { loggedInUserId ->
-            val isTargetingCurrentUserProfile = (navigatedUserId == null)
-            _uiState.update {
-                it.copy(
-                    isTargetingCurrentUser = isTargetingCurrentUserProfile,
-                    isLoggedIn = (loggedInUserId != null)
-                )
-            }
-            if (isTargetingCurrentUserProfile) loggedInUserId else navigatedUserId
-        }.distinctUntilChanged()
-
-    private val targetUserIdFlow: Flow<String?> =
-        baseTargetUserIdFlow.combine(retryTrigger) { userId, _ -> userId }
-
     init {
         viewModelScope.launch {
-            targetUserIdFlow.collect { newTargetId ->
-                if (newTargetId != null) {
-                    executeLoadUserProfile(newTargetId)
+            combine(
+                authRepository.loggedInUserId,
+                retryTrigger,
+            ) { loggedInUserId, _ ->
+                loggedInUserId
+            }.collectLatest { loggedInUserId ->
+                val isTargetingCurrentUser = navigatedUserId == null
+                val targetUserId = if (isTargetingCurrentUser) loggedInUserId else navigatedUserId
+
+                _uiState.update {
+                    it.copy(
+                        isTargetingCurrentUser = isTargetingCurrentUser,
+                        isLoggedIn = loggedInUserId != null,
+                    )
+                }
+
+                if (targetUserId != null) {
+                    loadUserProfile(targetUserId)
                 } else {
                     _uiState.update {
                         it.copy(
@@ -65,7 +65,7 @@ class UserProfileViewModel @AssistedInject constructor(
                             user = null,
                             communityContribution = null,
                             profileSubjects = null,
-                            errorMessage = null
+                            errorMessage = null,
                         )
                     }
                 }
@@ -73,45 +73,78 @@ class UserProfileViewModel @AssistedInject constructor(
         }
     }
 
-    private fun executeLoadUserProfile(userIdToFetch: String) {
-        viewModelScope.launch {
-            if (_uiState.value.user?.id != userIdToFetch) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = true,
-                        user = null,
-                        communityContribution = null,
-                        profileSubjects = null,
-                        errorMessage = null
-                    )
-                }
+    private suspend fun loadUserProfile(userIdToFetch: String) {
+        val isSameUser = _uiState.value.user?.id == userIdToFetch
+        _uiState.update {
+            if (isSameUser) {
+                it.copy(isLoading = true, errorMessage = null)
             } else {
-                _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+                it.copy(
+                    isLoading = true,
+                    user = null,
+                    communityContribution = null,
+                    profileSubjects = null,
+                    errorMessage = null,
+                )
             }
+        }
 
             when (val userResult = userRepository.getUserDetail(userIdToFetch)) {
                 is AppResult.Success -> {
                     val fetchedUser = userResult.data
-                    _uiState.update {
-                        it.copy(
-                            user = fetchedUser,
-                            errorMessage = null
-                        )
-                    }
-
-                    if (fetchedUser.hasCommunityContribution) {
-                        fetchUserContributions(userIdToFetch)
-                    } else {
-                        _uiState.update { it.copy(communityContribution = null) }
-                    }
-
                     
                     val isInterestHidden =
                         fetchedUser.hiddenTypesInProfile.contains(HiddenTypeInProfile.INTEREST)
-                    if (!isInterestHidden) {
-                        fetchUserSubjects(userIdToFetch)
-                    } else {
-                        _uiState.update { it.copy(profileSubjects = null, isLoading = false) }
+
+                    _uiState.update {
+                        it.copy(
+                            user = fetchedUser,
+                            communityContribution = if (fetchedUser.hasCommunityContribution) it.communityContribution else null,
+                            profileSubjects = if (isInterestHidden) null else it.profileSubjects,
+                            errorMessage = null,
+                        )
+                    }
+
+                    coroutineScope {
+                        val contributionsDeferred = if (fetchedUser.hasCommunityContribution) {
+                            async { userRepository.getUserCommunityContributions(userIdToFetch) }
+                        } else null
+
+                        val subjectsDeferred = if (!isInterestHidden) {
+                            async { userSubjectRepository.getUserSubjects(userIdToFetch) }
+                        } else null
+
+                        val contributionsResult = contributionsDeferred?.await()
+                        val subjectsResult = subjectsDeferred?.await()
+
+                        val contribution = when (contributionsResult) {
+                            is AppResult.Success -> contributionsResult.data
+                            is AppResult.Error -> {
+                                snackbarManager.showMessage(contributionsResult.error.asUiMessage())
+                                null
+                            }
+
+                            null -> null
+                        }
+
+                        val profileSubjects = when (subjectsResult) {
+                            is AppResult.Success -> {
+                                val subjects = subjectsResult.data
+                                val isCurrentUser = _uiState.value.isTargetingCurrentUser
+                                
+                                if (subjects.isEmpty() && !isCurrentUser) null else subjects
+                            }
+
+                            is AppResult.Error, null -> null
+                        }
+
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                communityContribution = contribution,
+                                profileSubjects = profileSubjects,
+                            )
+                        }
                     }
                 }
 
@@ -119,53 +152,11 @@ class UserProfileViewModel @AssistedInject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            user = if (_uiState.value.user?.id == userIdToFetch) _uiState.value.user else null,
+                            user = if (it.user?.id == userIdToFetch) it.user else null,
                             communityContribution = null,
                             profileSubjects = null,
-                            errorMessage = userResult.error.asUiMessage()
+                            errorMessage = userResult.error.asUiMessage(),
                         )
-                    }
-                }
-            }
-        }
-    }
-
-    private fun fetchUserContributions(userId: String) {
-        viewModelScope.launch {
-            when (val contributionsResult = userRepository.getUserCommunityContributions(userId)) {
-                is AppResult.Success -> {
-                    _uiState.update {
-                        it.copy(communityContribution = contributionsResult.data)
-                    }
-                }
-
-                is AppResult.Error -> {
-                    snackbarManager.showMessage(contributionsResult.error.asUiMessage())
-                    _uiState.update {
-                        it.copy(communityContribution = null)
-                    }
-                }
-            }
-        }
-    }
-
-    private fun fetchUserSubjects(userId: String) {
-        viewModelScope.launch {
-            when (val result = userSubjectRepository.getUserSubjects(userId)) {
-                is AppResult.Success -> {
-                    val subjects = result.data
-                    val isCurrentUser = _uiState.value.isTargetingCurrentUser
-
-                    
-                    if (subjects.isEmpty() && !isCurrentUser) {
-                        _uiState.update { it.copy(profileSubjects = null, isLoading = false) }
-                    } else {
-                        _uiState.update { it.copy(profileSubjects = subjects, isLoading = false) }
-                    }
-                }
-
-                is AppResult.Error -> {
-                    _uiState.update { it.copy(profileSubjects = null, isLoading = false) }
                 }
             }
         }

@@ -15,6 +15,7 @@ import com.github.bumblebee202111.doubean.model.common.CollectType
 import com.github.bumblebee202111.doubean.model.data
 import com.github.bumblebee202111.doubean.model.doulist.ItemDouList
 import com.github.bumblebee202111.doubean.model.group.ReactionType
+import com.github.bumblebee202111.doubean.model.group.TopicComment
 import com.github.bumblebee202111.doubean.model.group.TopicCommentSortBy
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
 import com.github.bumblebee202111.doubean.ui.common.collection.CollectionHandler
@@ -48,21 +49,28 @@ class TopicViewModel @AssistedInject constructor(
     private val _authorOnlyMode = MutableStateFlow(false)
     val authorOnlyMode = _authorOnlyMode.asStateFlow()
 
-    private val commentsDataResult = authorOnlyMode.map { onlyOp ->
-        topicRepository.getTopicCommentsData(topicId, spmId, onlyOp)
-    }
-
-    val popularComments = commentsDataResult
-        .flatMapLatest { it.popularComments }
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
-    val allComments = commentsDataResult
-        .flatMapLatest { it.allCommentsPagingData }
-        .cachedIn(viewModelScope)
+    private val _popularComments = MutableStateFlow<List<TopicComment>>(emptyList())
+    val popularComments = _popularComments.asStateFlow()
 
     private val _commentsSortBy: MutableStateFlow<TopicCommentSortBy> =
         MutableStateFlow(TopicCommentSortBy.ALL)
     val commentsSortBy = _commentsSortBy.asStateFlow()
+
+    val allComments = authorOnlyMode
+        .flatMapLatest { onlyOp ->
+            topicRepository.getTopicCommentsPagingData(
+                topicId = topicId,
+                spmId = spmId,
+                onlyOp = onlyOp,
+                onPopularCommentsFetched = { comments ->
+                    _popularComments.value = comments
+                    if (comments.isEmpty() && _commentsSortBy.value == TopicCommentSortBy.POPULAR) {
+                        _commentsSortBy.value = TopicCommentSortBy.ALL
+                    }
+                }
+            )
+        }
+        .cachedIn(viewModelScope)
 
     val shouldShowSpinner = popularComments
         .map { it.isNotEmpty() }
@@ -103,11 +111,14 @@ class TopicViewModel @AssistedInject constructor(
 
     fun createAndCollect(title: String) {
         viewModelScope.launch {
-            collectionHandler.createAndCollect(
+            val createdAndCollected = collectionHandler.createAndCollect(
                 title = title,
                 type = CollectType.GROUP_TOPIC,
                 id = topicId
             )
+            if (createdAndCollected) {
+                topicRepository.updateTopicIsCollected(topicId, true)
+            }
         }
     }
 
@@ -145,7 +156,10 @@ class TopicViewModel @AssistedInject constructor(
     }
 
     fun updateAuthorOnlyMode(enabled: Boolean) {
+        if (_authorOnlyMode.value == enabled) return
         _authorOnlyMode.value = enabled
+        _popularComments.value = emptyList()
+        _commentsSortBy.value = TopicCommentSortBy.ALL
     }
 
     fun displayInvalidImageUrl() {

@@ -7,19 +7,19 @@ import com.github.bumblebee202111.doubean.data.doulist.DouListRepository
 import com.github.bumblebee202111.doubean.data.usersubject.UserSubjectRepository
 import com.github.bumblebee202111.doubean.feature.doulists.common.DouListStateHelper
 import com.github.bumblebee202111.doubean.model.AppResult
-import com.github.bumblebee202111.doubean.model.doulist.DouList
-import com.github.bumblebee202111.doubean.model.doulist.DouListPostItem
 import com.github.bumblebee202111.doubean.model.subject.MarkableSubject
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
-import com.github.bumblebee202111.doubean.ui.model.UiMessage
 import com.github.bumblebee202111.doubean.ui.stateInUi
 import com.github.bumblebee202111.doubean.ui.util.asUiMessage
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,47 +43,34 @@ class DouListViewModel @AssistedInject constructor(
     private val _showEditDialog = MutableStateFlow(false)
     val showEditDialog = _showEditDialog.asStateFlow()
 
+    private var fetchJob: Job? = null
+
     init {
         fetchDouListDetails()
     }
 
     fun fetchDouListDetails() {
-        viewModelScope.launch {
+        fetchJob?.cancel()
+        fetchJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             val loggedInUserId = authRepository.loggedInUserId.first()
 
-            var listDetail: DouList? = null
-            var listItems: List<DouListPostItem> = emptyList()
-            var errorOccurred = false
-            var finalErrorMessage: UiMessage? = null
-
-            when (val result = douListRepository.getDouList(douListId)) {
-                is AppResult.Success -> {
-                    listDetail = result.data
-                }
-
-                is AppResult.Error -> {
-                    errorOccurred = true
-                    finalErrorMessage = result.error.asUiMessage()
-                }
+            val (detailResult, postsResult) = coroutineScope {
+                val detailDeferred = async { douListRepository.getDouList(douListId) }
+                val postsDeferred = async { douListRepository.getDouListPosts(douListId) }
+                detailDeferred.await() to postsDeferred.await()
             }
 
-            if (!errorOccurred) {
-                when (val result = douListRepository.getDouListPosts(douListId)) {
-                    is AppResult.Success -> {
-                        listItems = result.data
-                    }
-
-                    is AppResult.Error -> {
-                        errorOccurred = true
-                        finalErrorMessage = result.error.asUiMessage()
-                    }
-                }
-            }
+            val listDetail = (detailResult as? AppResult.Success)?.data
+            val listItems = (postsResult as? AppResult.Success)?.data
+            val firstError = listOf(detailResult, postsResult)
+                .filterIsInstance<AppResult.Error>()
+                .firstOrNull()
+            val finalErrorMessage = firstError?.error?.asUiMessage()
 
             val resolvedDouList = listDetail ?: _uiState.value.douList
-            if (errorOccurred && resolvedDouList != null && finalErrorMessage != null) {
+            if (firstError != null && resolvedDouList != null && finalErrorMessage != null) {
                 snackbarManager.showMessage(finalErrorMessage)
             }
 
@@ -92,9 +79,9 @@ class DouListViewModel @AssistedInject constructor(
                     (resolvedDouList?.owner?.id == loggedInUserId) && (loggedInUserId != null)
                 it.copy(
                     douList = resolvedDouList,
-                    items = if (!errorOccurred) listItems else it.items,
+                    items = listItems ?: it.items,
                     isLoading = false,
-                    errorMessage = if (errorOccurred && resolvedDouList == null) finalErrorMessage else null,
+                    errorMessage = if (firstError != null && resolvedDouList == null) finalErrorMessage else null,
                     isOwner = isOwner
                 )
             }

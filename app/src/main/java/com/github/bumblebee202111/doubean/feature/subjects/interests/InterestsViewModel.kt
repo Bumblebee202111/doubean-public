@@ -23,6 +23,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -55,8 +56,10 @@ class InterestsViewModel @AssistedInject constructor(
     private val _statusCounts = MutableStateFlow<Map<SubjectInterestStatus, Int>>(emptyMap())
     val statusCounts: StateFlow<Map<SubjectInterestStatus, Int>> = _statusCounts.asStateFlow()
 
-    private val _localChanges = MutableStateFlow<Map<SubjectKey, LocalInterestChange>>(emptyMap())
+    private val _localChangesByTab =
+        MutableStateFlow<Map<SubjectInterestStatus, Map<SubjectKey, LocalInterestChange>>>(emptyMap())
     private val tabRefreshTriggers = statuses.associateWith { MutableStateFlow(0) }
+    private var refreshCountsJob: Job? = null
 
     val pagingFlows: Map<SubjectInterestStatus, Flow<PagingData<SubjectWithInterest<Subject>>>> =
         statuses.associateWith { status ->
@@ -68,26 +71,32 @@ class InterestsViewModel @AssistedInject constructor(
                         subjectType = subjectType,
                         status = status,
                         onTotalFetched = { total ->
+                            _localChangesByTab.update { it - status }
                             _statusCounts.update { it + (status to total) }
                         }
                     )
                 }
                 .cachedIn(viewModelScope)
-                .combine(_localChanges) { pagingData, changes ->
-                    pagingData
-                        .map { item ->
-                            when (val change = changes[SubjectKey(item.type, item.id)]) {
-                                is LocalInterestChange.Updated -> change.item
-                                else -> item
+                .combine(_localChangesByTab) { pagingData, changesByTab ->
+                    val changes = changesByTab[status].orEmpty()
+                    if (changes.isEmpty()) {
+                        pagingData
+                    } else {
+                        pagingData
+                            .map { item ->
+                                when (val change = changes[SubjectKey(item.type, item.id)]) {
+                                    is LocalInterestChange.Updated -> change.item
+                                    else -> item
+                                }
                             }
-                        }
-                        .filter { item ->
-                            when (val change = changes[SubjectKey(item.type, item.id)]) {
-                                LocalInterestChange.Removed -> false
-                                is LocalInterestChange.Updated -> change.item.interest.status == status
-                                null -> true
+                            .filter { item ->
+                                when (val change = changes[SubjectKey(item.type, item.id)]) {
+                                    LocalInterestChange.Removed -> false
+                                    is LocalInterestChange.Updated -> change.item.interest.status == status
+                                    null -> true
+                                }
                             }
-                        }
+                    }
                 }
                 .cachedIn(viewModelScope)
         }
@@ -97,7 +106,8 @@ class InterestsViewModel @AssistedInject constructor(
     }
 
     fun refreshStatusCounts() {
-        viewModelScope.launch {
+        refreshCountsJob?.cancel()
+        refreshCountsJob = viewModelScope.launch {
             val result = userSubjectRepository.getUserSubjects(userId)
             if (result is AppResult.Success) {
                 val matched = result.data.firstOrNull { it.type == subjectType } ?: return@launch
@@ -123,7 +133,7 @@ class InterestsViewModel @AssistedInject constructor(
                     id = subjectWithInterest.id
                 )) {
                     is AppResult.Success -> {
-                        _localChanges.update { it + (key to LocalInterestChange.Removed) }
+                        putTabChange(oldStatus, key, LocalInterestChange.Removed)
                         adjustCount(oldStatus, -1)
                     }
 
@@ -140,8 +150,10 @@ class InterestsViewModel @AssistedInject constructor(
                 )) {
                     is AppResult.Success -> {
                         val updated = result.data
-                        _localChanges.update { it + (key to LocalInterestChange.Updated(updated)) }
-                        if (oldStatus != newStatus) {
+                        if (oldStatus == newStatus) {
+                            putTabChange(oldStatus, key, LocalInterestChange.Updated(updated))
+                        } else {
+                            putTabChange(oldStatus, key, LocalInterestChange.Removed)
                             adjustCount(oldStatus, -1)
                             adjustCount(newStatus, +1)
                             tabRefreshTriggers[newStatus]?.let { it.value++ }
@@ -153,6 +165,17 @@ class InterestsViewModel @AssistedInject constructor(
                     }
                 }
             }
+        }
+    }
+
+    private fun putTabChange(
+        status: SubjectInterestStatus,
+        key: SubjectKey,
+        change: LocalInterestChange,
+    ) {
+        _localChangesByTab.update { current ->
+            val tabChanges = current[status].orEmpty() + (key to change)
+            current + (status to tabChanges)
         }
     }
 

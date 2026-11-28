@@ -15,6 +15,7 @@ import com.github.bumblebee202111.doubean.ui.model.toUiMessage
 import com.github.bumblebee202111.doubean.ui.stateInUi
 import com.github.bumblebee202111.doubean.ui.util.asUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -35,12 +36,15 @@ class MyCollectedItemsViewModel @Inject constructor(
 
     val isLoggedIn = authRepository.isLoggedIn().stateInUi(false)
 
+    private var fetchJob: Job? = null
+
     init {
         fetchMyCollectedItems()
     }
 
     fun fetchMyCollectedItems() {
-        viewModelScope.launch {
+        fetchJob?.cancel()
+        fetchJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             val loggedInUserId = authRepository.loggedInUserId.first()

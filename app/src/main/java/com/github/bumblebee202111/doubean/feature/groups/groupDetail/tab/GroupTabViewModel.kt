@@ -46,7 +46,7 @@ class GroupTabViewModel @AssistedInject constructor(
                 groupId = groupId,
                 tagId = tabId,
                 sortBy = sortBy
-            ).cachedIn(viewModelScope)
+            )
         }.cachedIn(viewModelScope)
 
     fun updateSortBy(topicSortBy: TopicSortBy) {

@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = SubjectViewModel.Factory::class)
@@ -52,6 +53,8 @@ class SubjectViewModel @AssistedInject constructor(
     val uiState: StateFlow<SubjectUiState> = _uiState.asStateFlow()
 
     private var loadDataJob: Job? = null
+    private var interestSortJob: Job? = null
+    private var updateStatusJob: Job? = null
 
     private val collectionHandler = CollectionHandler(
         scope = viewModelScope,
@@ -77,6 +80,8 @@ class SubjectViewModel @AssistedInject constructor(
 
     private fun triggerDataLoad(isLoggedIn: Boolean) {
         loadDataJob?.cancel()
+        interestSortJob?.cancel()
+        updateStatusJob?.cancel()
         loadDataJob = viewModelScope.launch {
             _uiState.value = SubjectUiState.Loading
 
@@ -177,26 +182,36 @@ class SubjectViewModel @AssistedInject constructor(
     }
 
     fun toggleInterestSortType(sortType: InterestSortType) {
-        val currentState = _uiState.value
-        if (currentState !is SubjectUiState.Success || currentInterestSortType == sortType) return
+        val currentState = _uiState.value as? SubjectUiState.Success ?: return
+        if (currentInterestSortType == sortType) return
 
-        viewModelScope.launch {
-            currentInterestSortType = sortType
+        val previousSortType = currentInterestSortType
+        currentInterestSortType = sortType
 
+        interestSortJob?.cancel()
+        interestSortJob = viewModelScope.launch {
             val subject = currentState.subject
             val interestStatus =
                 if (subject.isReleased) SubjectInterestStatus.MARK_STATUS_DONE else SubjectInterestStatus.MARK_STATUS_MARK
 
-            val result = fetchInterests(subjectType, subjectId, sortType, interestStatus)
+            when (val result = fetchInterests(subjectType, subjectId, sortType, interestStatus)) {
+                is AppResult.Success -> {
+                    _uiState.update { state ->
+                        if (state is SubjectUiState.Success) {
+                            state.copy(
+                                interests = result.data,
+                                interestSortType = sortType
+                            )
+                        } else {
+                            state
+                        }
+                    }
+                }
 
-            if (result is AppResult.Success) {
-                _uiState.value = currentState.copy(
-                    interests = result.data,
-                    interestSortType = sortType
-                )
-            } else if (result is AppResult.Error) {
-                snackbarManager.showMessage(result.error.asUiMessage())
-                currentInterestSortType = currentState.interestSortType
+                is AppResult.Error -> {
+                    currentInterestSortType = previousSortType
+                    snackbarManager.showMessage(result.error.asUiMessage())
+                }
             }
         }
     }
@@ -212,17 +227,19 @@ class SubjectViewModel @AssistedInject constructor(
         val currentSuccessState = _uiState.value as? SubjectUiState.Success ?: return
         if (!currentSuccessState.isLoggedIn) return
 
-        val originalSubject = currentSuccessState.subject
+        val subjectIdToUpdate = currentSuccessState.subject.id
+        val subjectTypeToUpdate = currentSuccessState.subject.type
 
-        viewModelScope.launch {
+        updateStatusJob?.cancel()
+        updateStatusJob = viewModelScope.launch {
             val result: AppResult<Any> = when (newStatus) {
                 SubjectInterestStatus.MARK_STATUS_UNMARK ->
-                    userSubjectRepository.unmarkSubject(originalSubject.type, originalSubject.id)
+                    userSubjectRepository.unmarkSubject(subjectTypeToUpdate, subjectIdToUpdate)
 
                 else ->
                     userSubjectRepository.addSubjectToInterests(
-                        type = originalSubject.type,
-                        id = originalSubject.id,
+                        type = subjectTypeToUpdate,
+                        id = subjectIdToUpdate,
                         newStatus = newStatus,
                         rating = rating
                     )
@@ -230,20 +247,26 @@ class SubjectViewModel @AssistedInject constructor(
 
             when (result) {
                 is AppResult.Success -> {
-                    val confirmedInterest: SubjectInterest? = when (val data = result.data) {
-                        is SubjectInterest -> data
-                        is SubjectWithInterest<*> -> data.interest
-                        else -> originalSubject.interest
+                    _uiState.update { state ->
+                        if (state is SubjectUiState.Success) {
+                            val currentSubject = state.subject
+                            val confirmedInterest: SubjectInterest? =
+                                when (val data = result.data) {
+                                    is SubjectInterest -> data
+                                    is SubjectWithInterest<*> -> data.interest
+                                    else -> currentSubject.interest
+                                }
+                            val updatedSubject = when (currentSubject) {
+                                is MovieDetail -> currentSubject.copy(interest = confirmedInterest)
+                                is TvDetail -> currentSubject.copy(interest = confirmedInterest)
+                                is BookDetail -> currentSubject.copy(interest = confirmedInterest)
+                                is MusicDetail -> currentSubject.copy(interest = confirmedInterest)
+                            }
+                            state.copy(subject = updatedSubject)
+                        } else {
+                            state
+                        }
                     }
-
-                    val updatedSubject = when (originalSubject) {
-                        is MovieDetail -> originalSubject.copy(interest = confirmedInterest)
-                        is TvDetail -> originalSubject.copy(interest = confirmedInterest)
-                        is BookDetail -> originalSubject.copy(interest = confirmedInterest)
-                        is MusicDetail -> originalSubject.copy(interest = confirmedInterest)
-                    }
-
-                    _uiState.value = currentSuccessState.copy(subject = updatedSubject)
                 }
 
                 is AppResult.Error -> {

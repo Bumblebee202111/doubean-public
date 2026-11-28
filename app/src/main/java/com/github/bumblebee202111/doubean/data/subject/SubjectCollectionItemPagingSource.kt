@@ -10,6 +10,7 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectWithRankAndIntere
 class SubjectCollectionItemPagingSource(
     private val apiService: SubjectApiService,
     val collectionId: String,
+    private val onFirstPageLoaded: () -> Unit = {},
 ) : PagingSource<Int, SubjectWithRankAndInterest<*>>() {
 
     override fun getRefreshKey(state: PagingState<Int, SubjectWithRankAndInterest<*>>): Int? {
@@ -34,6 +35,10 @@ class SubjectCollectionItemPagingSource(
                 response.total > 0 -> if (start + count < response.total) start + count else null
                 response.items.size < count -> null
                 else -> start + count
+            }
+
+            if (start == 0) {
+                onFirstPageLoaded()
             }
 
             LoadResult.Page(

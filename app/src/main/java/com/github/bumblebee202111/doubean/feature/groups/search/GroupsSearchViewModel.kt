@@ -15,6 +15,7 @@ import com.github.bumblebee202111.doubean.ui.stateInUi
 import com.github.bumblebee202111.doubean.ui.util.asUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -38,12 +39,15 @@ class GroupsSearchViewModel @Inject constructor(
     private val _dayRankingUiState = MutableStateFlow<DayRankingUiState>(DayRankingUiState.Loading)
     val dayRankingUiState = _dayRankingUiState.asStateFlow()
 
+    private var dayRankingJob: Job? = null
+
     init {
         fetchDayRanking()
     }
 
     private fun fetchDayRanking() {
-        viewModelScope.launch {
+        dayRankingJob?.cancel()
+        dayRankingJob = viewModelScope.launch {
             _dayRankingUiState.value = DayRankingUiState.Loading
             when (val result = groupRepository.getDayRanking()) {
                 is AppResult.Error -> {
@@ -67,9 +71,8 @@ class GroupsSearchViewModel @Inject constructor(
             if (search.isBlank()) {
                 flowOf(PagingData.empty())
             } else {
-                groupRepository.search(search).cachedIn(viewModelScope)
+                groupRepository.search(search)
             }
-
         }.cachedIn(viewModelScope)
 
     fun onQueryChange(currentInput: String) {

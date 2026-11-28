@@ -34,8 +34,11 @@ ON user_joined_group_ids.group_id = cached_groups.id WHERE user_id=:userId ORDER
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertUserJoinedGroupIds(userJoinedGroupIds: List<UserJoinedGroupIdEntity>)
 
-    @Query("DELETE FROM user_joined_group_ids")
-    fun deleteAllUserJoinedGroupIds()
+    @Query("DELETE FROM user_joined_group_ids WHERE user_id = :userId")
+    fun deleteUserJoinedGroupIds(userId: String)
+
+    @Query("DELETE FROM user_joined_group_ids WHERE group_id = :groupId")
+    suspend fun deleteUserJoinedGroupId(groupId: String)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun pinTab(pinnedTab: PinnedGroupTabEntity)

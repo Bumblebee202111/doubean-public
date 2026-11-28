@@ -16,7 +16,10 @@ class SubjectCollectionRepository @Inject constructor(private val apiService: Su
         }
     )
 
-    fun getSubjectCollectionItemsPagingData(collectionId: String) = Pager(
+    fun getSubjectCollectionItemsPagingData(
+        collectionId: String,
+        onFirstPageLoaded: () -> Unit = {},
+    ) = Pager(
         config = PagingConfig(
             pageSize = SUBJECT_COLLECTION_PAGE_SIZE,
             initialLoadSize = SUBJECT_COLLECTION_PAGE_SIZE,
@@ -26,6 +29,7 @@ class SubjectCollectionRepository @Inject constructor(private val apiService: Su
             SubjectCollectionItemPagingSource(
                 apiService = apiService,
                 collectionId = collectionId,
+                onFirstPageLoaded = onFirstPageLoaded
             )
         }
     ).flow
