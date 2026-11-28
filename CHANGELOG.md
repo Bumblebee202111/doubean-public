@@ -11,7 +11,6 @@ Change Log
   Profile headers with adaptive tonal surfaces.
 - **Feedback & Viewer**: Removed duplicate error snackbars, unified paging footers, and updated
   Image Viewer with a black backdrop.
-- **Fixes**: Fixed Subject Detail reviews sheet expanding to full screen by default.
 
 ## Version 0.14.4
 
