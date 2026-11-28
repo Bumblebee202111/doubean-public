@@ -1,6 +1,18 @@
 Change Log
 ==========
 
+## Version 0.15.0-beta.2
+
+- **Interests**: Redesigned with status tabs (Done / Doing / Wish), list & cover-grid toggle, and
+  personal ratings, dates, and
+  comments (https://github.com/Bumblebee202111/doubean-public/issues/53, https://github.com/Bumblebee202111/doubean-public/issues/55)
+- **Visual Polish**: Unified Material 3 tonal surfaces, added subtle group-colored headers and
+  badges across Group and Topic screens, and refreshed top-3 rank badges
+- **Navigation & Motion**: Refined drawer layout, dual-state bottom bar icons, smoother screen
+  transitions, top bar scroll feedback, and fixed snackbars overlapping the bottom bar
+- **Fixes**: Fixed stretched cover images, loading layout jumps, text contrast, and music status
+  order
+
 ## Version 0.15.0-beta.1
 
 - **Appearance**: Added Light / Dark / System theme toggle and Dynamic Color support (Android 12+)
