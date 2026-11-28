@@ -56,7 +56,7 @@ import com.github.bumblebee202111.doubean.model.user.ProfileCommunityContributio
 import com.github.bumblebee202111.doubean.model.user.ProfileStatItemTypes
 import com.github.bumblebee202111.doubean.model.user.UserDetail
 import com.github.bumblebee202111.doubean.ui.common.headerWashBackground
-import com.github.bumblebee202111.doubean.ui.common.rememberHeaderWashColor
+import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanButton
 import com.github.bumblebee202111.doubean.ui.component.FullScreenCenteredContent
@@ -150,7 +150,10 @@ private fun UserProfileTopAppBar(
 ) {
     val user = uiState.user
     val washColor = if (user != null) {
-        rememberHeaderWashColor(user.profileBanner.color)
+        rememberContextualColors(
+            rawHex = user.profileBanner.color,
+            fallbackWashToPrimary = true,
+        ).wash
     } else {
         Color.Transparent
     }
@@ -161,7 +164,7 @@ private fun UserProfileTopAppBar(
         modifier = Modifier.headerWashBackground(
             washColor = washColor,
             surfaceColor = surfaceColor,
-            collapsedFraction = { scrollBehavior.state.collapsedFraction },
+            fadeFraction = { scrollBehavior.state.collapsedFraction },
         ),
         title = { expanded ->
             if (user != null) {
@@ -301,7 +304,7 @@ fun ProfileSubjectsSection(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .background(
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                MaterialTheme.colorScheme.surfaceContainerLow,
                 MaterialTheme.shapes.medium
             )
             .padding(vertical = 16.dp)
@@ -375,7 +378,7 @@ fun ProfileSubjectCard(subject: MySubject, onClick: () -> Unit) {
                                 .clip(MaterialTheme.shapes.extraSmall)
                                 .border(
                                     width = 1.5.dp,
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    color = MaterialTheme.colorScheme.surface,
                                     shape = MaterialTheme.shapes.extraSmall
                                 ),
                             contentScale = ContentScale.Crop

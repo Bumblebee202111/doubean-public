@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.feature.groups.groupdetail
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,9 +48,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -60,12 +59,12 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.groupdetail.tab.GroupTab
 import com.github.bumblebee202111.doubean.feature.groups.shared.GroupNotificationPreferencesDialog
 import com.github.bumblebee202111.doubean.feature.groups.shared.LargeGroupAvatar
-import com.github.bumblebee202111.doubean.feature.groups.shared.rememberGroupAccentColor
-import com.github.bumblebee202111.doubean.feature.groups.shared.rememberGroupTonalSurfaceColor
 import com.github.bumblebee202111.doubean.model.group.GroupDetail
 import com.github.bumblebee202111.doubean.model.group.GroupMemberRole
 import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferences
 import com.github.bumblebee202111.doubean.model.group.GroupTab
+import com.github.bumblebee202111.doubean.ui.common.headerWashBackground
+import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanOutlinedButton
@@ -255,15 +254,20 @@ fun GroupDetailTopBar(
     val cachedGroup = uiState.cachedGroup
     val notificationPreferences = uiState.notificationPreferences
     val rawGroupColor = group?.color ?: cachedGroup?.color
-    val tonalHeaderColor = rememberGroupTonalSurfaceColor(rawGroupColor)
-    val groupAccentColor = rememberGroupAccentColor(rawGroupColor)
+    val contextualColors = rememberContextualColors(rawGroupColor)
+    val animatedWashColor by animateColorAsState(
+        targetValue = contextualColors.wash,
+        label = "groupHeaderWash",
+    )
     val surfaceColor = MaterialTheme.colorScheme.surface
+    val scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
 
     TwoRowsTopAppBar(
-        modifier = Modifier.drawBehind {
-            val fraction = scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f)
-            drawRect(lerp(tonalHeaderColor, surfaceColor, fraction))
-        },
+        modifier = Modifier.headerWashBackground(
+            washColor = animatedWashColor,
+            surfaceColor = surfaceColor,
+            fadeFraction = { scrollBehavior.state.collapsedFraction },
+        ),
         title = { expanded ->
             if (expanded) {
                 Column(modifier = Modifier.padding(doubeanExpandedTopBarContentPadding)) {
@@ -296,7 +300,7 @@ fun GroupDetailTopBar(
                                 ) { 
                                     GroupNotificationsButton(
                                         notificationsEnabled = notificationPreferences?.notificationsEnabled == true,
-                                        accentColor = groupAccentColor,
+                                        accentColor = contextualColors.accent,
                                         onOpenPreferencesDialog = showNotificationsPrefDialog
                                     )
                                 }
@@ -312,8 +316,8 @@ fun GroupDetailTopBar(
                                         DoubeanButton(
                                             onClick = subscribeGroup,
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = groupAccentColor,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                                containerColor = contextualColors.accent,
+                                                contentColor = contextualColors.onAccent,
                                             )
                                         ) {
                                             Text(text = stringResource(id = R.string.subscribe))
@@ -426,8 +430,8 @@ fun GroupDetailTopBar(
         scrollBehavior = scrollBehavior,
         collapsedHeight = doubeanTopAppBarHeight,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent,
+            containerColor = scrolledContainerColor.copy(alpha = 0f),
+            scrolledContainerColor = scrolledContainerColor,
             navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
             titleContentColor = MaterialTheme.colorScheme.onSurface,
             actionIconContentColor = MaterialTheme.colorScheme.onSurface,
@@ -444,7 +448,7 @@ fun GroupTabRow(
     modifier: Modifier = Modifier,
 ) {
     val selectedTabIndex = pagerState.currentPage
-    val indicatorColor = rememberGroupAccentColor(groupColor)
+    val accentColor = rememberContextualColors(groupColor).accent
     PrimaryScrollableTabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier,
@@ -454,7 +458,7 @@ fun GroupTabRow(
             val indicatorModifier =
                 Modifier.tabIndicatorOffset(selectedTabIndex)
             TabRowDefaults.SecondaryIndicator(
-                color = indicatorColor,
+                color = accentColor,
                 modifier = indicatorModifier
             )
         },
@@ -475,6 +479,8 @@ fun GroupTabRow(
                     pagerState.animateScrollToPage(0)
                 }
             },
+            selectedContentColor = accentColor,
+            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             text = {
                 Text(text = stringResource(id = R.string.all))
             }
@@ -490,6 +496,8 @@ fun GroupTabRow(
                         pagerState.animateScrollToPage(index + 1)
                     }
                 },
+                selectedContentColor = accentColor,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 text = {
                     if (title != null) {
                         Text(text = title)

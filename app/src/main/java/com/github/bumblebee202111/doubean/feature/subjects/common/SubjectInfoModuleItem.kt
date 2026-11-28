@@ -218,10 +218,9 @@ fun LazyListScope.subjectInfoInterestsModuleItem(
 ) {
     item {
         Surface(
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 16.dp)
-                .clip(MaterialTheme.shapes.medium),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer
         ) {
             SubjectModuleContainer(
                 titleResId = R.string.subject_module_title_interests,
@@ -252,12 +251,12 @@ fun LazyListScope.subjectInfoBookSeriesModuleItem(
 ) {
     item {
         Surface(
+            onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .clip(MaterialTheme.shapes.small)
-                .clickable(onClick = onClick),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerLow
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),

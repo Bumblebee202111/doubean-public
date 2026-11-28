@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -35,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -196,6 +198,7 @@ fun TopicScreen(
     }
 
     val isRefreshingComments = allCommentLazyPagingItems.loadState.refresh is LoadState.Loading
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
         topBar = {
@@ -209,10 +212,13 @@ fun TopicScreen(
                 onBackClick = onBackClick,
                 onJumpToCommentClick = { shouldShowDialog = true },
                 onWebViewClick = onWebViewClick,
-                onOpenInDoubanClick = { OpenInUtils.openInDouban(context, it) }
+                onOpenInDoubanClick = { OpenInUtils.openInDouban(context, it) },
+                scrollBehavior = scrollBehavior,
             )
         },
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { innerPadding ->
         when (topicResult) {
             is CachedAppResult.Loading, null -> {

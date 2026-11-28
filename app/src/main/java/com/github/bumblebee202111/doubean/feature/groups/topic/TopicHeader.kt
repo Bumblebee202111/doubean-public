@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +57,7 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.shared.SmallGroupAvatar
 import com.github.bumblebee202111.doubean.model.group.ReactionType
 import com.github.bumblebee202111.doubean.model.group.TopicDetail
+import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
 import com.github.bumblebee202111.doubean.ui.component.UserProfileImage
 import com.github.bumblebee202111.doubean.util.DateTimeStyle
@@ -82,22 +84,29 @@ fun TopicHeader(
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(12.dp))
         topic.group?.let { group ->
-            Row(
-                modifier = Modifier
-                    .padding(horizontal = 40.dp)
-                    .clickable { onGroupClick(group.id, null) },
-                verticalAlignment = Alignment.CenterVertically
+            val groupColors = rememberContextualColors(group.color)
+            Surface(
+                onClick = { onGroupClick(group.id, null) },
+                shape = MaterialTheme.shapes.small,
+                color = groupColors.container,
+                contentColor = groupColors.onContainer,
+                modifier = Modifier.padding(horizontal = 16.dp),
             ) {
-                SmallGroupAvatar(avatarUrl = group.avatar)
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = group.name,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SmallGroupAvatar(avatarUrl = group.avatar)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = group.name,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
         }
         Row(
             Modifier.padding(horizontal = 16.dp),

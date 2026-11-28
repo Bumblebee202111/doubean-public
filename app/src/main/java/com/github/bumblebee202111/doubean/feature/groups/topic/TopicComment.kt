@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,20 +29,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicActivityItemUserProfileImage
-import com.github.bumblebee202111.doubean.feature.groups.shared.rememberGroupAccentColor
 import com.github.bumblebee202111.doubean.model.SizedImage
 import com.github.bumblebee202111.doubean.model.SizedPhoto
 import com.github.bumblebee202111.doubean.model.group.TopicComment
 import com.github.bumblebee202111.doubean.model.group.TopicDetail
 import com.github.bumblebee202111.doubean.model.group.TopicRefComment
 import com.github.bumblebee202111.doubean.model.user.User
+import com.github.bumblebee202111.doubean.ui.common.ContextualColors
+import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
 import com.github.bumblebee202111.doubean.ui.component.ListItemCount
 import com.github.bumblebee202111.doubean.ui.component.ListItemImages
@@ -67,7 +68,7 @@ fun TopicComment(
         )
     }
 
-    val groupThemeColor = rememberGroupAccentColor(topic.group?.color)
+    val contextualColors = rememberContextualColors(topic.group?.color)
     val isOp = remember(comment.author.id, topic.author.id) {
         comment.author.id == topic.author.id
     }
@@ -90,7 +91,7 @@ fun TopicComment(
                 TopicCommentHeaderRow(
                     author = comment.author,
                     isOp = isOp,
-                    groupColor = groupThemeColor,
+                    contextualColors = contextualColors,
                     createTime = comment.createTime,
                     ipLocation = comment.ipLocation,
                     showAuthorAvatar = false,
@@ -101,7 +102,7 @@ fun TopicComment(
                     TopicRefCommentCard(
                         refComment = refComment,
                         topicAuthorId = topic.author.id,
-                        groupColor = groupThemeColor,
+                        contextualColors = contextualColors,
                         onAuthorClick = onUserClick,
                         onImageClick = onImageClick
                     )
@@ -140,7 +141,7 @@ fun TopicComment(
 fun TopicCommentPlaceholder(
     modifier: Modifier = Modifier,
 ) {
-    val placeholderColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+    val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHigh
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -182,7 +183,7 @@ fun TopicCommentPlaceholder(
 private fun TopicCommentHeaderRow(
     author: User?,
     isOp: Boolean,
-    groupColor: Color,
+    contextualColors: ContextualColors,
     createTime: LocalDateTime?,
     ipLocation: String?,
     showAuthorAvatar: Boolean,
@@ -206,12 +207,18 @@ private fun TopicCommentHeaderRow(
             style = MaterialTheme.typography.labelLarge
         )
         if (isOp) {
-            Text(
-                text = stringResource(id = R.string.op),
-                modifier = Modifier.padding(start = 4.dp),
-                color = groupColor,
-                style = MaterialTheme.typography.labelSmall
-            )
+            Surface(
+                modifier = Modifier.padding(start = 6.dp),
+                shape = MaterialTheme.shapes.extraSmall,
+                color = contextualColors.container,
+                contentColor = contextualColors.onContainer,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.op),
+                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
         }
         createTime?.let {
             Text(
@@ -245,7 +252,7 @@ private fun TopicCommentHeaderRow(
 private fun TopicRefCommentCard(
     refComment: TopicRefComment,
     topicAuthorId: String,
-    groupColor: Color,
+    contextualColors: ContextualColors,
     onAuthorClick: (id: String) -> Unit,
     onImageClick: (url: String) -> Unit,
 ) {
@@ -257,7 +264,7 @@ private fun TopicRefCommentCard(
             TopicCommentHeaderRow(
                 author = refComment.author,
                 isOp = isRefOp,
-                groupColor = groupColor,
+                contextualColors = contextualColors,
                 createTime = refComment.createTime,
                 ipLocation = refComment.ipLocation,
                 showAuthorAvatar = true,
