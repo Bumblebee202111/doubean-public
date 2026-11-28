@@ -1,6 +1,5 @@
 package com.github.bumblebee202111.doubean.data.search
 
-import com.github.bumblebee202111.doubean.data.db.AppDatabase
 import com.github.bumblebee202111.doubean.data.db.dao.SearchHistoryDao
 import com.github.bumblebee202111.doubean.data.db.model.SearchHistoryEntity
 import com.github.bumblebee202111.doubean.data.db.model.toSearchHistory
@@ -13,8 +12,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SearchHistoryRepository @Inject constructor(appDatabase: AppDatabase) {
-    private val searchHistoryDao: SearchHistoryDao = appDatabase.searchHistoryDao()
+class SearchHistoryRepository @Inject constructor(
+    private val searchHistoryDao: SearchHistoryDao,
+) {
 
     fun getHistory(type: SearchType): Flow<List<SearchHistory>> =
         searchHistoryDao.getHistory(type.value).map { entityList ->
@@ -22,7 +22,6 @@ class SearchHistoryRepository @Inject constructor(appDatabase: AppDatabase) {
         }
 
     suspend fun addSearchTerm(type: SearchType, query: String) {
-        searchHistoryDao.delete(query, type.value)
         val entry =
             SearchHistoryEntity(query = query, type = type.value, timestamp = LocalDateTime.now())
         searchHistoryDao.insert(entry)

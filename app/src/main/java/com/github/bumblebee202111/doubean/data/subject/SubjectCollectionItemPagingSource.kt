@@ -13,6 +13,8 @@ class SubjectCollectionItemPagingSource(
     private val onFirstPageLoaded: () -> Unit = {},
 ) : PagingSource<Int, SubjectWithRankAndInterest<*>>() {
 
+    private val seenIdsByStart = mutableMapOf<Int, Set<String>>()
+
     override fun getRefreshKey(state: PagingState<Int, SubjectWithRankAndInterest<*>>): Int? {
         return state.anchorPosition?.let { anchorPosition ->
             state.closestPageToPosition(anchorPosition)?.prevKey?.plus(state.config.pageSize)
@@ -41,11 +43,22 @@ class SubjectCollectionItemPagingSource(
                 onFirstPageLoaded()
             }
 
+            val previouslySeenIds = seenIdsByStart
+                .filterKeys { it != start }
+                .values
+                .flatten()
+                .toHashSet()
+
+            val deduplicatedItems = response.items
+                .mapIndexed { index, item -> item.toSubjectWithRankAndInterest(start + index + 1) }
+                .distinctBy { it.subject.id }
+                .filter { it.subject.id !in previouslySeenIds }
+
+            seenIdsByStart[start] = deduplicatedItems.mapTo(mutableSetOf()) { it.subject.id }
+
             LoadResult.Page(
-                data = response.items.mapIndexed { index, item ->
-                    item.toSubjectWithRankAndInterest(start + index + 1)
-                },
-                prevKey = if (start == 0) null else start - count,
+                data = deduplicatedItems,
+                prevKey = if (start == 0) null else (start - count).coerceAtLeast(0),
                 nextKey = nextKey
             )
         }

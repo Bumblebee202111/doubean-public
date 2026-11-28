@@ -113,7 +113,7 @@ fun GroupTab(
     isPullToRefreshEnabled: Boolean,
     updateSortBy: (topicSortBy: TopicSortBy) -> Unit,
     unpinTab: () -> Unit,
-    pinTab: () -> Unit,
+    pinTab: (groupName: String?, groupAvatar: String?, tabName: String) -> Unit,
     saveNotificationsPreference: (preferences: GroupNotificationPreferences) -> Unit,
     onTopicClick: (uri: String) -> Unit,
     onUserClick: (userId: String) -> Unit,
@@ -227,7 +227,7 @@ private fun LazyListScope.tabActionsItem(
     onOpenAlertDialog: () -> Unit,
     onSortByClick: (topicSortBy: TopicSortBy) -> Unit,
     unpinTab: () -> Unit,
-    pinTab: () -> Unit,
+    pinTab: (groupName: String?, groupAvatar: String?, tabName: String) -> Unit,
 ) {
 
     item(
@@ -262,82 +262,84 @@ private fun LazyListScope.tabActionsItem(
             Spacer(Modifier.weight(1f))
             val tab = group.tabs.firstOrNull { it.id == tabId }
             if (tab != null && isPinned != null && topicNotificationPreferences != null) {
-                group.findTab(tabId)?.let { tab ->
+                
+                Row {
                     
-                    Row {
-                        
-                        
-                        
-                        if (isPinned || topicNotificationPreferences.notificationsEnabled) {
-                            TabNotificationsButton(
-                                notificationsEnabled = topicNotificationPreferences.notificationsEnabled,
-                                onOpenPreferencesDialog = onOpenAlertDialog
-                            )
-                        }
-                        IconButton(
-                            onClick = if (isPinned) unpinTab else pinTab,
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                contentDescription = if (isPinned) stringResource(R.string.unpin_tab) else stringResource(
-                                    R.string.pin_tab
-                                ),
-                                tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        var moreExpanded by remember { mutableStateOf(false) }
-                        IconButton(
-                            onClick = { moreExpanded = true },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = null
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = moreExpanded, onDismissRequest = {
-                                moreExpanded = false
-                            },
-                            modifier = Modifier.background(
-                                MaterialTheme.colorScheme.surface
-                            )
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            R.string.share
-                                        ),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                },
-                                onClick = {
-                                    val shareText = buildString {
-                                        append(group.name + "|")
-                                        append(tab.name)
-                                        group.sharingUrl?.let { sharingUrl ->
-                                            append(" $sharingUrl\r\n")
-                                        }
-                                    }
-                                    ShareUtil.share(context, shareText)
-
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Outlined.Share,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            )
-                        }
+                    
+                    
+                    if (isPinned || topicNotificationPreferences.notificationsEnabled) {
+                        TabNotificationsButton(
+                            notificationsEnabled = topicNotificationPreferences.notificationsEnabled,
+                            onOpenPreferencesDialog = onOpenAlertDialog
+                        )
+                    }
+                    IconButton(
+                        onClick = if (isPinned) {
+                            unpinTab
+                        } else {
+                            {
+                                pinTab(group.name, group.avatar, tab.name.orEmpty())
+                            }
+                        },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                            contentDescription = if (isPinned) stringResource(R.string.unpin_tab) else stringResource(
+                                R.string.pin_tab
+                            ),
+                            tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
 
+                    var moreExpanded by remember { mutableStateOf(false) }
+                    IconButton(
+                        onClick = { moreExpanded = true },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = null
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = moreExpanded, onDismissRequest = {
+                            moreExpanded = false
+                        },
+                        modifier = Modifier.background(
+                            MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        R.string.share
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            },
+                            onClick = {
+                                val shareText = buildString {
+                                    append(group.name + "|")
+                                    append(tab.name)
+                                    group.sharingUrl?.let { sharingUrl ->
+                                        append(" $sharingUrl\r\n")
+                                    }
+                                }
+                                ShareUtil.share(context, shareText)
 
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Outlined.Share,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        )
+                    }
                 }
             }
 

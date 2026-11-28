@@ -18,6 +18,8 @@ class UserSubjectInterestItemPagingSource(
     private val onTotalFetched: (Int) -> Unit = {},
 ) : PagingSource<Int, NetworkSubjectInterestWithSubject>() {
 
+    private val seenKeysByStart = mutableMapOf<Int, Set<String>>()
+
     override fun getRefreshKey(state: PagingState<Int, NetworkSubjectInterestWithSubject>): Int? {
         return state.anchorPosition?.let { anchorPosition ->
             state.closestPageToPosition(anchorPosition)?.prevKey?.plus(state.config.pageSize)
@@ -53,9 +55,19 @@ class UserSubjectInterestItemPagingSource(
                 else -> start + response.interests.size
             }
 
-            val supportedInterests = response.interests.filter {
-                NetworkSubjectType.of(it.subject.type) != NetworkSubjectType.OTHERS
-            }
+            val previouslySeenKeys = seenKeysByStart
+                .filterKeys { it != start }
+                .values
+                .flatten()
+                .toHashSet()
+
+            val supportedInterests = response.interests
+                .filter { NetworkSubjectType.of(it.subject.type) != NetworkSubjectType.OTHERS }
+                .distinctBy { "${it.subject.type}_${it.subject.id}" }
+                .filter { "${it.subject.type}_${it.subject.id}" !in previouslySeenKeys }
+
+            seenKeysByStart[start] =
+                supportedInterests.mapTo(mutableSetOf()) { "${it.subject.type}_${it.subject.id}" }
 
             LoadResult.Page(
                 data = supportedInterests,

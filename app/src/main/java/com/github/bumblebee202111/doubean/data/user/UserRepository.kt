@@ -2,7 +2,7 @@ package com.github.bumblebee202111.doubean.data.user
 
 import com.github.bumblebee202111.doubean.core.network.api.UserApiService
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
-import com.github.bumblebee202111.doubean.data.db.AppDatabase
+import com.github.bumblebee202111.doubean.data.db.dao.UserDao
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.user.ProfileCommunityContribution
 import com.github.bumblebee202111.doubean.model.user.UserDetail
@@ -13,9 +13,8 @@ import javax.inject.Singleton
 @Singleton
 class UserRepository @Inject constructor(
     private val apiService: UserApiService,
-    private val appDatabase: AppDatabase,
+    private val userDao: UserDao,
 ) {
-    private val userDao = appDatabase.userDao()
     suspend fun fetchUser(userId: String): AppResult<Unit> {
         return makeApiCall(
             apiCall = {

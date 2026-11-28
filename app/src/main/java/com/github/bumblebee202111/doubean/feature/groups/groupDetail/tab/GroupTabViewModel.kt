@@ -65,12 +65,19 @@ class GroupTabViewModel @AssistedInject constructor(
         }
     } ?: emptyFlow()).stateInUi()
 
-    fun pinTab() {
+    fun pinTab(
+        groupName: String?,
+        groupAvatar: String?,
+        tabName: String,
+    ) {
         val tabId = tabId ?: return
         viewModelScope.launch {
             groupRepository.pinTab(
                 groupId = groupId,
                 tabId = tabId,
+                groupName = groupName,
+                groupAvatar = groupAvatar,
+                tabName = tabName,
             )
             snackbarManager.showMessage(R.string.tab_pinned.toUiMessage())
         }

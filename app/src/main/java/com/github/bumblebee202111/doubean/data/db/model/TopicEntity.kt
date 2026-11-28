@@ -2,13 +2,20 @@ package com.github.bumblebee202111.doubean.data.db.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.github.bumblebee202111.doubean.model.SizedImage
 import com.github.bumblebee202111.doubean.model.group.ReactionType
 import java.time.LocalDateTime
 
-
-@Entity(tableName = "topics")
+@Entity(
+    tableName = "topics",
+    indices = [
+        Index(value = ["author_id"]),
+        Index(value = ["group_id"]),
+        Index(value = ["cached_at"]),
+    ],
+)
 data class TopicEntity(
     @PrimaryKey
     val id: String,
@@ -67,7 +74,7 @@ data class TopicEntity(
 
     @ColumnInfo("ip_location")
     val ipLocation: String?,
+
+    @ColumnInfo("cached_at", defaultValue = "0")
+    val cachedAt: Long = System.currentTimeMillis(),
 )
-
-
-

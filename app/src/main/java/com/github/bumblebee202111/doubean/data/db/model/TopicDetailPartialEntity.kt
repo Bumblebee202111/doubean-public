@@ -62,4 +62,7 @@ data class TopicDetailPartialEntity(
 
     @ColumnInfo("ip_location")
     val ipLocation: String? = null,
+
+    @ColumnInfo("cached_at")
+    val cachedAt: Long = System.currentTimeMillis(),
 )

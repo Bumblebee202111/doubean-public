@@ -32,4 +32,7 @@ data class TopicItemPartialEntity(
     val groupId: String,
 
     val images: List<SizedImage>?,
+
+    @ColumnInfo("cached_at")
+    val cachedAt: Long = System.currentTimeMillis(),
 )

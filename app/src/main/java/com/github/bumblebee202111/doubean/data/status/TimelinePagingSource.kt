@@ -3,6 +3,7 @@ package com.github.bumblebee202111.doubean.data.status
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.github.bumblebee202111.doubean.core.network.api.FeedApiService
+import com.github.bumblebee202111.doubean.data.paging.safePagingLoad
 import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage
 import com.github.bumblebee202111.doubean.model.common.FeedContent
 import com.github.bumblebee202111.doubean.model.common.FeedItem
@@ -13,10 +14,11 @@ class TimelinePagingSource(
     private val preferenceStorage: PreferenceStorage,
 ) : PagingSource<String, FeedItem<FeedContent>>() {
 
+    private val seenUids = mutableSetOf<String>()
+
     override suspend fun load(params: LoadParams<String>): LoadResult<String, FeedItem<FeedContent>> {
-        return try {
+        return safePagingLoad {
             val maxId = params.key
-            
             val lastVisitId =
                 if (maxId == null) preferenceStorage.timelineLastVisitId.firstOrNull() else null
 
@@ -26,25 +28,23 @@ class TimelinePagingSource(
                 count = params.loadSize.coerceAtMost(20)
             )
 
-            val feedItems = response.toFeedItems() 
+            val feedItems = response.toFeedItems()
 
-            
-            if (maxId == null && feedItems.isNotEmpty()) {
-                val firstValidUid = feedItems.first().uid
-                preferenceStorage.setTimelineLastVisitId(firstValidUid)
-                
+            if (maxId == null) {
+                seenUids.clear()
+                feedItems.firstOrNull()?.let { firstItem ->
+                    preferenceStorage.setTimelineLastVisitId(firstItem.uid)
+                }
             }
 
-            
-            val nextKey = feedItems.lastOrNull()?.uid
+            val nextKey = feedItems.lastOrNull()?.uid?.takeIf { it != maxId }
+            val deduplicatedItems = feedItems.filter { seenUids.add(it.uid) }
 
             LoadResult.Page(
-                data = feedItems,
-                prevKey = null, 
+                data = deduplicatedItems,
+                prevKey = null,
                 nextKey = nextKey
             )
-        } catch (e: Exception) {
-            LoadResult.Error(e)
         }
     }
 
