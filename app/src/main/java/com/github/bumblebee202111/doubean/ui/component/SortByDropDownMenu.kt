@@ -1,25 +1,26 @@
 package com.github.bumblebee202111.doubean.ui.component
 
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <OptionT, ValueT> SortByDropDownMenu(
-    options: List<OptionT>, 
-    initialSelectedValue: ValueT, 
+    options: List<OptionT>,
+    initialSelectedValue: ValueT,
     onOptionSelected: (ValueT) -> Unit,
     optionText: @Composable (OptionT) -> String,
     optionToValue: (OptionT) -> ValueT,
@@ -28,32 +29,31 @@ fun <OptionT, ValueT> SortByDropDownMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    
-    val selectedOption by remember(initialSelectedValue) {
-        derivedStateOf {
-            options.first { optionToValue(it) == initialSelectedValue }
-        }
+    val selectedOption = remember(options, initialSelectedValue) {
+        options.firstOrNull { optionToValue(it) == initialSelectedValue } ?: options.first()
     }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier = modifier
+        onExpandedChange = { if (enabled) expanded = it },
+        modifier = modifier,
     ) {
         DoubeanTextButton(
-            onClick = {  },
+            onClick = {},
             modifier = Modifier.menuAnchor(
                 type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                enabled = enabled
+                enabled = enabled,
             ),
-            enabled = enabled
+            enabled = enabled,
+            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         ) {
             Text(text = optionText(selectedOption))
             ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
         }
-        DropdownMenu(
+        ExposedDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            matchAnchorWidth = false,
         ) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -62,7 +62,7 @@ fun <OptionT, ValueT> SortByDropDownMenu(
                         expanded = false
                         onOptionSelected(optionToValue(option))
                     },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }
         }

@@ -57,6 +57,7 @@ fun FullScreenErrorWithRetry(
         ) {
             Text(
                 text = message,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 16.dp)

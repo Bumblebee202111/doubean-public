@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -68,6 +67,7 @@ import com.github.bumblebee202111.doubean.model.user.User
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBar
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.ExpandCollapseText
 import com.github.bumblebee202111.doubean.ui.component.ListItemCount
 import com.github.bumblebee202111.doubean.ui.component.ListItemImages
@@ -409,7 +409,7 @@ private fun InterestList(
             InterestItem(interest = interest, onUserClick = onUserClick)
             if (index < interests.lastIndex) {
                 Spacer(modifier = Modifier.size(16.dp))
-                HorizontalDivider()
+                DoubeanHorizontalDivider()
             }
         }
     }

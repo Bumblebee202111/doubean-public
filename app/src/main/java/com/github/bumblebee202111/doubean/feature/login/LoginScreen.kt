@@ -13,7 +13,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -35,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanButton
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 
@@ -113,7 +113,7 @@ fun LoginScreen(
                 login = login
             )
             Spacer(modifier = Modifier.height(24.dp))
-            HorizontalDivider()
+            DoubeanHorizontalDivider()
             Spacer(modifier = Modifier.height(24.dp))
             SessionImportSection(
                 isLoading = isLoading,

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
@@ -18,6 +17,7 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.model.common.FeedItem
 import com.github.bumblebee202111.doubean.model.doulist.DouListPostItem
 import com.github.bumblebee202111.doubean.model.subject.MarkableSubject
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 
 fun LazyListScope.douListPostItems(
     items: List<DouListPostItem>,
@@ -57,10 +57,7 @@ fun LazyListScope.douListPostItems(
                 onDouListClick = onDouListClick
             )
             if (items.last() != postItem || isLoadingMore) {
-                HorizontalDivider(
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
+                DoubeanHorizontalDivider()
             }
         }
     }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import com.github.bumblebee202111.doubean.feature.groups.shared.TopicActivityIte
 import com.github.bumblebee202111.doubean.model.group.GroupTopicCommentReshareItem
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
@@ -149,7 +149,7 @@ fun ReshareStatusesScreen(
                             }
 
                             if (index != reshareStatusLazyPagingItems.itemCount - 1) {
-                                HorizontalDivider()
+                                DoubeanHorizontalDivider()
                             }
                         }
                     }

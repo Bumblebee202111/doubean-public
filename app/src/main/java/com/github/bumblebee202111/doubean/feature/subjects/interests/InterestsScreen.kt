@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +72,7 @@ import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBar
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.DoubeanRatingBar
 import com.github.bumblebee202111.doubean.ui.component.DoubeanRatingBarSize
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
@@ -342,7 +342,7 @@ private fun InterestsTabPage(
                             onEditClick = { onEditClick(item) },
                         )
                         if (index < pagingItems.itemCount - 1) {
-                            HorizontalDivider(thickness = 0.5.dp)
+                            DoubeanHorizontalDivider()
                         }
                     }
 

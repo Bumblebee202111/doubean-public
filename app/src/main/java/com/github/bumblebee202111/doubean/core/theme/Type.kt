@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 
-private val BaseChineseTextStyle = TextStyle(
+private val BaseTextStyle = TextStyle(
     fontFamily = FontFamily.Default,
     lineHeightStyle = LineHeightStyle(
         alignment = LineHeightStyle.Alignment.Center,
@@ -15,95 +15,95 @@ private val BaseChineseTextStyle = TextStyle(
     ),
 )
 
-private val DisplayLarge = BaseChineseTextStyle.copy(
+private val DisplayLarge = BaseTextStyle.copy(
     fontSize = 40.sp,
     lineHeight = 48.sp,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val DisplayMedium = BaseChineseTextStyle.copy(
+private val DisplayMedium = BaseTextStyle.copy(
     fontSize = 34.sp,
     lineHeight = 42.sp,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val DisplaySmall = BaseChineseTextStyle.copy(
-    fontSize = 28.sp,
-    lineHeight = 36.sp,
-    fontWeight = FontWeight.SemiBold,
+private val DisplaySmall = BaseTextStyle.copy(
+    fontSize = 30.sp,
+    lineHeight = 38.sp,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val HeadlineLarge = BaseChineseTextStyle.copy(
-    fontSize = 28.sp,
-    lineHeight = 36.sp,
-    fontWeight = FontWeight.SemiBold,
+private val HeadlineLarge = BaseTextStyle.copy(
+    fontSize = 26.sp,
+    lineHeight = 34.sp,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val HeadlineMedium = BaseChineseTextStyle.copy(
+private val HeadlineMedium = BaseTextStyle.copy(
     fontSize = 24.sp,
     lineHeight = 32.sp,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val HeadlineSmall = BaseChineseTextStyle.copy(
+private val HeadlineSmall = BaseTextStyle.copy(
     fontSize = 22.sp,
     lineHeight = 30.sp,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val TitleLarge = BaseChineseTextStyle.copy(
-    fontSize = 19.sp,
+private val TitleLarge = BaseTextStyle.copy(
+    fontSize = 20.sp,
     lineHeight = 26.sp,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val TitleMedium = BaseChineseTextStyle.copy(
+private val TitleMedium = BaseTextStyle.copy(
     fontSize = 16.sp,
-    lineHeight = 23.sp,
-    fontWeight = FontWeight.SemiBold,
+    lineHeight = 22.sp,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val TitleSmall = BaseChineseTextStyle.copy(
+private val TitleSmall = BaseTextStyle.copy(
     fontSize = 14.sp,
     lineHeight = 20.sp,
-    fontWeight = FontWeight.SemiBold,
+    fontWeight = FontWeight.Medium,
     letterSpacing = 0.sp,
 )
-private val BodyLarge = BaseChineseTextStyle.copy(
+private val BodyLarge = BaseTextStyle.copy(
     fontSize = 16.sp,
-    lineHeight = 25.sp,
+    lineHeight = 24.sp,
     fontWeight = FontWeight.Normal,
     letterSpacing = 0.sp,
 )
-private val BodyMedium = BaseChineseTextStyle.copy(
-    fontSize = 15.sp,
-    lineHeight = 23.sp,
+private val BodyMedium = BaseTextStyle.copy(
+    fontSize = 14.sp,
+    lineHeight = 21.sp,
     fontWeight = FontWeight.Normal,
     letterSpacing = 0.sp,
 )
-private val BodySmall = BaseChineseTextStyle.copy(
+private val BodySmall = BaseTextStyle.copy(
     fontSize = 12.sp,
     lineHeight = 18.sp,
     fontWeight = FontWeight.Normal,
     letterSpacing = 0.sp,
 )
-private val LabelLarge = BaseChineseTextStyle.copy(
+private val LabelLarge = BaseTextStyle.copy(
     fontSize = 14.sp,
     lineHeight = 20.sp,
     fontWeight = FontWeight.Medium,
-    letterSpacing = 0.sp,
+    letterSpacing = 0.1.sp,
 )
-private val LabelMedium = BaseChineseTextStyle.copy(
+private val LabelMedium = BaseTextStyle.copy(
     fontSize = 12.sp,
     lineHeight = 16.sp,
     fontWeight = FontWeight.Medium,
-    letterSpacing = 0.1.sp,
+    letterSpacing = 0.2.sp,
 )
-private val LabelSmall = BaseChineseTextStyle.copy(
+private val LabelSmall = BaseTextStyle.copy(
     fontSize = 11.sp,
     lineHeight = 15.sp,
     fontWeight = FontWeight.Medium,
-    letterSpacing = 0.1.sp,
+    letterSpacing = 0.2.sp,
 )
 
 private fun TextStyle.emphasized(): TextStyle = copy(

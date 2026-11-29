@@ -4,8 +4,11 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -32,13 +35,8 @@ fun GroupNotificationPreferencesDialog(
     onDismissRequest: () -> Unit,
     onConfirmation: (preferencesToSave: GroupNotificationPreferences) -> Unit,
 ) {
-
-    var preferences by remember {
-        mutableStateOf(initialPreference)
-    }
-
+    var preferences by remember { mutableStateOf(initialPreference) }
     var showInfoDialog by remember { mutableStateOf(false) }
-
     var showSortInfoDialog by remember { mutableStateOf(false) }
 
     if (showInfoDialog) {
@@ -57,12 +55,12 @@ fun GroupNotificationPreferencesDialog(
         )
     }
 
+    val transparentListItemColors = ListItemDefaults.colors(containerColor = Color.Transparent)
+
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            DoubeanTextButton(onClick = {
-                onConfirmation(preferences)
-            }) {
+            DoubeanTextButton(onClick = { onConfirmation(preferences) }) {
                 Text(stringResource(id = R.string.action_save))
             }
         },
@@ -73,11 +71,19 @@ fun GroupNotificationPreferencesDialog(
         },
         title = { Text(text = stringResource(id = titleTextResId)) },
         text = {
-            Column(Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 ListItem(
+                    colors = transparentListItemColors,
                     headlineContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.enable_topic_notifications_title))
+                            Text(
+                                text = stringResource(R.string.enable_topic_notifications_title),
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
                             InfoButton(
                                 onClick = { showInfoDialog = true },
                                 contentDescription = stringResource(R.string.notifications_info_title),
@@ -94,11 +100,13 @@ fun GroupNotificationPreferencesDialog(
                     }
                 )
                 val disabledTextColor =
-                    if (preferences.notificationsEnabled)
+                    if (preferences.notificationsEnabled) {
                         Color.Unspecified
-                    else
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f).copy(alpha = 0.38f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    }
                 ListItem(
+                    colors = transparentListItemColors,
                     headlineContent = {
                         Text(
                             text = stringResource(R.string.notify_on_updates_title),
@@ -116,11 +124,13 @@ fun GroupNotificationPreferencesDialog(
                     }
                 )
                 ListItem(
+                    colors = transparentListItemColors,
                     headlineContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = stringResource(R.string.sort_by_title),
-                                color = disabledTextColor
+                                color = disabledTextColor,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                             InfoButton(
                                 onClick = { showSortInfoDialog = true },
@@ -131,7 +141,8 @@ fun GroupNotificationPreferencesDialog(
                     },
                     trailingContent = {
                         SortTopicsByDropDownMenu(
-                            initialSortBy = preferences.sortBy, onSortBySelected = {
+                            initialSortBy = preferences.sortBy,
+                            onSortBySelected = {
                                 preferences = preferences.copy(sortBy = it)
                             },
                             enabled = preferences.notificationsEnabled
@@ -139,6 +150,7 @@ fun GroupNotificationPreferencesDialog(
                     }
                 )
                 ListItem(
+                    colors = transparentListItemColors,
                     headlineContent = {
                         Text(
                             text = stringResource(R.string.max_topic_notifications_per_fetch_title),
@@ -156,7 +168,6 @@ fun GroupNotificationPreferencesDialog(
                     }
                 )
             }
-
         }
     )
 }

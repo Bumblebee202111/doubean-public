@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -54,6 +53,7 @@ import com.github.bumblebee202111.doubean.navigation.createDoubeanEntryProvider
 import com.github.bumblebee202111.doubean.navigation.toEntries
 import com.github.bumblebee202111.doubean.navigation.toNavKeyOrNull
 import com.github.bumblebee202111.doubean.ui.common.LocalCanOpenUriInternally
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import kotlinx.coroutines.launch
 
 private const val NAV_SLIDE_DURATION_MS = 260
@@ -190,7 +190,7 @@ private fun NavigationDrawerSheet(
                 currentUser = currentUser,
                 onHeaderClick = onHeaderClick,
             )
-            HorizontalDivider()
+            DoubeanHorizontalDivider()
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -205,7 +205,7 @@ private fun NavigationDrawerSheet(
                     modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                 )
             }
-            HorizontalDivider()
+            DoubeanHorizontalDivider()
             NavigationDrawerItem(
                 label = { Text(text = stringResource(id = R.string.settings)) },
                 selected = false,

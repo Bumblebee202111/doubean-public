@@ -3,7 +3,6 @@ package com.github.bumblebee202111.doubean.feature.notifications
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -35,6 +34,7 @@ import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItem
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemHeader
 import com.github.bumblebee202111.doubean.model.group.TopicItemWithGroup
 import com.github.bumblebee202111.doubean.ui.component.BackButton
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.InfoButton
@@ -110,11 +110,10 @@ fun NotificationsScreen(
                 ) {
                     Text(
                         text = stringResource(id = R.string.group_notifications_header),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                     )
                     InfoButton(
                         onClick = { showInfoDialog = true },
-                        modifier = Modifier.size(24.dp),
                         contentDescription = stringResource(R.string.notifications_info_title)
                     )
                 }
@@ -138,6 +137,9 @@ fun NotificationsScreen(
                         header = TopicItemHeader.Group(onGroupClick = onGroupClick),
                         onTopicClick = onTopicClick,
                     )
+                    if (index < notificationPagingItems.itemCount - 1) {
+                        DoubeanHorizontalDivider()
+                    }
                 }
             }
         }

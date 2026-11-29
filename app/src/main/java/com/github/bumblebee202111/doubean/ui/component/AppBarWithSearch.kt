@@ -23,7 +23,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -52,6 +56,7 @@ fun DoubeanAppBarWithSearch(
     val textFieldState = rememberTextFieldState(initialText = query)
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
+    var hasRequestedInitialFocus by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(textFieldState.text) {
         if (textFieldState.text.toString() != query) {
@@ -66,8 +71,11 @@ fun DoubeanAppBarWithSearch(
     }
 
     LaunchedEffect(Unit) {
-        delay(100)
-        focusRequester.requestFocus()
+        if (!hasRequestedInitialFocus && query.isEmpty()) {
+            hasRequestedInitialFocus = true
+            delay(100)
+            focusRequester.requestFocus()
+        }
     }
 
     Surface(

@@ -1,14 +1,13 @@
 package com.github.bumblebee202111.doubean.feature.groups.topic
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.github.bumblebee202111.doubean.model.group.TopicComment
 import com.github.bumblebee202111.doubean.model.group.TopicDetail
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.PagingAppendFooter
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.util.toUiMessage
@@ -29,8 +28,9 @@ fun LazyListScope.popularComments(
             onUserClick = onUserClick,
             onImageClick = onImageClick
         )
-        if (index < comments.size - 1)
-            HorizontalDivider(thickness = 1.dp)
+        if (index < comments.size - 1) {
+            DoubeanHorizontalDivider()
+        }
     }
 }
 
@@ -66,8 +66,9 @@ fun LazyListScope.allComments(
                 } else {
                     TopicCommentPlaceholder()
                 }
-                if (index < comments.itemCount - 1)
-                    HorizontalDivider(thickness = 1.dp)
+                if (index < comments.itemCount - 1) {
+                    DoubeanHorizontalDivider()
+                }
             }
 
             item(key = "append_state") {

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +54,7 @@ import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferenc
 import com.github.bumblebee202111.doubean.model.group.TopicItem
 import com.github.bumblebee202111.doubean.model.group.TopicSortBy
 import com.github.bumblebee202111.doubean.model.group.toSimpleGroup
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.InfoButton
@@ -366,7 +366,7 @@ private fun LazyListScope.topicItems(
             onTopicClick = onTopicClick,
         )
         if (index != topicPagingItems.itemCount - 1) {
-            HorizontalDivider()
+            DoubeanHorizontalDivider()
         }
     }
 }

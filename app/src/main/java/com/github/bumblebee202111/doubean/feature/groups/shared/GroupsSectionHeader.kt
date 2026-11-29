@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 fun GroupsSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.titleMedium,
+    style: TextStyle = MaterialTheme.typography.titleMediumEmphasized,
     infoButton: @Composable (() -> Unit)? = null,
 ) {
     Row(

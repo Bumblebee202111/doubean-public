@@ -1,7 +1,9 @@
 package com.github.bumblebee202111.doubean.ui.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
@@ -12,6 +14,7 @@ import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -21,6 +24,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 
 @Composable
 private fun doubeanButtonShapes(): ButtonShapes = ButtonDefaults.shapes(
@@ -35,6 +39,7 @@ fun DoubeanButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     Button(
@@ -44,6 +49,7 @@ fun DoubeanButton(
         enabled = enabled,
         colors = colors,
         border = border,
+        contentPadding = contentPadding,
         content = content
     )
 }
@@ -55,6 +61,7 @@ fun DoubeanTonalButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.filledTonalButtonColors(),
     border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     FilledTonalButton(
@@ -64,6 +71,7 @@ fun DoubeanTonalButton(
         enabled = enabled,
         colors = colors,
         border = border,
+        contentPadding = contentPadding,
         content = content
     )
 }
@@ -75,6 +83,7 @@ fun DoubeanOutlinedButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
     border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     OutlinedButton(
@@ -84,6 +93,7 @@ fun DoubeanOutlinedButton(
         enabled = enabled,
         colors = colors,
         border = border,
+        contentPadding = contentPadding,
         content = content
     )
 }
@@ -95,6 +105,7 @@ fun DoubeanTextButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.textButtonColors(),
     border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
     TextButton(
@@ -104,6 +115,7 @@ fun DoubeanTextButton(
         enabled = enabled,
         colors = colors,
         border = border,
+        contentPadding = contentPadding,
         content = content
     )
 }
@@ -127,12 +139,13 @@ fun InfoButton(
     IconButton(
         onClick = onClick,
         modifier = modifier,
-        enabled = enabled
+        enabled = enabled,
     ) {
         Icon(
             imageVector = Icons.Outlined.Info,
             contentDescription = contentDescription,
-            tint = if (enabled) tint else Color.Unspecified
+            modifier = Modifier.size(18.dp),
+            tint = if (enabled) tint else LocalContentColor.current,
         )
     }
 }

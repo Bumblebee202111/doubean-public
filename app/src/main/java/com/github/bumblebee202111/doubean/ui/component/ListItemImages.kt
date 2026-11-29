@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,37 +28,41 @@ fun ListItemImages(
 
     val singleImageShape = MaterialTheme.shapes.small
     val gridShape = MaterialTheme.shapes.medium
+    val placeholderColor = MaterialTheme.colorScheme.surfaceContainerHigh
 
     if (images.size == 1) {
-        BoxWithConstraints {
+        BoxWithConstraints(modifier = modifier) {
             val image = images[0]
             val normal = image.normal
-            val density = LocalDensity.current
-            val originalWidthDp = with(density) {
-                normal.width.toDp()
-            }
-            val originalHeightDp = with(density) {
-                normal.height.toDp()
-            }
             val goldenWidth = this.maxWidth * 0.618f
-            val scale = (goldenWidth / originalWidthDp).coerceAtMost(1f)
-            val displayWidth = originalWidthDp * scale
-            val displayHeight = originalHeightDp * scale
+            val sizeModifier = if (normal.width > 0 && normal.height > 0) {
+                val density = LocalDensity.current
+                val originalWidthDp = with(density) { normal.width.toDp() }
+                val originalHeightDp = with(density) { normal.height.toDp() }
+                val scale = (goldenWidth / originalWidthDp).coerceAtMost(1f)
+                val displayWidth = originalWidthDp * scale
+                val displayHeight = originalHeightDp * scale
+                Modifier
+                    .width(displayWidth.coerceAtMost(this.maxWidth))
+                    .height(displayHeight.coerceAtMost(this.maxHeight))
+            } else {
+                Modifier
+                    .width(goldenWidth)
+                    .aspectRatio(4f / 3f)
+            }
             AsyncImage(
                 model = normal.url,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .width(displayWidth.coerceAtMost(this.maxWidth))
-                    .height(displayHeight.coerceAtMost(this.maxHeight))
+                modifier = sizeModifier
                     .clip(singleImageShape)
+                    .background(placeholderColor)
                     .clickable { onImageClick(image) }
             )
         }
     } else {
         Row(
-            modifier = modifier
-                .clip(gridShape),
+            modifier = modifier.clip(gridShape),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             images.take(3).forEach { image ->
@@ -66,9 +71,10 @@ fun ListItemImages(
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .clickable { onImageClick(image) }
                         .weight(1f)
                         .aspectRatio(1f)
+                        .background(placeholderColor)
+                        .clickable { onImageClick(image) }
                 )
             }
         }

@@ -24,7 +24,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +66,7 @@ import com.github.bumblebee202111.doubean.ui.common.headerWashBackground
 import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanButton
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.DoubeanOutlinedButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
@@ -277,7 +277,7 @@ fun GroupDetailTopBar(
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = group?.name ?: cachedGroup?.name ?: "",
-                                style = MaterialTheme.typography.headlineSmall
+                                style = MaterialTheme.typography.headlineSmallEmphasized
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
@@ -463,10 +463,7 @@ fun GroupTabRow(
             )
         },
         divider = {
-            HorizontalDivider(
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
+            DoubeanHorizontalDivider()
         },
         minTabWidth = 0.dp
     ) {

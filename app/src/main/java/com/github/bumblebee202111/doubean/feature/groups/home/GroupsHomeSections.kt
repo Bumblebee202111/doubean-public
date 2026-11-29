@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemHeader
 import com.github.bumblebee202111.doubean.feature.groups.shared.dayRankingItems
 import com.github.bumblebee202111.doubean.model.group.PinnedTabItem
 import com.github.bumblebee202111.doubean.model.group.SimpleGroup
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.InfoButton
 import com.github.bumblebee202111.doubean.ui.component.InfoDialog
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
@@ -188,7 +188,6 @@ fun LazyListScope.pinnedTabs(
             infoButton = {
                 InfoButton(
                     onClick = { showInfoDialog = true },
-                    modifier = Modifier.size(24.dp),
                     contentDescription = stringResource(R.string.about_pinned_tabs)
                 )
             }
@@ -311,7 +310,7 @@ fun LazyListScope.myTopics(
                     header = TopicItemHeader.Group(onGroupClick = onGroupClick),
                     onTopicClick = onTopicClick,
                 )
-                HorizontalDivider()
+                DoubeanHorizontalDivider()
             }
         }
     }

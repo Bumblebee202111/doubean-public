@@ -173,7 +173,7 @@ fun TopicHeader(
         Text(
             text = topic.title,
             modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.headlineSmall
+            style = MaterialTheme.typography.headlineSmallEmphasized
         )
         Spacer(Modifier.height(8.dp))
         topic.tag?.let { tag ->
