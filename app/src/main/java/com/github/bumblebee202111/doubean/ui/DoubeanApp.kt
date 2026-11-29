@@ -43,22 +43,19 @@ fun DoubeanApp(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val topLevelRoutes = remember(topLevelDestinations) {
-        topLevelDestinations.map { it.route as NavKey }.toSet()
+        topLevelDestinations.map { it.route }.toSet()
     }
 
     val navigationState = rememberNavigationState(
         startRoute = startRoute,
-        topLevelRoutes = topLevelRoutes
+        visibleTopLevelRoutes = topLevelRoutes
     )
 
     val navigator = remember { Navigator(navigationState) }
 
-    val isBottomBarVisible by remember(navigationState, topLevelRoutes, topLevelDestinations.size) {
+    val isBottomBarVisible by remember(navigationState, topLevelDestinations.size) {
         derivedStateOf {
-            if (topLevelDestinations.size <= 1) return@derivedStateOf false
-            val currentStack = navigationState.backStacks[navigationState.topLevelRoute]
-            val currentRoute = currentStack?.lastOrNull() ?: navigationState.topLevelRoute
-            currentRoute in topLevelRoutes
+            topLevelDestinations.size > 1 && navigationState.isAtTopLevel
         }
     }
     val snackbarBottomOffset by animateDpAsState(
@@ -86,7 +83,6 @@ fun DoubeanApp(
             navigationState = navigationState,
             navigator = navigator,
             topLevelDestinations = topLevelDestinations,
-            topLevelRoutes = topLevelRoutes,
             pendingDeepLinkKey = pendingDeepLinkKey,
             onDeepLinkConsumed = onDeepLinkConsumed,
             isLoggedIn = isLoggedIn,

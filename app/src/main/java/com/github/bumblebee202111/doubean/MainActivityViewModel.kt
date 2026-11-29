@@ -7,6 +7,7 @@ import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage
 import com.github.bumblebee202111.doubean.data.user.UserRepository
 import com.github.bumblebee202111.doubean.domain.usecase.ObserveCurrentUserUseCase
 import com.github.bumblebee202111.doubean.model.AppResult
+import com.github.bumblebee202111.doubean.model.AppTab
 import com.github.bumblebee202111.doubean.model.auth.AuthSession
 import com.github.bumblebee202111.doubean.model.auth.AuthSessionEvent
 import com.github.bumblebee202111.doubean.model.theme.ThemeMode
@@ -31,8 +32,8 @@ import javax.inject.Inject
 sealed interface MainActivityUiState {
     data object Loading : MainActivityUiState
     data class Ready(
-        val startupTabName: String,
-        val visibleTabNames: Set<String>,
+        val startupTab: AppTab,
+        val visibleTabs: Set<AppTab>,
         val themeMode: ThemeMode,
         val useDynamicColor: Boolean,
     ) : MainActivityUiState
@@ -56,8 +57,8 @@ class MainActivityViewModel @Inject constructor(
         preferenceStorage.useDynamicColor,
     ) { startupTab, visibleTabs, themeMode, useDynamicColor ->
         MainActivityUiState.Ready(
-            startupTabName = startupTab,
-            visibleTabNames = visibleTabs,
+            startupTab = startupTab,
+            visibleTabs = visibleTabs,
             themeMode = themeMode,
             useDynamicColor = useDynamicColor,
         )

@@ -97,15 +97,15 @@ class MainActivity : ComponentActivity() {
                         dynamicColor = state.useDynamicColor,
                     ) {
                         val topLevelDestinations =
-                            TopLevelDestination.entries.filter { it.name in state.visibleTabNames }
+                            TopLevelDestination.entries.filter { it.tab in state.visibleTabs }
 
                         val startRoute =
-                            TopLevelDestination.entries.find { it.name == state.startupTabName }?.route
+                            topLevelDestinations.find { it.tab == state.startupTab }?.route
                                 ?: topLevelDestinations.first().route
 
                         DoubeanApp(
                             snackbarManager = snackbarManager,
-                            startRoute = startRoute as NavKey,
+                            startRoute = startRoute,
                             topLevelDestinations = topLevelDestinations,
                             isLoggedIn = authSession != null,
                             fallbackUserName = authSession?.userName ?: authSession?.userId,

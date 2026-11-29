@@ -65,7 +65,6 @@ fun MainNavScreen(
     navigationState: NavigationState,
     navigator: Navigator,
     topLevelDestinations: List<TopLevelDestination>,
-    topLevelRoutes: Set<NavKey>,
     modifier: Modifier = Modifier,
     pendingDeepLinkKey: NavKey? = null,
     onDeepLinkConsumed: () -> Unit = {},
@@ -83,19 +82,8 @@ fun MainNavScreen(
         }
     }
 
-    val currentKey by remember {
-        derivedStateOf {
-            val currentStack = navigationState.backStacks[navigationState.topLevelRoute]
-            currentStack?.lastOrNull() ?: navigationState.topLevelRoute
-        }
-    }
-
-    val topLevelContentKeys = remember(topLevelRoutes) {
-        topLevelRoutes.map { it.toString() }.toSet()
-    }
-
-    val isTopLevel by remember {
-        derivedStateOf { currentKey.toString() in topLevelContentKeys }
+    val isTopLevel by remember(navigationState) {
+        derivedStateOf { navigationState.isAtTopLevel }
     }
 
     LaunchedEffect(isTopLevel) {
@@ -105,8 +93,8 @@ fun MainNavScreen(
     }
 
     val dialogStrategy = remember { DialogSceneStrategy<NavKey>() }
-    val bottomNavStrategy = remember(topLevelRoutes, navigator, topLevelDestinations) {
-        BottomNavSceneStrategy(topLevelRoutes, topLevelDestinations, navigator)
+    val bottomNavStrategy = remember(navigator, topLevelDestinations) {
+        BottomNavSceneStrategy(topLevelDestinations, navigator)
     }
 
     BackHandler(enabled = drawerState.isOpen) {
@@ -129,7 +117,7 @@ fun MainNavScreen(
                     onHeaderClick = {
                         scope.launch { drawerState.close() }
                         if (isLoggedIn) {
-                            navigator.navigate(TopLevelDestination.Me.route as NavKey)
+                            navigator.navigate(TopLevelDestination.Me.route)
                         } else {
                             navigator.navigateToLogin()
                         }

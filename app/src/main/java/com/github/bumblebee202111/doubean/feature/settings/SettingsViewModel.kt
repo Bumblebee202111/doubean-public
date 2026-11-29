@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.bumblebee202111.doubean.data.auth.AuthRepository
 import com.github.bumblebee202111.doubean.data.prefs.PreferenceStorage
+import com.github.bumblebee202111.doubean.model.AppTab
 import com.github.bumblebee202111.doubean.model.theme.ThemeMode
 import com.github.bumblebee202111.doubean.ui.stateInUi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,7 +23,7 @@ class SettingsViewModel @Inject constructor(
         val enableNotifications: Boolean,
         val themeMode: ThemeMode,
         val useDynamicColor: Boolean,
-        val startupTab: String,
+        val startupTab: AppTab,
     )
 
     val uiState: StateFlow<SettingsUiState?> = combine(
@@ -64,11 +65,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferenceStorage.setUseDynamicColor(!current) }
     }
 
-    fun setStartupTab(tabName: String) {
-        viewModelScope.launch { preferenceStorage.setStartupTab(tabName) }
+    fun setStartupTab(tab: AppTab) {
+        viewModelScope.launch { preferenceStorage.setStartupTab(tab) }
     }
 
-    fun setVisibleTabs(tabs: Set<String>) {
+    fun setVisibleTabs(tabs: Set<AppTab>) {
         viewModelScope.launch { preferenceStorage.setVisibleTabs(tabs) }
     }
 

@@ -19,8 +19,9 @@ fun EntryProviderScope<NavKey>.userProfileEntry(
     onBackClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onLoginClick: () -> Unit = {},
+    metadata: (UserProfileNavKey) -> Map<String, Any> = { emptyMap() },
 ) =
-    entry<UserProfileNavKey> { key ->
+    entry<UserProfileNavKey>(metadata = metadata) { key ->
         UserProfileScreen(
             onStatItemUriClick = onStatItemUriClick,
             onSubjectStatusClick = onSubjectStatusClick,

@@ -14,8 +14,9 @@ fun EntryProviderScope<NavKey>.subjectsEntry(
     onSearchClick: () -> Unit,
     onRankListClick: (collectionId: String) -> Unit,
     onSubjectClick: (id: String, type: SubjectType) -> Unit,
+    metadata: Map<String, Any> = emptyMap(),
 ) {
-    entry<SubjectsNavKey> {
+    entry<SubjectsNavKey>(metadata = metadata) {
         SubjectsScreen(
             onMenuClick = onMenuClick,
             onSearchClick = onSearchClick,

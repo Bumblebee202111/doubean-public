@@ -113,25 +113,34 @@ class PreferenceStorage(
         dataStore.edit { it[PREF_USE_DYNAMIC_COLOR] = useDynamicColor }
     }
 
-    val startupTab = dataStore.data.map {
-        it[PreferencesKeys.PREF_STARTUP_TAB] ?: AppTab.Subjects.name
+    val startupTab: Flow<AppTab> = dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.PREF_STARTUP_TAB]?.let { stored ->
+            runCatching { AppTab.valueOf(stored) }.getOrNull()
+        } ?: AppTab.Subjects
     }
 
-    suspend fun setStartupTab(tabName: String) {
-        dataStore.edit { it[PreferencesKeys.PREF_STARTUP_TAB] = tabName }
+    suspend fun setStartupTab(tab: AppTab) {
+        dataStore.edit { it[PreferencesKeys.PREF_STARTUP_TAB] = tab.name }
     }
 
-    val visibleTabs = dataStore.data.map {
-        it[PreferencesKeys.PREF_VISIBLE_TABS] ?: AppTab.entries.map { e -> e.name }
-            .toSet()
+    val visibleTabs: Flow<Set<AppTab>> = dataStore.data.map { preferences ->
+        val stored = preferences[PreferencesKeys.PREF_VISIBLE_TABS]
+        if (stored == null) {
+            AppTab.entries.toSet()
+        } else {
+            stored.mapNotNull { name -> runCatching { AppTab.valueOf(name) }.getOrNull() }
+                .toSet() + AppTab.Me
+        }
     }
 
-    suspend fun setVisibleTabs(tabs: Set<String>) {
-        val normalizedTabs = tabs + AppTab.Me.name
+    suspend fun setVisibleTabs(tabs: Set<AppTab>) {
+        val normalizedTabs = tabs + AppTab.Me
         dataStore.edit { preferences ->
-            preferences[PreferencesKeys.PREF_VISIBLE_TABS] = normalizedTabs
-            val currentStartup =
-                preferences[PreferencesKeys.PREF_STARTUP_TAB] ?: AppTab.Subjects.name
+            preferences[PreferencesKeys.PREF_VISIBLE_TABS] =
+                normalizedTabs.mapTo(mutableSetOf()) { it.name }
+            val currentStartup = preferences[PreferencesKeys.PREF_STARTUP_TAB]?.let { stored ->
+                runCatching { AppTab.valueOf(stored) }.getOrNull()
+            } ?: AppTab.Subjects
             if (currentStartup !in normalizedTabs) {
                 preferences[PreferencesKeys.PREF_STARTUP_TAB] = AppTab.Me.name
             }

@@ -32,6 +32,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.BuildConfig
 import com.github.bumblebee202111.doubean.R
+import com.github.bumblebee202111.doubean.model.AppTab
 import com.github.bumblebee202111.doubean.model.theme.ThemeMode
 import com.github.bumblebee202111.doubean.navigation.TopLevelDestination
 import com.github.bumblebee202111.doubean.ui.component.BackButton
@@ -75,8 +76,8 @@ fun SettingsScreen(
     onBackClick: () -> Unit,
     setThemeMode: (ThemeMode) -> Unit,
     toggleUseDynamicColor: () -> Unit,
-    setStartupTab: (String) -> Unit,
-    setVisibleTabs: (Set<String>) -> Unit,
+    setStartupTab: (AppTab) -> Unit,
+    setVisibleTabs: (Set<AppTab>) -> Unit,
     toggleEnableNotifications: () -> Unit,
     toggleAutoImportSessionAtStartup: () -> Unit,
     logout: () -> Unit,
@@ -131,26 +132,29 @@ fun SettingsScreen(
     }
 
     if (showStartupTabDialog && uiState != null) {
-        val availableTabs = TopLevelDestination.entries.filter { it.name in uiState.visibleTabs }
+        val availableTabs = TopLevelDestination.entries.filter { it.tab in uiState.visibleTabs }
         AlertDialog(
             onDismissRequest = { showStartupTabDialog = false },
             title = { Text(stringResource(R.string.pref_title_startup_tab)) },
             text = {
                 Column {
-                    availableTabs.forEach { tab ->
+                    availableTabs.forEach { destination ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    setStartupTab(tab.name)
+                                    setStartupTab(destination.tab)
                                     showStartupTabDialog = false
                                 }
                                 .padding(vertical = 12.dp)
                         ) {
-                            RadioButton(selected = tab.name == uiState.startupTab, onClick = null)
+                            RadioButton(
+                                selected = destination.tab == uiState.startupTab,
+                                onClick = null
+                            )
                             Text(
-                                stringResource(tab.labelResId),
+                                stringResource(destination.labelResId),
                                 modifier = Modifier.padding(start = 16.dp)
                             )
                         }
@@ -172,28 +176,28 @@ fun SettingsScreen(
             title = { Text(stringResource(R.string.pref_title_visible_tabs)) },
             text = {
                 Column {
-                    TopLevelDestination.entries.forEach { tab ->
-                        val isMeTab = tab == TopLevelDestination.Me
+                    TopLevelDestination.entries.forEach { destination ->
+                        val isMeTab = destination == TopLevelDestination.Me
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable(enabled = !isMeTab) {
-                                    selectedTabs = if (tab.name in selectedTabs) {
-                                        selectedTabs - tab.name
+                                    selectedTabs = if (destination.tab in selectedTabs) {
+                                        selectedTabs - destination.tab
                                     } else {
-                                        selectedTabs + tab.name
+                                        selectedTabs + destination.tab
                                     }
                                 }
                                 .padding(vertical = 12.dp)
                         ) {
                             Checkbox(
-                                checked = tab.name in selectedTabs,
+                                checked = destination.tab in selectedTabs,
                                 onCheckedChange = null,
                                 enabled = !isMeTab
                             )
                             Text(
-                                stringResource(tab.labelResId),
+                                stringResource(destination.labelResId),
                                 modifier = Modifier.padding(start = 16.dp)
                             )
                         }
@@ -261,7 +265,7 @@ fun SettingsScreen(
                 }
                 item {
                     val currentTabLabel =
-                        TopLevelDestination.entries.find { it.name == uiState.startupTab }?.labelResId
+                        TopLevelDestination.entries.find { it.tab == uiState.startupTab }?.labelResId
                     ClickablePreferenceItem(
                         title = stringResource(R.string.pref_title_startup_tab),
                         summary = currentTabLabel?.let { stringResource(it) } ?: "",

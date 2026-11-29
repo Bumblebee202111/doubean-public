@@ -15,16 +15,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.NavMetadataKey
+import androidx.navigation3.runtime.get
+import androidx.navigation3.runtime.metadata
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 
 
-class BottomNavScene(
+data class BottomNavScene(
     val entry: NavEntry<NavKey>,
     override val previousEntries: List<NavEntry<NavKey>>,
-    val navigator: Navigator,
     val topLevelDestinations: List<TopLevelDestination>,
+    val selectedDestination: TopLevelDestination,
+    val navigator: Navigator,
 ) : Scene<NavKey> {
 
     override val key: Any = "BottomNavSceneKey"
@@ -51,7 +55,7 @@ class BottomNavScene(
             if (showBottomBar) {
                 ShortNavigationBar {
                     topLevelDestinations.forEach { destination ->
-                        val selected = destination.route == navigator.state.topLevelRoute
+                        val selected = destination == selectedDestination
                         ShortNavigationBarItem(
                             icon = {
                                 Icon(
@@ -61,7 +65,7 @@ class BottomNavScene(
                             },
                             label = { Text(stringResource(destination.labelResId)) },
                             selected = selected,
-                            onClick = { navigator.navigate(destination.route as NavKey) }
+                            onClick = { navigator.navigate(destination.route) }
                         )
                     }
                 }
@@ -72,28 +76,29 @@ class BottomNavScene(
 
 
 class BottomNavSceneStrategy(
-    private val topLevelRoutes: Set<NavKey>,
     private val topLevelDestinations: List<TopLevelDestination>,
     private val navigator: Navigator,
 ) : SceneStrategy<NavKey> {
 
     override fun SceneStrategyScope<NavKey>.calculateScene(entries: List<NavEntry<NavKey>>): Scene<NavKey>? {
         val currentEntry = entries.lastOrNull() ?: return null
+        val destination = currentEntry.metadata[TopLevelDestinationKey] ?: return null
+        if (destination !in topLevelDestinations) return null
 
-        val currentStack = navigator.state.backStacks[navigator.state.topLevelRoute]
-        val currentRoute = currentStack?.lastOrNull() ?: navigator.state.topLevelRoute
+        return BottomNavScene(
+            entry = currentEntry,
+            previousEntries = entries.dropLast(1),
+            topLevelDestinations = topLevelDestinations,
+            selectedDestination = destination,
+            navigator = navigator,
+        )
+    }
 
-        val isTopLevel = currentRoute in topLevelRoutes
+    companion object {
+        object TopLevelDestinationKey : NavMetadataKey<TopLevelDestination>
 
-        if (isTopLevel) {
-            return BottomNavScene(
-                entry = currentEntry,
-                previousEntries = entries.dropLast(1),
-                navigator = navigator,
-                topLevelDestinations = topLevelDestinations
-            )
+        fun topLevelDestination(destination: TopLevelDestination): Map<String, Any> = metadata {
+            put(TopLevelDestinationKey, destination)
         }
-
-        return null
     }
 }

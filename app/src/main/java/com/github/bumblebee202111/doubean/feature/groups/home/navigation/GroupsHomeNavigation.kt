@@ -14,7 +14,8 @@ fun EntryProviderScope<NavKey>.groupsHomeEntry(
     onNotificationsClick: () -> Unit,
     onGroupClick: (groupId: String, tabId: String?) -> Unit,
     onTopicClick: (uri: String) -> Unit,
-) = entry<GroupsHomeNavKey> {
+    metadata: Map<String, Any> = emptyMap(),
+) = entry<GroupsHomeNavKey>(metadata = metadata) {
     GroupsHomeScreen(
         onMenuClick = onMenuClick,
         onSearchClick = onSearchClick,

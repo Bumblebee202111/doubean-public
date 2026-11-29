@@ -73,14 +73,16 @@ fun createDoubeanEntryProvider(
         onMenuClick = onMenuClick,
         onUserClick = navigator::navigateToUserProfile,
         onImageClick = navigator::navigateToImageViewer,
-        onOpenDeepLinkUrl = navigateToUri
+        onOpenDeepLinkUrl = navigateToUri,
+        metadata = BottomNavSceneStrategy.topLevelDestination(TopLevelDestination.Home),
     )
 
     subjectsEntry(
         onMenuClick = onMenuClick,
         onSearchClick = navigator::navigateToSearchSubjects,
         onRankListClick = navigator::navigateToRankList,
-        onSubjectClick = navigateToSubject
+        onSubjectClick = navigateToSubject,
+        metadata = BottomNavSceneStrategy.topLevelDestination(TopLevelDestination.Subjects),
     )
 
     groupsHomeEntry(
@@ -88,7 +90,8 @@ fun createDoubeanEntryProvider(
         onSearchClick = navigator::navigateToSearch,
         onNotificationsClick = navigator::navigateToNotifications,
         onGroupClick = navigator::navigateToGroup,
-        onTopicClick = { navigateToUri(it) }
+        onTopicClick = { navigateToUri(it) },
+        metadata = BottomNavSceneStrategy.topLevelDestination(TopLevelDestination.Groups),
     )
 
     
@@ -98,7 +101,14 @@ fun createDoubeanEntryProvider(
         onSettingsClick = navigator::navigateToSettings,
         onLoginClick = navigator::navigateToLogin,
         onStatItemUriClick = navigateToUri,
-        onSubjectStatusClick = navigator::navigateToInterests
+        onSubjectStatusClick = navigator::navigateToInterests,
+        metadata = { key ->
+            if (key.userId == null) {
+                BottomNavSceneStrategy.topLevelDestination(TopLevelDestination.Me)
+            } else {
+                emptyMap()
+            }
+        },
     )
 
     

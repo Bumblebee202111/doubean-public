@@ -5,30 +5,10 @@ import kotlin.reflect.KClass
 
 class Navigator(val state: NavigationState) {
     fun navigate(key: NavKey) {
-        if (key in state.backStacks.keys) {
+        if (key in state.visibleTopLevelRoutes) {
             state.topLevelRoute = key
         } else {
             state.backStacks[state.topLevelRoute]?.add(key)
-        }
-    }
-
-    fun navigate(backStack: List<NavKey>) {
-        if (backStack.isEmpty()) return
-        val topLevelTarget = backStack.firstOrNull { it in state.backStacks.keys }
-        if (topLevelTarget != null) {
-            state.topLevelRoute = topLevelTarget
-            val targetStack = state.backStacks[topLevelTarget] ?: return
-            val targetIndex = backStack.indexOf(topLevelTarget)
-            val subKeys = backStack.subList(targetIndex + 1, backStack.size)
-            for (key in subKeys) {
-                if (targetStack.lastOrNull() != key) {
-                    targetStack.add(key)
-                }
-            }
-        } else {
-            for (key in backStack) {
-                navigate(key)
-            }
         }
     }
 
@@ -41,6 +21,9 @@ class Navigator(val state: NavigationState) {
             state.topLevelRoute = state.startRoute
         } else {
             currentStack.removeLastOrNull()
+            if (currentStack.size <= 1 && state.topLevelRoute !in state.visibleTopLevelRoutes) {
+                state.topLevelRoute = state.startRoute
+            }
         }
     }
 
