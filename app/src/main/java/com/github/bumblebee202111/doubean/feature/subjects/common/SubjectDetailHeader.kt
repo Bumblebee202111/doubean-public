@@ -4,11 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,57 +56,59 @@ fun SubjectDetailHeader(
     onImageClick: (url: String) -> Unit,
     onMetaInfoClick: () -> Unit = {},
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val coverSizeModifier = if (subject.type == SubjectType.MUSIC) {
-            Modifier.size(100.dp)
-        } else {
-            Modifier.size(width = 100.dp, height = 140.dp)
-        }
-        AsyncImage(
-            model = subject.coverUrl,
-            contentDescription = null,
-            modifier = coverSizeModifier
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .clickable { onImageClick(subject.coverUrl) },
-            contentScale = ContentScale.Crop
-        )
-        Column(
-            modifier = Modifier
-                .weight(1F),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column {
-                TitleText(subject = subject)
-                SubtitleText(subject = subject)
+            val coverSizeModifier = if (subject.type == SubjectType.MUSIC) {
+                Modifier.size(100.dp)
+            } else {
+                Modifier.size(width = 100.dp, height = 140.dp)
             }
+            AsyncImage(
+                model = subject.coverUrl,
+                contentDescription = null,
+                modifier = coverSizeModifier
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable { onImageClick(subject.coverUrl) },
+                contentScale = ContentScale.Crop
+            )
+            Column(
+                modifier = Modifier.weight(1F),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Column {
+                    TitleText(subject = subject)
+                    SubtitleText(subject = subject)
+                }
 
-            SubjectRatingBar(rating = subject.rating, size = SubjectRatingBarSize.Expanded)
+                SubjectRatingBar(rating = subject.rating, size = SubjectRatingBarSize.Expanded)
 
-            MetaInfoText(subject = subject, onClick = onMetaInfoClick)
-            VendorsSection(subject = subject)
+                MetaInfoText(subject = subject, onClick = onMetaInfoClick)
+                VendorsSection(subject = subject)
+            }
+        }
 
-            if (isLoggedIn) {
-                Spacer(modifier = Modifier.height(4.dp))
-
+        if (isLoggedIn) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 MyPersonalRating(subject = subject)
                 SubjectInterestButtons(
                     subject = subject,
                     onUpdateStatus = onUpdateStatus
                 )
-            } else {
-                Spacer(modifier = Modifier.height(4.dp))
-                InlineLoginPrompt(
-                    promptText = stringResource(R.string.login_prompt_mark_subject),
-                    onLoginClick = onLoginClick
-                )
             }
+        } else {
+            InlineLoginPrompt(
+                promptText = stringResource(R.string.login_prompt_mark_subject),
+                onLoginClick = onLoginClick
+            )
         }
     }
 }
@@ -141,7 +141,6 @@ private fun MyPersonalRating(subject: SubjectDetail) {
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(

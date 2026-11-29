@@ -8,6 +8,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.model.subject.SubjectReviewList
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
@@ -17,6 +18,7 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectType
 fun SubjectScaffold(
     reviewsSheetContent: @Composable ColumnScope.() -> Unit,
     topBar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val bottomSheetState = rememberBottomSheetState(
@@ -28,6 +30,7 @@ fun SubjectScaffold(
     )
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
+        modifier = modifier,
         sheetContent = reviewsSheetContent,
         sheetPeekHeight = 128.dp,
         topBar = topBar,

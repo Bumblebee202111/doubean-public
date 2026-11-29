@@ -71,6 +71,7 @@ fun createDoubeanEntryProvider(
     
     statusesEntry(
         onMenuClick = onMenuClick,
+        onLoginClick = navigator::navigateToLogin,
         onUserClick = navigator::navigateToUserProfile,
         onImageClick = navigator::navigateToImageViewer,
         onOpenDeepLinkUrl = navigateToUri,

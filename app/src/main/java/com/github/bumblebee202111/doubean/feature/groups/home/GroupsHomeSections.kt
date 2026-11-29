@@ -78,7 +78,9 @@ fun LazyListScope.myGroups(
 
     item(key = "my_groups_content") {
         when {
-            uiState.isLoading && uiState.groups.isNullOrEmpty() -> Unit
+            uiState.isLoading && uiState.groups.isNullOrEmpty() -> {
+                SectionLoadingIndicator(height = 96.dp)
+            }
 
             uiState.groups?.isEmpty() == true -> {
                 Text(
@@ -91,7 +93,7 @@ fun LazyListScope.myGroups(
 
             !uiState.groups.isNullOrEmpty() -> {
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp)
                 ) {
                     items(items = uiState.groups, key = { group -> group.id }) { group ->
@@ -101,9 +103,7 @@ fun LazyListScope.myGroups(
                             ),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             onClick = { onGroupItemClick(group.id) },
-                            modifier = Modifier
-                                .padding(4.dp)
-                                .width(80.dp)
+                            modifier = Modifier.width(80.dp)
                         ) {
                             Column {
                                 AsyncImage(
@@ -196,7 +196,7 @@ fun LazyListScope.pinnedTabs(
 
     item(key = "pinned_tabs_content") {
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
             items(
@@ -208,9 +208,7 @@ fun LazyListScope.pinnedTabs(
                     ),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     onClick = { onItemClick(tab.groupId, tab.tabId) },
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .width(80.dp)
+                    modifier = Modifier.width(80.dp)
                 ) {
                     Column {
                         AsyncImage(
@@ -296,7 +294,11 @@ fun LazyListScope.myTopics(
     }
 
     when {
-        uiState.isLoading && uiState.topics.isNullOrEmpty() -> Unit
+        uiState.isLoading && uiState.topics.isNullOrEmpty() -> {
+            item(key = "my_topics_loading") {
+                SectionLoadingIndicator(height = 120.dp)
+            }
+        }
 
 
         !uiState.topics.isNullOrEmpty() -> {

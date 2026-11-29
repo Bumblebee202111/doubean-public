@@ -58,6 +58,7 @@ import com.github.bumblebee202111.doubean.model.group.TopicDetail
 import com.github.bumblebee202111.doubean.ui.common.CollectDialogUiState
 import com.github.bumblebee202111.doubean.ui.common.CreateDouListDialog
 import com.github.bumblebee202111.doubean.ui.common.DouListDialog
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.FullScreenLoadingIndicator
 import com.github.bumblebee202111.doubean.ui.component.SortByDropDownMenu
@@ -273,6 +274,7 @@ fun TopicScreen(
                                 onReact = onReact,
                                 onCollectActionInitiated = onCollectClick
                             )
+                            DoubeanHorizontalDivider()
                         }
 
                         item(
@@ -382,7 +384,12 @@ private fun TopicCommentActions(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        modifier = Modifier.padding(
+            start = if (shouldShowSpinner) 12.dp else 16.dp,
+            end = 16.dp,
+            top = 8.dp,
+            bottom = 8.dp,
+        )
     ) {
         if (shouldShowSpinner) {
             TopicCommentSortByDropDownMenu(

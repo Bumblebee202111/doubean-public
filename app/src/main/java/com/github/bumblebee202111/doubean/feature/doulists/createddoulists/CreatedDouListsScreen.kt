@@ -8,11 +8,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -26,6 +24,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,7 +35,7 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.doulists.userdoulists.UserDouListsContent
 import com.github.bumblebee202111.doubean.feature.doulists.userdoulists.UserDouListsUiState
 import com.github.bumblebee202111.doubean.ui.component.BackButton
-import com.github.bumblebee202111.doubean.ui.component.doubeanTopAppBarHeight
+import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 
 
 
@@ -68,7 +67,7 @@ fun CreatedDouListsScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            CenterAlignedTopAppBar(
+            DoubeanTopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (uiState is UserDouListsUiState.Success) {
@@ -92,7 +91,8 @@ fun CreatedDouListsScreen(
                         }
                         Text(
                             text = stringResource(id = R.string.title_created_doulist),
-                            style = MaterialTheme.typography.titleMedium
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 },
@@ -106,7 +106,6 @@ fun CreatedDouListsScreen(
                         }
                     }
                 },
-                expandedHeight = doubeanTopAppBarHeight,
                 scrollBehavior = scrollBehavior,
             )
         }

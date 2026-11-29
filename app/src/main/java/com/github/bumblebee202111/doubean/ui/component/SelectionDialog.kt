@@ -1,8 +1,8 @@
 package com.github.bumblebee202111.doubean.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -27,7 +27,7 @@ fun SelectionDialog(
     modifier: Modifier = Modifier,
     titleAction: @Composable (() -> Unit)? = null,
     buttons: (@Composable RowScope.() -> Unit)? = null,
-    content: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     BasicAlertDialog(
         onDismissRequest = onDismissRequest,
@@ -53,9 +53,10 @@ fun SelectionDialog(
                         titleAction?.invoke()
                     }
 
-                    Box(modifier = Modifier.weight(1f, fill = false)) {
-                        content()
-                    }
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false),
+                        content = content,
+                    )
 
                     if (buttons != null) {
                         Spacer(modifier = Modifier.height(16.dp))

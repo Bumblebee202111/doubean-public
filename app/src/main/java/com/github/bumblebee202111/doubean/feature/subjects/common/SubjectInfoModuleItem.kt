@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
 import androidx.compose.material.icons.filled.PlayArrow
@@ -170,11 +174,14 @@ fun LazyListScope.subjectInfoTrailersModuleItem(
     subjectGenericModuleItem(
         titleResId = R.string.subject_module_title_trailers,
         body = {
+            val trailerHeightModifier = Modifier
+                .height(160.dp)
+                .clip(MaterialTheme.shapes.extraSmall)
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(1.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                val trailerHeightModifier = Modifier.height(160.dp)
+
                 items(items = trailers, key = { it.id }) { trailer ->
                     Box(
                         modifier = trailerHeightModifier
@@ -186,14 +193,22 @@ fun LazyListScope.subjectInfoTrailersModuleItem(
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.FillHeight
                         )
-                        Icon(
-                            imageVector = Icons.Filled.PlayArrow,
-                            contentDescription = stringResource(id = R.string.play_trailer),
-                            tint = Color.White,
+                        Surface(
                             modifier = Modifier
                                 .align(Alignment.Center)
-                                .size(48.dp)
-                        )
+                                .size(44.dp),
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.55f),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = stringResource(id = R.string.play_trailer),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
                     }
                 }
                 items(items = photoList.photos, key = { it.image.normal.url }) {
@@ -540,11 +555,15 @@ private fun SubjectReviewCard(
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            Spacer(modifier = Modifier.padding(4.dp))
-            ListItemImages(images = review.photos.map(SizedPhoto::image))
+            if (review.photos.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ListItemImages(images = review.photos.map(SizedPhoto::image))
+            }
 
-            Spacer(modifier = Modifier.padding(4.dp))
-            ReviewStats(review = review)
+            if (review.reactionsCount > 0 || review.usefulCount > 0 || review.resharesCount > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ReviewStats(review = review)
+            }
         }
     }
 }
@@ -625,13 +644,15 @@ private fun InterestSortToggle(
     currentSort: InterestSortType,
     onSortChange: (InterestSortType) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         SortText(
             text = stringResource(R.string.interest_sort_default),
             isActive = currentSort == InterestSortType.DEFAULT,
             onClick = { onSortChange(InterestSortType.DEFAULT) }
         )
-        Spacer(modifier = Modifier.width(12.dp))
         SortText(
             text = stringResource(R.string.interest_sort_hot),
             isActive = currentSort == InterestSortType.HOT,
@@ -653,7 +674,10 @@ private fun SortText(
             alpha = 0.7f
         ),
         fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.extraSmall)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
     )
 }
 
@@ -683,11 +707,17 @@ fun SubjectInfoReviewsModuleItemContent(
     onUserClick: (userId: String) -> Unit,
 ) {
     val titleResId = subjectType.reviewTitleResId ?: throw IllegalArgumentException()
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     SubjectModuleContainer(
         titleResId = titleResId,
         body = {
             LazyColumn(
                 Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    bottom = 16.dp + navBarBottom,
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(items = reviews.reviews, key = { it.id }) { review ->

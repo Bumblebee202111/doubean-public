@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -291,6 +290,17 @@ private fun UserProfileMainContent(
                     }
                 )
             }
+        } else if (user.hiddenTypesInProfile.contains(HiddenTypeInProfile.INTEREST) &&
+            user.profileHidingReason.isNotBlank()
+        ) {
+            item {
+                Text(
+                    text = user.profileHidingReason,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                )
+            }
         }
     }
 }
@@ -310,26 +320,11 @@ fun ProfileSubjectsSection(
             )
             .padding(vertical = 16.dp)
     ) {
-        
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = stringResource(R.string.title_hitmap),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Text(
+            text = stringResource(R.string.title_hitmap),
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
 
         Spacer(Modifier.height(12.dp))
 
@@ -492,7 +487,7 @@ private fun UserInfo(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.height(2.dp))
                         
                         Text(
                             text = statItem.title,

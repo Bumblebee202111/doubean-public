@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.feature.doulists.doulist
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +32,11 @@ import com.github.bumblebee202111.doubean.feature.doulists.common.getSystemPriva
 import com.github.bumblebee202111.doubean.model.doulist.DouList
 
 @Composable
-fun DouListHeader(douList: DouList, modifier: Modifier = Modifier) {
+fun DouListHeader(
+    douList: DouList,
+    onUserClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .padding(horizontal = 16.dp)
@@ -41,25 +46,33 @@ fun DouListHeader(douList: DouList, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(douList.owner.avatar)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = null,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = douList.owner.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                    .weight(1f, fill = false)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .clickable { onUserClick(douList.owner.id) }
+            ) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(douList.owner.avatar)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = douList.owner.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
 
             Spacer(modifier = Modifier.width(8.dp))
             Text(

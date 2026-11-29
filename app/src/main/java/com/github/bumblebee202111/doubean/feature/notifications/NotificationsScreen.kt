@@ -1,6 +1,8 @@
 package com.github.bumblebee202111.doubean.feature.notifications
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -98,36 +100,30 @@ fun NotificationsScreen(
             )
         }
     ) { innerPadding ->
-        LazyColumn(
-            contentPadding = innerPadding,
-        ) {
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.group_notifications_header),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                    )
-                    InfoButton(
-                        onClick = { showInfoDialog = true },
-                        contentDescription = stringResource(R.string.notifications_info_title)
-                    )
-                }
-            }
-            if (notificationPagingItems.itemCount == 0 &&
+        val isEmpty = notificationPagingItems.itemCount == 0 &&
                 notificationPagingItems.loadState.refresh is LoadState.NotLoading
+        if (isEmpty) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                item {
-                    FullScreenEmpty(
-                        message = stringResource(R.string.empty_notifications),
-                        modifier = Modifier.fillParentMaxSize()
-                    )
+                GroupNotificationsHeader(onInfoClick = { showInfoDialog = true })
+                FullScreenEmpty(
+                    message = stringResource(R.string.empty_notifications),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = innerPadding,
+            ) {
+                item(key = "header") {
+                    GroupNotificationsHeader(onInfoClick = { showInfoDialog = true })
                 }
-            } else {
                 items(
                     notificationPagingItems.itemCount,
                     notificationPagingItems.itemKey { it.id },
@@ -143,5 +139,26 @@ fun NotificationsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GroupNotificationsHeader(
+    onInfoClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(id = R.string.group_notifications_header),
+            style = MaterialTheme.typography.titleMediumEmphasized,
+        )
+        InfoButton(
+            onClick = onInfoClick,
+            contentDescription = stringResource(R.string.notifications_info_title)
+        )
     }
 }

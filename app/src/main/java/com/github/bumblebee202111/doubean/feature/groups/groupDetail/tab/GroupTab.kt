@@ -1,6 +1,5 @@
 package com.github.bumblebee202111.doubean.feature.groups.groupdetail.tab
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -246,10 +245,13 @@ private fun LazyListScope.tabActionsItem(
         }
 
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f, fill = false),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 SortTopicsByDropDownMenu(
                     initialSortBy = sortBy ?: TopicSortBy.NEW_LAST_CREATED,
                     onSortBySelected = onSortByClick
@@ -262,11 +264,7 @@ private fun LazyListScope.tabActionsItem(
             Spacer(Modifier.weight(1f))
             val tab = group.tabs.firstOrNull { it.id == tabId }
             if (tab != null && isPinned != null && topicNotificationPreferences != null) {
-                
-                Row {
-                    
-                    
-                    
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isPinned || topicNotificationPreferences.notificationsEnabled) {
                         TabNotificationsButton(
                             notificationsEnabled = topicNotificationPreferences.notificationsEnabled,
@@ -281,13 +279,13 @@ private fun LazyListScope.tabActionsItem(
                                 pinTab(group.name, group.avatar, tab.name.orEmpty())
                             }
                         },
-                        modifier = Modifier.size(32.dp)
                     ) {
                         Icon(
                             imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                             contentDescription = if (isPinned) stringResource(R.string.unpin_tab) else stringResource(
                                 R.string.pin_tab
                             ),
+                            modifier = Modifier.size(20.dp),
                             tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -295,20 +293,16 @@ private fun LazyListScope.tabActionsItem(
                     var moreExpanded by remember { mutableStateOf(false) }
                     IconButton(
                         onClick = { moreExpanded = true },
-                        modifier = Modifier.size(32.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = null
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                     DropdownMenu(
-                        expanded = moreExpanded, onDismissRequest = {
-                            moreExpanded = false
-                        },
-                        modifier = Modifier.background(
-                            MaterialTheme.colorScheme.surface
-                        )
+                        expanded = moreExpanded,
+                        onDismissRequest = { moreExpanded = false },
                     ) {
                         DropdownMenuItem(
                             text = {
@@ -378,7 +372,6 @@ private fun TabNotificationsButton(
 ) {
     IconButton(
         onClick = onOpenPreferencesDialog,
-        modifier = Modifier.size(32.dp)
     ) {
         Icon(
             imageVector = if (notificationsEnabled) {
@@ -387,6 +380,7 @@ private fun TabNotificationsButton(
                 Icons.Default.NotificationAdd
             },
             contentDescription = null,
+            modifier = Modifier.size(20.dp),
             tint = if (notificationsEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

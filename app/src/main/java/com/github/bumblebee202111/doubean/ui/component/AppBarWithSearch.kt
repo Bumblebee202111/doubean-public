@@ -49,8 +49,8 @@ fun DoubeanAppBarWithSearch(
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     onBackClick: () -> Unit,
-    onFocusChanged: (isFocused: Boolean) -> Unit,
     placeholderText: String,
+    onFocusChanged: (isFocused: Boolean) -> Unit = {},
 ) {
     val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
     val textFieldState = rememberTextFieldState(initialText = query)

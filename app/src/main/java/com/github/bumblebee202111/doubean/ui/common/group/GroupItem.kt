@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,10 @@ import com.github.bumblebee202111.doubean.model.group.GroupItemWithIntroInfo
 @Composable
 fun SearchResultGroupItem(group: GroupItemWithIntroInfo?, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         GroupItemContent(
             avatarUrl = group?.avatar,

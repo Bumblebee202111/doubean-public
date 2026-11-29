@@ -6,18 +6,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.model.common.FeedItem
 import com.github.bumblebee202111.doubean.model.doulist.DouListPostItem
 import com.github.bumblebee202111.doubean.model.subject.MarkableSubject
 import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
+import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 
 fun LazyListScope.douListPostItems(
     items: List<DouListPostItem>,
@@ -31,19 +29,12 @@ fun LazyListScope.douListPostItems(
 ) {
     if (items.isEmpty() && !isLoadingMore) {
         item {
-            Box(
+            FullScreenEmpty(
+                message = stringResource(R.string.empty_content_title),
                 modifier = Modifier
                     .fillParentMaxHeight(0.5f)
-                    .fillParentMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    stringResource(R.string.empty_content_title),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
+                    .fillParentMaxWidth(),
+            )
         }
     } else {
         items(items, key = { it.feedItem.uid }) { postItem ->

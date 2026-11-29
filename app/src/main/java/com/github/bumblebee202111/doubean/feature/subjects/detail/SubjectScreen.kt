@@ -6,12 +6,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -154,6 +157,7 @@ fun SubjectScreen(
     }
 
     val context = LocalContext.current
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val topBar: @Composable () -> Unit = {
         SubjectTopBar(
@@ -162,13 +166,15 @@ fun SubjectScreen(
             subject = (uiState as? SubjectUiState.Success)?.subject,
             isLoggedIn = (uiState as? SubjectUiState.Success)?.isLoggedIn == true,
             onBackClick = onBackClick,
-            onCollectClick = onCollectClick
+            onCollectClick = onCollectClick,
+            scrollBehavior = scrollBehavior,
         )
     }
 
     when (uiState) {
         is SubjectUiState.Success -> {
             SubjectScaffold(
+                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
                 reviewsSheetContent = {
                     SubjectReviewsSheetContent(
                         subjectType = uiState.subject.type,
@@ -288,13 +294,19 @@ fun SubjectScreen(
         }
 
         is SubjectUiState.Loading -> {
-            Scaffold(topBar = topBar) { innerPadding ->
+            Scaffold(
+                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                topBar = topBar,
+            ) { innerPadding ->
                 FullScreenLoadingIndicator(contentPadding = innerPadding)
             }
         }
 
         is SubjectUiState.Error -> {
-            Scaffold(topBar = topBar) { innerPadding ->
+            Scaffold(
+                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                topBar = topBar,
+            ) { innerPadding ->
                 FullScreenErrorWithRetry(
                     message = uiState.message.getString(),
                     onRetryClick = onRetryClick,

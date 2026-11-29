@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -40,16 +40,16 @@ fun RankLists(
     rankLists: List<SubjectCollectionItem>,
     onRankListClick: (collectionId: String) -> Unit,
     onSubjectClick: (subject: Subject) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    Column(modifier = modifier) {
         Text(
             text = stringResource(id = R.string.title_subject_rank_lists),
             modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMediumEmphasized
         )
-        Spacer(modifier = Modifier.size(4.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         LazyRow(
-            modifier = Modifier
-                .padding(vertical = 12.dp),
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -61,6 +61,7 @@ fun RankLists(
                 )
             }
         }
+    }
 }
 
 @Composable

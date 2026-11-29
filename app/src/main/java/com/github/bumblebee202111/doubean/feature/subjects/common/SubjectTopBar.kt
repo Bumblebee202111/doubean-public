@@ -5,6 +5,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ fun SubjectTopBar(
     onBackClick: () -> Unit,
     onCollectClick: () -> Unit,
     modifier: Modifier = Modifier,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val context = LocalContext.current
     DoubeanTopAppBar(
@@ -75,6 +77,7 @@ fun SubjectTopBar(
                     }
                 }
             }
-        }
+        },
+        scrollBehavior = scrollBehavior,
     )
 }

@@ -9,15 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -40,6 +38,7 @@ import com.github.bumblebee202111.doubean.ui.component.DoubeanAppBarWithSearch
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.FullScreenLoadingIndicator
+import com.github.bumblebee202111.doubean.ui.component.PagingAppendFooter
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.SectionLoadingIndicator
 import com.github.bumblebee202111.doubean.ui.util.toUiMessage
@@ -84,7 +83,6 @@ fun GroupsSearchScreen(
     onBackClick: () -> Unit,
     onRetryDayRanking: () -> Unit,
 ) {
-    var isSearchFocused by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
 
     val onSearchAndHideKeyboard = { searchInput: String ->
@@ -99,12 +97,11 @@ fun GroupsSearchScreen(
                 onQueryChange = onQueryChange,
                 onSearch = onSearchAndHideKeyboard,
                 onBackClick = onBackClick,
-                onFocusChanged = { isSearchFocused = it },
                 placeholderText = stringResource(R.string.search_groups_hint)
             )
         }) { innerPadding ->
         when {
-            query.isBlank() && isSearchFocused -> {
+            query.isBlank() -> {
                 LazyColumn(
                     modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                     contentPadding = PaddingValues(
@@ -123,7 +120,7 @@ fun GroupsSearchScreen(
                         Text(
                             text = stringResource(R.string.title_day_ranking),
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleMediumEmphasized
                         )
                     }
 
@@ -173,11 +170,7 @@ fun GroupsSearchScreen(
                             )
                         } else {
                             GroupList(
-                                modifier = Modifier.padding(
-                                    top = innerPadding.calculateTopPadding(),
-                                    start = 16.dp,
-                                    end = 16.dp
-                                ),
+                                modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                                 groupPagingItems = groupPagingItems,
                                 contentPadding = PaddingValues(
                                     bottom = innerPadding.calculateBottomPadding() + 12.dp
@@ -203,7 +196,6 @@ fun GroupList(
         columns = StaggeredGridCells.Adaptive(400.dp),
         modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        verticalItemSpacing = 8.dp,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = {
             items(
@@ -214,7 +206,16 @@ fun GroupList(
                 SearchResultGroupItem(group = group, onClick = {
                     group?.let { onGroupClick(it.id) }
                 })
+            }
 
+            item(
+                key = "append_state",
+                span = StaggeredGridItemSpan.FullLine,
+            ) {
+                PagingAppendFooter(
+                    loadState = groupPagingItems.loadState.append,
+                    onRetryClick = { groupPagingItems.retry() },
+                )
             }
         },
     )

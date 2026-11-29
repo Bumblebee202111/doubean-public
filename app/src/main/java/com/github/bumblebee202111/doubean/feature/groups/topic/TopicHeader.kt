@@ -132,22 +132,21 @@ fun TopicHeader(
                         createTime = topic.createTime,
                         editTime = topic.editTime
                     )
-                    topic.ipLocation?.let {
+                    topic.ipLocation?.takeIf { it.isNotBlank() }?.let {
                         Text(
                             text = " · $it",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 4.dp)
                         )
                     }
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
         val showPhotos = remember(shouldShowPhotoList, topic.images) {
             shouldShowPhotoList == true && !topic.images.isNullOrEmpty()
         }
         if (showPhotos) {
+            Spacer(Modifier.height(8.dp))
             topic.images?.let { images ->
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),

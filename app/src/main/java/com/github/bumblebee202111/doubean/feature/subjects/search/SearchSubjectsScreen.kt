@@ -3,14 +3,15 @@ package com.github.bumblebee202111.doubean.feature.subjects.search
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
@@ -18,9 +19,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -39,6 +37,7 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectsSearchType
 import com.github.bumblebee202111.doubean.ui.common.search.searchHistory
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectItem
 import com.github.bumblebee202111.doubean.ui.component.DoubeanAppBarWithSearch
+import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.SectionErrorWithRetry
 import com.github.bumblebee202111.doubean.util.OpenInUtils
@@ -80,7 +79,6 @@ fun SearchSubjectsScreen(
     onRetry: () -> Unit,
     onSubjectClick: (id: String, type: SubjectType) -> Unit,
 ) {
-    var isSearchFocused by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
 
     val onSearchAndHideKeyboard = { query: String ->
@@ -95,13 +93,12 @@ fun SearchSubjectsScreen(
                 onQueryChange = onQueryChanged,
                 onSearch = onSearchAndHideKeyboard,
                 onBackClick = onBackClick,
-                onFocusChanged = { isSearchFocused = it },
                 placeholderText = stringResource(R.string.search_subjects_hint)
             )
         }
     ) { innerPadding ->
 
-        if (uiState.query.isBlank() && isSearchFocused) {
+        if (uiState.query.isBlank()) {
             LazyColumn(
                 modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
                 contentPadding = PaddingValues(
@@ -169,11 +166,11 @@ private fun TypeFilter(
     selectedType: SubjectsSearchType?,
     onTypeSelected: (SubjectsSearchType) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        types.forEach { type ->
+        items(items = types, key = { it.type.name }) { type ->
             val selected = type.type == selectedType
             FilterChip(
                 selected = selected,
@@ -192,11 +189,9 @@ private fun SearchResultBody(
     onSubjectClick: (id: String, type: SubjectType) -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = contentPadding
+        contentPadding = contentPadding,
     ) {
-        items(items = searchResultSubjects, key = { it.id }) { subject ->
+        itemsIndexed(items = searchResultSubjects, key = { _, item -> item.id }) { index, subject ->
             val context = LocalContext.current
             SubjectItem(
                 basicContent = {
@@ -205,6 +200,7 @@ private fun SearchResultBody(
                         showType = type == SubjectsSearchType.MOVIES_AND_TVS
                     )
                 },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 onClick = {
                     if (subject.type == SubjectType.UNSUPPORTED) {
                         OpenInUtils.openInDouban(context, subject.uri)
@@ -213,6 +209,9 @@ private fun SearchResultBody(
                     }
                 },
             )
+            if (index < searchResultSubjects.lastIndex) {
+                DoubeanHorizontalDivider()
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.ui.common.group
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -38,7 +39,8 @@ private fun GroupAvatar(avatarUrl: String?, size: Dp, shape: Shape) {
         contentDescription = stringResource(id = R.string.a11y_group_item_image),
         modifier = Modifier
             .size(size)
-            .clip(shape),
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentScale = ContentScale.Crop
     )
 }

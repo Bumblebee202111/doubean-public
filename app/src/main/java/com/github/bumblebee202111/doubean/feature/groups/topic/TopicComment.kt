@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.R
@@ -149,7 +148,7 @@ fun TopicCommentPlaceholder(
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(24.dp)
                 .clip(CircleShape)
                 .background(placeholderColor)
         )
@@ -201,10 +200,9 @@ private fun TopicCommentHeaderRow(
                 .clickable(enabled = author?.id != null) {
                     author?.id?.let(onAuthorClick)
                 },
-            fontWeight = FontWeight.Medium,
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLargeEmphasized
         )
         if (isOp) {
             Surface(
@@ -224,25 +222,26 @@ private fun TopicCommentHeaderRow(
             Text(
                 text = stringResource(id = R.string.middle_dot),
                 modifier = Modifier.padding(horizontal = 4.dp),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             DateTimeText(
                 text = it.toRelativeString(style = DateTimeStyle.INTERMEDIATE),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(modifier = Modifier.width(4.dp))
         ipLocation?.takeIf { it.isNotBlank() }?.let { loc ->
             Text(
                 text = stringResource(id = R.string.middle_dot),
                 modifier = Modifier.padding(horizontal = 4.dp),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = loc,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

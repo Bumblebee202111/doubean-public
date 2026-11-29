@@ -2,6 +2,7 @@
 
 package com.github.bumblebee202111.doubean.feature.login
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,13 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -73,13 +78,17 @@ fun VerifyPhoneScreen(
         }
     }
 
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             DoubeanTopAppBar(
                 navigationIcon = {
                     BackButton(onClick = onBackClick)
                 },
-                titleText = stringResource(R.string.verify_phone_title)
+                titleText = stringResource(R.string.verify_phone_title),
+                scrollBehavior = scrollBehavior,
             )
         },
     ) { innerPadding ->
@@ -107,8 +116,13 @@ private fun ActiveContent(
     onVerifyPhoneCode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.padding(16.dp)) {
-
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         activeUiState.jCaptcha?.let { captcha ->
             CaptchaWebView(
                 jCaptcha = captcha,
@@ -120,6 +134,7 @@ private fun ActiveContent(
             value = activeUiState.phoneCode,
             onValueChange = { onPhoneCodeChanged(it) },
             enabled = activeUiState.isCodeSent,
+            modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.verify_phone_code_label)) },
             isError = activeUiState.phoneCode.isNotEmpty() && !activeUiState.isPhoneCodeValid,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -127,14 +142,16 @@ private fun ActiveContent(
 
         DoubeanButton(
             onClick = onRequestPhoneCode,
+            modifier = Modifier.fillMaxWidth(),
             enabled = !activeUiState.isRequestingCode &&
                     activeUiState.jCaptcha == null &&
                     activeUiState.countdownSeconds == 0
         ) {
             if (activeUiState.isRequestingCode) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = LocalContentColor.current,
                 )
             } else {
                 val text = if (activeUiState.countdownSeconds > 0) {
@@ -149,10 +166,15 @@ private fun ActiveContent(
         if (activeUiState.isCodeSent) {
             DoubeanButton(
                 onClick = onVerifyPhoneCode,
+                modifier = Modifier.fillMaxWidth(),
                 enabled = activeUiState.canVerify
             ) {
                 if (activeUiState.isVerifyingCode) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = LocalContentColor.current,
+                    )
                 } else {
                     Text(stringResource(R.string.verify_phone_verify_button))
                 }

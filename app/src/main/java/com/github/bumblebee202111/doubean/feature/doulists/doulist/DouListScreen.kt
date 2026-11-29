@@ -1,11 +1,16 @@
 package com.github.bumblebee202111.doubean.feature.doulists.doulist
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -17,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,12 +109,17 @@ fun DouListScreen(
     }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val listState = rememberLazyListState()
+    val showTopBarTitle by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             DouListTopAppBar(
                 douList = uiState.douList,
+                showTitle = showTopBarTitle,
                 isOwner = uiState.isOwner,
                 onBackClick = onBackClick,
                 onShowEditDialog = onShowEditDialog,
@@ -121,6 +133,7 @@ fun DouListScreen(
                 DouListContent(
                     douList = uiState.douList,
                     items = uiState.items,
+                    listState = listState,
                     isLoadingMore = uiState.isLoading,
                     isLoggedIn = isLoggedIn,
                     scaffoldPadding = innerPadding,
@@ -159,6 +172,7 @@ fun DouListScreen(
 @Composable
 fun DouListTopAppBar(
     douList: DouList?,
+    showTitle: Boolean,
     isOwner: Boolean,
     onBackClick: () -> Unit,
     onShowEditDialog: () -> Unit,
@@ -168,17 +182,30 @@ fun DouListTopAppBar(
 
     DoubeanTopAppBar(
         title = {
-            Column {
+            AnimatedVisibility(
+                visible = showTitle && douList != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
                 douList?.let {
-                    Text(it.title)
-                    Text(
-                        text = getDouListSubtitle(
-                            itemCount = it.itemCount,
-                            category = it.category,
-                            followersCount = it.followersCount
-                        ),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Column {
+                        Text(
+                            text = it.title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = getDouListSubtitle(
+                                itemCount = it.itemCount,
+                                category = it.category,
+                                followersCount = it.followersCount
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         },
@@ -213,6 +240,7 @@ fun DouListTopAppBar(
 fun DouListContent(
     douList: DouList?,
     items: List<DouListPostItem>,
+    listState: LazyListState,
     isLoadingMore: Boolean,
     scaffoldPadding: PaddingValues,
     isLoggedIn: Boolean,
@@ -228,12 +256,13 @@ fun DouListContent(
     )
 
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = scaffoldPadding,
     ) {
         douList?.let {
             item {
-                DouListHeader(douList = it)
+                DouListHeader(douList = it, onUserClick = onUserClick)
             }
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }

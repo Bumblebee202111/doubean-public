@@ -113,8 +113,8 @@ private fun RecommendText(postItem: DouListPostItem, onDouListClick: ((String) -
             text = collectTimeAndDouListText,
             style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         )
-        Spacer(modifier = Modifier.height(4.dp))
         if (postItem.collectionReason.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = postItem.collectionReason,
                 style = MaterialTheme.typography.bodySmall,
