@@ -25,7 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -199,8 +198,7 @@ private fun FeedItemHeader(
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = owner.name,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleSmallEmphasized,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -377,8 +375,11 @@ private fun ArticleContent(
                 }
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = if (isGenericFallback) FontWeight.Medium else FontWeight.Bold,
+                    style = if (isGenericFallback) {
+                        MaterialTheme.typography.titleMedium
+                    } else {
+                        MaterialTheme.typography.titleMediumEmphasized
+                    },
                     color = if (isGenericFallback) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurface,
                     maxLines = maxTitleLines,
                     overflow = TextOverflow.Ellipsis

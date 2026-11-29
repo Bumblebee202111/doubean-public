@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,8 +116,7 @@ fun SubjectDetailHeader(
 private fun TitleText(subject: SubjectDetail) {
     Text(
         text = subject.displayTitle.getString(),
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold
+        style = MaterialTheme.typography.titleLargeEmphasized,
     )
 }
 
@@ -128,7 +126,7 @@ private fun SubtitleText(subject: SubjectDetail) {
         Text(
             text = it.getString(),
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

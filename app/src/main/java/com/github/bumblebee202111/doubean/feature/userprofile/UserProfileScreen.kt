@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -351,8 +350,7 @@ fun ProfileSubjectCard(subject: MySubject, onClick: () -> Unit) {
         Column(Modifier.padding(12.dp)) {
             Text(
                 text = subject.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.titleMediumEmphasized,
             )
 
             Spacer(Modifier.height(12.dp))
@@ -484,8 +482,7 @@ private fun UserInfo(
                         
                         Text(
                             text = statItem.total.toString(),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleLargeEmphasized,
                         )
                         Spacer(Modifier.height(2.dp))
                         

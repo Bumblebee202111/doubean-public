@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -163,9 +162,11 @@ private fun MusicSubjectUnionModule(
                     text = {
                         Text(
                             text = collection.title,
-                            style = if (isSelected) MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ) else MaterialTheme.typography.titleMedium
+                            style = if (isSelected) {
+                                MaterialTheme.typography.titleMediumEmphasized
+                            } else {
+                                MaterialTheme.typography.titleMedium
+                            }
                         )
                     }
                 )

@@ -1,5 +1,10 @@
 package com.github.bumblebee202111.doubean.feature.groups.home
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
@@ -9,16 +14,27 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.model.group.PinnedTabItem
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.MenuButton
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun GroupsHomeScreen(
@@ -66,6 +82,23 @@ fun GroupsHomeScreen(
     onRetryDayRanking: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val layoutDirection = LocalLayoutDirection.current
+
+    var isPullRefreshing by remember { mutableStateOf(false) }
+    val isAnyLoading = joinedGroupsUiState.isLoading ||
+            recentTopicsFeedUiState.isLoading ||
+            dayRankingUiState is DayRankingUiState.Loading
+    val currentIsAnyLoading by rememberUpdatedState(isAnyLoading)
+
+    LaunchedEffect(isPullRefreshing) {
+        if (isPullRefreshing) {
+            withTimeoutOrNull(300L) {
+                snapshotFlow { currentIsAnyLoading }.first { it }
+            }
+            snapshotFlow { currentIsAnyLoading }.first { !it }
+            isPullRefreshing = false
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -93,35 +126,61 @@ fun GroupsHomeScreen(
             )
         }
     ) { innerPadding ->
-        LazyColumn(contentPadding = innerPadding) {
-            myGroups(
-                uiState = joinedGroupsUiState,
-                onGroupItemClick = { onGroupClick(it, null) },
-                onRetryClick = onRetryJoinedGroups
-            )
-
-            itemSpacer()
-
-            pinnedTabs?.takeIf { it.isNotEmpty() }?.let { pinnedTabs ->
-                pinnedTabs(pinnedTabs = pinnedTabs, onItemClick = onGroupClick)
-                itemSpacer()
-            }
-
-            if (dayRankingUiState !is DayRankingUiState.Hidden) {
-                dayRanking(
-                    uiState = dayRankingUiState,
+        PullToRefreshBox(
+            isRefreshing = isPullRefreshing,
+            onRefresh = {
+                isPullRefreshing = true
+                if (dayRankingUiState is DayRankingUiState.Hidden) {
+                    onRetryJoinedGroups()
+                    onRetryRecentTopicsFeed()
+                } else {
+                    onRetryDayRanking()
+                }
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = innerPadding.calculateTopPadding(),
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                ),
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = 12.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 12.dp,
+                ),
+            ) {
+                myGroups(
+                    uiState = joinedGroupsUiState,
                     onGroupItemClick = { onGroupClick(it, null) },
-                    onRetryClick = onRetryDayRanking
+                    onRetryClick = onRetryJoinedGroups
                 )
-            }
 
-            if (recentTopicsFeedUiState.topics != null || recentTopicsFeedUiState.isLoading || recentTopicsFeedUiState.errorMessage != null) {
-                myTopics(
-                    uiState = recentTopicsFeedUiState,
-                    onTopicClick = onTopicClick,
-                    onGroupClick = { groupId -> onGroupClick(groupId, null) },
-                    onRetryClick = onRetryRecentTopicsFeed
-                )
+                itemSpacer()
+
+                pinnedTabs?.takeIf { it.isNotEmpty() }?.let { pinnedTabs ->
+                    pinnedTabs(pinnedTabs = pinnedTabs, onItemClick = onGroupClick)
+                    itemSpacer()
+                }
+
+                if (dayRankingUiState !is DayRankingUiState.Hidden) {
+                    dayRanking(
+                        uiState = dayRankingUiState,
+                        onGroupItemClick = { onGroupClick(it, null) },
+                        onRetryClick = onRetryDayRanking
+                    )
+                }
+
+                if (recentTopicsFeedUiState.topics != null || recentTopicsFeedUiState.isLoading || recentTopicsFeedUiState.errorMessage != null) {
+                    myTopics(
+                        uiState = recentTopicsFeedUiState,
+                        onTopicClick = onTopicClick,
+                        onGroupClick = { groupId -> onGroupClick(groupId, null) },
+                        onRetryClick = onRetryRecentTopicsFeed
+                    )
+                }
             }
         }
     }

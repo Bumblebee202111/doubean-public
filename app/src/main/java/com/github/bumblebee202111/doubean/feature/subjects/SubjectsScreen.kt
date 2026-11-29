@@ -10,14 +10,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Audiotrack
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -25,8 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.subjects.books.BooksScreen
@@ -105,15 +102,15 @@ private fun SubjectsTabRow(pagerState: PagerState) {
             Tab(
                 selected = pagerState.currentPage == index,
                 onClick = { coroutineScope.launch { pagerState.animateScrollToPage(index) } },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 text = {
-                    Text(text = text)
-                },
-                icon = {
-                    Icon(
-                        imageVector = tab.iconVector,
-                        contentDescription = text
+                    Text(
+                        text = text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                })
+                },
+            )
         }
     }
 }
@@ -168,22 +165,9 @@ private fun SubjectsPager(
 
 private enum class SubjectsTab(
     val textResId: Int,
-    val iconVector: ImageVector,
 ) {
-    MOVIES(
-        textResId = R.string.title_movies,
-        iconVector = Icons.Filled.Movie
-    ),
-    TVS(
-        textResId = R.string.title_tvs,
-        iconVector = Icons.Filled.Tv
-    ),
-    BOOKS(
-        textResId = R.string.title_books,
-        iconVector = Icons.Filled.Book
-    ),
-    MUSIC(
-        textResId = R.string.title_music,
-        iconVector = Icons.Filled.Audiotrack
-    ),
+    MOVIES(textResId = R.string.title_movies),
+    TVS(textResId = R.string.title_tvs),
+    BOOKS(textResId = R.string.title_books),
+    MUSIC(textResId = R.string.title_music),
 }

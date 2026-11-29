@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -289,8 +288,7 @@ fun LazyListScope.subjectInfoBookSeriesModuleItem(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = series.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmallEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -449,8 +447,7 @@ private fun InterestItem(
                     modifier = Modifier.clickable {
                         onUserClick(interest.user.id)
                     },
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelLargeEmphasized,
                 )
                 Spacer(modifier = Modifier.size(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -510,8 +507,7 @@ private fun SubjectInfoCelebrity(
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = celebrity.name,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.bodySmallEmphasized,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -544,8 +540,7 @@ private fun SubjectReviewCard(
             Spacer(modifier = Modifier.size(4.dp))
             Text(
                 text = review.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleSmallEmphasized,
             )
             Spacer(modifier = Modifier.size(2.dp))
 
@@ -585,8 +580,7 @@ private fun ReviewHeader(
         Spacer(modifier = Modifier.size(4.dp))
         Text(
             text = review.user.name,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLargeEmphasized,
             modifier = Modifier.clickable { onUserClick(review.user.id) }
         )
         Row(
@@ -669,11 +663,16 @@ private fun SortText(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(
-            alpha = 0.7f
-        ),
-        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+        style = if (isActive) {
+            MaterialTheme.typography.labelLargeEmphasized
+        } else {
+            MaterialTheme.typography.labelLarge
+        },
+        color = if (isActive) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+        },
         modifier = Modifier
             .clip(MaterialTheme.shapes.extraSmall)
             .clickable(onClick = onClick)

@@ -2,13 +2,19 @@ package com.github.bumblebee202111.doubean.feature.subjects.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,8 +32,10 @@ import com.github.bumblebee202111.doubean.ui.common.subject.SubjectCurrentStatus
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectSingleInterestButtonContent
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectStatusActionIconsMap
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
-import com.github.bumblebee202111.doubean.ui.component.doubeanItemShape
 import kotlin.math.roundToInt
+
+private val ConnectedOuterCorner = 8.dp
+private val ConnectedInnerCorner = 3.dp
 
 @Composable
 fun SubjectInterestButtons(
@@ -37,7 +45,6 @@ fun SubjectInterestButtons(
     var pendingStatus by remember { mutableStateOf<SubjectInterestStatus?>(null) }
 
     if (pendingStatus != null) {
-        
         val currentRating = subject.interest?.rating?.let {
             if (it is Rating.NonNull) (it.value / it.max * 5).roundToInt() else 0
         } ?: 0
@@ -52,46 +59,91 @@ fun SubjectInterestButtons(
         )
     }
 
+    val interestStatuses = remember(subject.type) {
+        subject.type.statuses.filter { it != SubjectInterestStatus.MARK_STATUS_UNMARK }
+    }
+    val pressedShape = MaterialTheme.shapes.extraSmall
+    val checkedShape = MaterialTheme.shapes.small
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                val interestStatuses =
-                    subject.type.statuses.filter { it != SubjectInterestStatus.MARK_STATUS_UNMARK }
-                interestStatuses.forEachIndexed { index, status ->
-                    SegmentedButton(
-                        selected = status == subject.interest?.status,
-                        onClick = {
-                            if (status in setOf(
-                                    SubjectInterestStatus.MARK_STATUS_DOING,
-                                    SubjectInterestStatus.MARK_STATUS_DONE
-                                )
-                            ) {
-                                pendingStatus = status
-                            } else {
-                                onUpdateStatus(status, null)
-                            }
-                        },
-                        shape = SegmentedButtonDefaults.doubeanItemShape(
-                            index = index,
-                            count = interestStatuses.size
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        ) {
+            interestStatuses.forEachIndexed { index, status ->
+                val isSelected = status == subject.interest?.status
+                val shapes = when {
+                    interestStatuses.size == 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+                        shape = checkedShape,
+                        pressedShape = pressedShape,
+                        checkedShape = checkedShape,
+                    )
+
+                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+                        shape = RoundedCornerShape(
+                            topStart = ConnectedOuterCorner,
+                            bottomStart = ConnectedOuterCorner,
+                            topEnd = ConnectedInnerCorner,
+                            bottomEnd = ConnectedInnerCorner,
                         ),
-                        icon = {
-                            val icon =
-                                if (subject.interest?.status == status) SubjectCurrentStatusIconVector
-                                else SubjectStatusActionIconsMap.getValue(status).asVector()
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null
+                        pressedShape = pressedShape,
+                        checkedShape = checkedShape,
+                    )
+
+                    index == interestStatuses.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes(
+                        shape = RoundedCornerShape(
+                            topStart = ConnectedInnerCorner,
+                            bottomStart = ConnectedInnerCorner,
+                            topEnd = ConnectedOuterCorner,
+                            bottomEnd = ConnectedOuterCorner,
+                        ),
+                        pressedShape = pressedShape,
+                        checkedShape = checkedShape,
+                    )
+
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
+                        shape = RoundedCornerShape(ConnectedInnerCorner),
+                        pressedShape = pressedShape,
+                        checkedShape = checkedShape,
+                    )
+                }
+
+                FilledTonalToggleButton(
+                    checked = isSelected,
+                    onCheckedChange = {
+                        if (status in setOf(
+                                SubjectInterestStatus.MARK_STATUS_DOING,
+                                SubjectInterestStatus.MARK_STATUS_DONE
                             )
+                        ) {
+                            pendingStatus = status
+                        } else if (!isSelected) {
+                            onUpdateStatus(status, null)
                         }
-                    ) {
-                        val textResId = if (subject.interest?.status == status) {
-                            subject.type.statusTextResIds.getValue(status)
-                        } else {
-                            subject.type.statusActionTextResIds.getValue(status)
-                        }
-                        Text(text = stringResource(id = textResId), overflow = TextOverflow.Clip)
+                    },
+                    modifier = Modifier.weight(1f),
+                    shapes = shapes,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                ) {
+                    val icon =
+                        if (isSelected) SubjectCurrentStatusIconVector
+                        else SubjectStatusActionIconsMap.getValue(status).asVector()
+                    val textResId = if (isSelected) {
+                        subject.type.statusTextResIds.getValue(status)
+                    } else {
+                        subject.type.statusActionTextResIds.getValue(status)
                     }
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(ToggleButtonDefaults.IconSpacing))
+                    Text(
+                        text = stringResource(id = textResId),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

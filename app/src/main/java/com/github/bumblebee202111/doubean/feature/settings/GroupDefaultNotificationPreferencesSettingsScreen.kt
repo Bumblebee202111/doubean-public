@@ -1,9 +1,13 @@
 package com.github.bumblebee202111.doubean.feature.settings
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -15,7 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.R
@@ -28,6 +34,7 @@ import com.github.bumblebee202111.doubean.ui.component.ClickablePreferenceItem
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.InfoDialog
+import com.github.bumblebee202111.doubean.ui.component.PreferenceGroup
 import com.github.bumblebee202111.doubean.ui.component.RadioButtonItem
 import com.github.bumblebee202111.doubean.ui.component.SelectionDialog
 import com.github.bumblebee202111.doubean.ui.component.SwitchPreferenceItem
@@ -82,37 +89,45 @@ fun GroupDefaultNotificationsPreferencesSettingsScreen(
             )
         }
     ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         if (preferences != null) {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentPadding = innerPadding
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    top = innerPadding.calculateTopPadding() + 12.dp,
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                ),
             ) {
-
-                item {
-                    SwitchPreferenceItem(
-                        title = stringResource(R.string.notify_on_updates_title),
-                        checked = preferences.notifyOnUpdates,
-                        onCheckedChange = { toggleNotifyOnUpdates() }
-                    )
-                }
-
-                item {
-                    ClickablePreferenceItem(
-                        title = stringResource(R.string.sort_by_title),
-                        onClick = { showSortByDialog = true },
-                        summary = stringResource(SortTopicsByOption.entries.first { it.sortBy == preferences.sortBy }.textRes),
-                        onInfoClick = { showSortInfoDialog = true }
-                    )
-                }
-
-                item {
-                    ClickablePreferenceItem(
-                        title = stringResource(R.string.max_topic_notifications_per_fetch_title),
-                        summary = preferences.maxTopicNotificationsPerFetch.toString(),
-                        onClick = { showMaxTopicNotificationsPerFetch = true }
-                    )
-
+                item(key = "notification_defaults") {
+                    PreferenceGroup {
+                        item { index, count ->
+                            SwitchPreferenceItem(
+                                title = stringResource(R.string.notify_on_updates_title),
+                                checked = preferences.notifyOnUpdates,
+                                onCheckedChange = { toggleNotifyOnUpdates() },
+                                shapes = ListItemDefaults.segmentedShapes(index, count),
+                            )
+                        }
+                        item { index, count ->
+                            ClickablePreferenceItem(
+                                title = stringResource(R.string.sort_by_title),
+                                onClick = { showSortByDialog = true },
+                                summary = stringResource(SortTopicsByOption.entries.first { it.sortBy == preferences.sortBy }.textRes),
+                                onInfoClick = { showSortInfoDialog = true },
+                                shapes = ListItemDefaults.segmentedShapes(index, count),
+                            )
+                        }
+                        item { index, count ->
+                            ClickablePreferenceItem(
+                                title = stringResource(R.string.max_topic_notifications_per_fetch_title),
+                                summary = preferences.maxTopicNotificationsPerFetch.toString(),
+                                onClick = { showMaxTopicNotificationsPerFetch = true },
+                                shapes = ListItemDefaults.segmentedShapes(index, count),
+                            )
+                        }
+                    }
                 }
             }
             if (showSortByDialog) {
@@ -147,6 +162,11 @@ private fun SortByDialog(
     SelectionDialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(R.string.sort_by_title),
+        buttons = {
+            DoubeanTextButton(onClick = onDismissRequest) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
         content = {
             options.forEach { option ->
                 RadioButtonItem(

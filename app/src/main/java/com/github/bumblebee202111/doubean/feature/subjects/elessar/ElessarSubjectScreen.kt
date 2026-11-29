@@ -40,7 +40,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -273,8 +272,7 @@ private fun ElessarSubjectHeaderView(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = elessarSubject.title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLargeEmphasized,
             )
             if (elessarSubject.latinTitle.isNotBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -455,8 +453,7 @@ private fun SubjectsHorizontalView(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = person.title,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodySmallEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
