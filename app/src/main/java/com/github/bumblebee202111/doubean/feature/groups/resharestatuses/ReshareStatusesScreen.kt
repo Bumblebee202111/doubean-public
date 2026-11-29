@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -43,7 +42,7 @@ import com.github.bumblebee202111.doubean.util.toRelativeString
 fun ReshareStatusesScreen(
     onBackClick: () -> Unit,
     onUserClick: (id: String) -> Unit,
-    viewModel: ReshareStatusesViewModel = hiltViewModel(),
+    viewModel: ReshareStatusesViewModel,
 ) {
     val reshareStatusLazyPagingItems =
         viewModel.reshareStatusesPagingData.collectAsLazyPagingItems()

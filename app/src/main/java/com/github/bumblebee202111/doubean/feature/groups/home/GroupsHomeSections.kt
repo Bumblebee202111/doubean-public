@@ -43,7 +43,7 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.core.theme.DoubeanTheme
 import com.github.bumblebee202111.doubean.feature.groups.shared.GroupsSectionHeader
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItem
-import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemDisplayMode
+import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemHeader
 import com.github.bumblebee202111.doubean.feature.groups.shared.dayRankingItems
 import com.github.bumblebee202111.doubean.model.group.PinnedTabItem
 import com.github.bumblebee202111.doubean.model.group.SimpleGroup
@@ -308,10 +308,8 @@ fun LazyListScope.myTopics(
             ) { topic ->
                 TopicItem(
                     topicItemWithGroup = topic,
-                    displayMode = TopicItemDisplayMode.SHOW_GROUP,
+                    header = TopicItemHeader.Group(onGroupClick = onGroupClick),
                     onTopicClick = onTopicClick,
-                    onAuthorClick = onGroupClick,
-                    onGroupClick = onGroupClick
                 )
                 HorizontalDivider()
             }

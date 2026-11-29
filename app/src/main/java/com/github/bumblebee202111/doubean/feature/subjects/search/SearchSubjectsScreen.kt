@@ -61,6 +61,7 @@ fun SearchSubjectsScreen(
         onDeleteHistoryItem = viewModel::onDeleteHistoryItem,
         onClearHistory = viewModel::onClearHistory,
         onTypeSelected = viewModel::onTypeSelected,
+        onRetry = viewModel::retry,
         onSubjectClick = onSubjectClick
     )
 }
@@ -76,6 +77,7 @@ fun SearchSubjectsScreen(
     onDeleteHistoryItem: (String) -> Unit,
     onClearHistory: () -> Unit,
     onTypeSelected: (SubjectsSearchType) -> Unit,
+    onRetry: () -> Unit,
     onSubjectClick: (id: String, type: SubjectType) -> Unit,
 ) {
     var isSearchFocused by remember { mutableStateOf(false) }
@@ -134,14 +136,6 @@ fun SearchSubjectsScreen(
 
                 when {
                     uiState.errorMessage != null -> {
-                        val onRetry = {
-                            if (uiState.selectedType != null) {
-                                onTypeSelected(uiState.selectedType)
-                            } else {
-                                onSearchTriggered(uiState.query)
-                            }
-                        }
-
                         SectionErrorWithRetry(
                             message = uiState.errorMessage.getString(),
                             onRetryClick = onRetry,

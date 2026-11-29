@@ -17,10 +17,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -33,10 +34,9 @@ class GroupDetailViewModel @AssistedInject constructor(
     @Assisted("groupId") val groupId: String,
     @Assisted("initialTabId") val initialTabId: String?,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(GroupDetailUiState())
-    val uiState = _uiState.asStateFlow()
 
     private val retryTrigger = MutableStateFlow(0)
+    private val isSubscribedOverride = MutableStateFlow<Boolean?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val groupResult = retryTrigger.flatMapLatest {
@@ -48,52 +48,51 @@ class GroupDetailViewModel @AssistedInject constructor(
     private val defaultNotificationPreferences =
         preferenceStorage.defaultGroupNotificationPreferences
 
-    init {
-        observeCombinedData()
-    }
+    val uiState: StateFlow<GroupDetailUiState> = combine(
+        groupResult,
+        notificationPreferences,
+        defaultNotificationPreferences,
+        isSubscribedOverride,
+    ) { groupDetailResult, notificationPreferences, defaultNotificationPreferences, subscribedOverride ->
+        val uiNotificationPreferences =
+            notificationPreferences ?: defaultNotificationPreferences
+        when (groupDetailResult) {
+            is CachedAppResult.Error -> {
+                GroupDetailUiState(
+                    notificationPreferences = uiNotificationPreferences,
+                    errorMessage = groupDetailResult.error.asUiMessage(),
+                    cachedGroup = groupDetailResult.cache
+                )
+            }
 
-    private fun observeCombinedData() {
-        viewModelScope.launch {
-            combine(
-                groupResult,
-                notificationPreferences,
-                defaultNotificationPreferences
-            ) { groupDetailResult, notificationPreferences, defaultNotificationPreferences ->
+            is CachedAppResult.Loading -> {
+                GroupDetailUiState(
+                    notificationPreferences = uiNotificationPreferences,
+                    isLoading = true,
+                    cachedGroup = groupDetailResult.cache
+                )
+            }
 
-                val uiNotificationPreferences =
-                    notificationPreferences ?: defaultNotificationPreferences
-                when (groupDetailResult) {
-                    is CachedAppResult.Error -> {
-                        GroupDetailUiState(
-                            notificationPreferences = uiNotificationPreferences,
-                            errorMessage = groupDetailResult.error.asUiMessage(),
-                            cachedGroup = groupDetailResult.cache
-                        )
-                    }
-
-                    is CachedAppResult.Loading -> {
-                        GroupDetailUiState(
-                            notificationPreferences = uiNotificationPreferences,
-                            isLoading = true,
-                            cachedGroup = groupDetailResult.cache
-                        )
-                    }
-
-                    is CachedAppResult.Success -> {
-                        GroupDetailUiState(
-                            notificationPreferences = uiNotificationPreferences,
-                            group = groupDetailResult.data
-                        )
-
-                    }
+            is CachedAppResult.Success -> {
+                val group = if (subscribedOverride != null) {
+                    groupDetailResult.data.copy(isSubscribed = subscribedOverride)
+                } else {
+                    groupDetailResult.data
                 }
-            }.collect { newState ->
-                _uiState.value = newState
+                GroupDetailUiState(
+                    notificationPreferences = uiNotificationPreferences,
+                    group = group
+                )
             }
         }
-    }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = GroupDetailUiState(),
+    )
 
     fun retry() {
+        isSubscribedOverride.value = null
         retryTrigger.value++
     }
 
@@ -105,13 +104,7 @@ class GroupDetailViewModel @AssistedInject constructor(
                 }
 
                 is AppResult.Success -> {
-                    _uiState.update { prevState ->
-                        prevState.copy(
-                            group = prevState.group?.copy(
-                                isSubscribed = true
-                            )
-                        )
-                    }
+                    isSubscribedOverride.value = true
                 }
             }
         }
@@ -125,13 +118,7 @@ class GroupDetailViewModel @AssistedInject constructor(
                 }
 
                 is AppResult.Success -> {
-                    _uiState.update { prevState ->
-                        prevState.copy(
-                            group = prevState.group?.copy(
-                                isSubscribed = false
-                            )
-                        )
-                    }
+                    isSubscribedOverride.value = false
                 }
             }
         }
@@ -147,7 +134,6 @@ class GroupDetailViewModel @AssistedInject constructor(
                     preference = preference
                 )
             }
-
         }
     }
 

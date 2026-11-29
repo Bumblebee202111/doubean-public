@@ -42,21 +42,22 @@ import com.github.bumblebee202111.doubean.util.DateTimeStyle
 import com.github.bumblebee202111.doubean.util.buildGroupTopicAndTagText
 import com.github.bumblebee202111.doubean.util.toRelativeString
 
+sealed interface TopicItemHeader {
+    data class Author(val onAuthorClick: (id: String) -> Unit) : TopicItemHeader
+    data class Group(val onGroupClick: (id: String) -> Unit) : TopicItemHeader
+}
+
 @Composable
 fun TopicItem(
     topicItemWithGroup: TopicItemWithGroup?,
-    displayMode: TopicItemDisplayMode,
+    header: TopicItemHeader,
     onTopicClick: (uri: String) -> Unit,
-    onAuthorClick: (id: String) -> Unit = {},
-    onGroupClick: (id: String) -> Unit = {},
 ) {
     TopicItem(
         topic = topicItemWithGroup,
         group = topicItemWithGroup?.group,
-        displayMode = displayMode,
+        header = header,
         onTopicClick = onTopicClick,
-        onAuthorClick = onAuthorClick,
-        onGroupClick = onGroupClick
     )
 }
 
@@ -64,10 +65,8 @@ fun TopicItem(
 fun TopicItem(
     topic: AbstractTopicItem?,
     group: SimpleGroup?,
-    displayMode: TopicItemDisplayMode,
+    header: TopicItemHeader,
     onTopicClick: (uri: String) -> Unit,
-    onAuthorClick: (id: String) -> Unit = {},
-    onGroupClick: (id: String) -> Unit = {},
 ) {
     var showActionsBottomSheet by remember { mutableStateOf(false) }
 
@@ -92,44 +91,53 @@ fun TopicItem(
                     .padding(vertical = 12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    when (displayMode) {
-                        TopicItemDisplayMode.SHOW_AUTHOR -> {
-                            UserProfileImage(
-                                url = topic.author.avatar,
-                                size = 16.dp,
-                                onClick = {
-                                    onAuthorClick(topic.author.id)
-                                }
-                            )
+                    val onHeaderClick: (() -> Unit)? = when (header) {
+                        is TopicItemHeader.Author -> {
+                            { header.onAuthorClick(topic.author.id) }
                         }
 
-                        TopicItemDisplayMode.SHOW_GROUP -> {
-                            SmallGroupAvatar(avatarUrl = group?.avatar)
+                        is TopicItemHeader.Group -> group?.let { targetGroup ->
+                            { header.onGroupClick(targetGroup.id) }
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Text(
-                        text = when (displayMode) {
-                            TopicItemDisplayMode.SHOW_AUTHOR -> topic.author.name
-                            TopicItemDisplayMode.SHOW_GROUP -> group?.name
-                        } ?: "",
+                    Row(
                         modifier = Modifier
                             .weight(weight = 1f, fill = false)
-                            .clickable {
-                                when (displayMode) {
-                                    TopicItemDisplayMode.SHOW_AUTHOR -> onAuthorClick(topic.author.id)
-                                    TopicItemDisplayMode.SHOW_GROUP -> if (group != null) {
-                                        onGroupClick(group.id)
-                                    }
+                            .then(
+                                if (onHeaderClick != null) {
+                                    Modifier.clickable(onClick = onHeaderClick)
+                                } else {
+                                    Modifier
                                 }
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        when (header) {
+                            is TopicItemHeader.Author -> {
+                                UserProfileImage(
+                                    url = topic.author.avatar,
+                                    size = 16.dp,
+                                )
+                            }
 
+                            is TopicItemHeader.Group -> {
+                                SmallGroupAvatar(avatarUrl = group?.avatar)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Text(
+                            text = when (header) {
+                                is TopicItemHeader.Author -> topic.author.name
+                                is TopicItemHeader.Group -> group?.name.orEmpty()
                             },
-                        overflow = TextOverflow.Ellipsis,
-                        maxLines = 1,
-                        style = MaterialTheme.typography.titleSmall
-                    )
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1,
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                    }
                     Text(
                         text = stringResource(id = R.string.middle_dot),
                         modifier = Modifier.padding(horizontal = 4.dp)
@@ -159,7 +167,6 @@ fun TopicItem(
                         )
                     }
                 }
-
             }
 
             IconButton(
@@ -189,9 +196,4 @@ fun TopicItem(
             }
         }
     }
-}
-
-
-enum class TopicItemDisplayMode {
-    SHOW_AUTHOR, SHOW_GROUP
 }

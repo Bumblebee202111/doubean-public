@@ -1,6 +1,5 @@
 package com.github.bumblebee202111.doubean.feature.login
 
-import com.github.bumblebee202111.doubean.model.AppError
 import com.github.bumblebee202111.doubean.model.auth.CaptchaSolution
 import com.github.bumblebee202111.doubean.model.auth.JCaptcha
 
@@ -13,8 +12,6 @@ sealed interface VerifyPhoneMainUiState {
         val isCodeSent: Boolean = false,
         val jCaptcha: JCaptcha? = null,
         val captchaSolution: CaptchaSolution? = null,
-        val message: String? = null,
-        val error: AppError? = null,
         val countdownSeconds: Int = 0,
     ) : VerifyPhoneMainUiState {
         val canVerify: Boolean

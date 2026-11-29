@@ -37,25 +37,37 @@ class VerifyPhoneViewModel @AssistedInject constructor(
 
     private var timerJob: Job? = null
 
-    private fun activeState(): VerifyPhoneMainUiState.Active? {
-        return _uiState.value as? VerifyPhoneMainUiState.Active
+    private inline fun updateActiveState(
+        transform: (VerifyPhoneMainUiState.Active) -> VerifyPhoneMainUiState.Active,
+    ) {
+        _uiState.update { state ->
+            (state as? VerifyPhoneMainUiState.Active)?.let(transform) ?: state
+        }
     }
 
     fun requestPhoneCode() {
-        val currentState = activeState() ?: return
-        if (currentState.isRequestingCode || currentState.countdownSeconds > 0) return
+        var started = false
+        var captchaSolutionToUse: CaptchaSolution? = null
 
-        viewModelScope.launch {
-            _uiState.value = currentState.copy(
+        _uiState.update { state ->
+            started = false
+            captchaSolutionToUse = null
+            val active = state as? VerifyPhoneMainUiState.Active ?: return@update state
+            if (active.isRequestingCode || active.countdownSeconds > 0) return@update state
+            started = true
+            captchaSolutionToUse = active.captchaSolution
+            active.copy(
                 isRequestingCode = true,
                 isVerifyingCode = false,
-                message = null,
-                error = null
             )
+        }
+        if (!started) return
+
+        viewModelScope.launch {
             when (val result =
                 authRepository.requestPhoneCode(
                     userId = userId,
-                    captchaSolution = currentState.captchaSolution
+                    captchaSolution = captchaSolutionToUse
                 )) {
                 is AppResult.Success -> handleRequestResult(result.data)
                 is AppResult.Error -> handleRequestError(result.error)
@@ -67,17 +79,15 @@ class VerifyPhoneViewModel @AssistedInject constructor(
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             for (i in 60 downTo 0) {
-                _uiState.update {
-                    (it as? VerifyPhoneMainUiState.Active)?.copy(countdownSeconds = i) ?: it
-                }
+                updateActiveState { it.copy(countdownSeconds = i) }
                 if (i > 0) delay(1000)
             }
         }
     }
 
     fun updatePhoneCode(newCode: String) {
-        activeState()?.let { currentState ->
-            _uiState.value = currentState.copy(
+        updateActiveState {
+            it.copy(
                 phoneCode = newCode,
                 isPhoneCodeValid = newCode.length == 4
             )
@@ -85,26 +95,25 @@ class VerifyPhoneViewModel @AssistedInject constructor(
     }
 
     fun verifyPhoneCode() {
-        val currentState = activeState() ?: return
-        if (currentState.isVerifyingCode) return
-        val currentCode = currentState.phoneCode.takeIf {
-            currentState.isPhoneCodeValid && currentState.isCodeSent
-        } ?: return
-        val solution = currentState.captchaSolution
+        var codeToVerify: String? = null
+        var solutionToUse: CaptchaSolution? = null
 
-        if (currentState.jCaptcha != null && solution == null) {
-            return
+        _uiState.update { state ->
+            codeToVerify = null
+            solutionToUse = null
+            val active = state as? VerifyPhoneMainUiState.Active ?: return@update state
+            if (!active.canVerify) return@update state
+            codeToVerify = active.phoneCode
+            solutionToUse = active.captchaSolution
+            active.copy(isVerifyingCode = true)
         }
+        val currentCode = codeToVerify ?: return
 
         viewModelScope.launch {
-            _uiState.value = currentState.copy(
-                isVerifyingCode = true,
-                error = null
-            )
             when (val result = authRepository.verifyPhoneCode(
                 userId = userId,
                 phoneCode = currentCode,
-                captchaSolution = solution
+                captchaSolution = solutionToUse
             )) {
                 is AppResult.Success -> handleVerificationSuccess(result.data)
                 is AppResult.Error -> handleVerificationError(result.error)
@@ -113,74 +122,62 @@ class VerifyPhoneViewModel @AssistedInject constructor(
     }
 
     fun verifyCaptcha(solution: CaptchaSolution) {
-        val currentState = activeState() ?: return
-        _uiState.value = currentState.copy(
-            jCaptcha = null,
-            captchaSolution = solution,
-            error = null
-        )
+        updateActiveState {
+            it.copy(
+                jCaptcha = null,
+                captchaSolution = solution,
+            )
+        }
         requestPhoneCode()
     }
 
     private fun handleRequestResult(result: RequestPhoneCodeResult) {
-        val currentState = activeState() ?: return
         when (result) {
             is RequestPhoneCodeResult.Success -> {
-                _uiState.value = currentState.copy(
-                    isCodeSent = true,
-                    isRequestingCode = false,
-                    message = result.description
-                )
+                updateActiveState {
+                    it.copy(
+                        isCodeSent = true,
+                        isRequestingCode = false,
+                    )
+                }
                 startCountdown()
             }
 
             is RequestPhoneCodeResult.Failed -> {
                 snackbarManager.showMessage(result.description.toUiMessage())
-                _uiState.value = currentState.copy(
-                    isRequestingCode = false,
-                    jCaptcha = result.jCaptcha,
-                    captchaSolution = if (result.jCaptcha != null) null else currentState.captchaSolution,
-                    message = result.description
-                )
+                updateActiveState {
+                    it.copy(
+                        isRequestingCode = false,
+                        jCaptcha = result.jCaptcha,
+                        captchaSolution = if (result.jCaptcha != null) null else it.captchaSolution,
+                    )
+                }
             }
         }
     }
 
     private fun handleRequestError(error: AppError) {
-        val currentState = activeState() ?: return
         snackbarManager.showMessage(error.asUiMessage())
-        _uiState.value = currentState.copy(
-            isRequestingCode = false,
-            error = error
-        )
+        updateActiveState { it.copy(isRequestingCode = false) }
     }
 
     private fun handleVerificationSuccess(result: VerifyPhoneCodeResult) {
-        val currentState = activeState() ?: return
         snackbarManager.showMessage(result.description.toUiMessage())
-        _uiState.value = when (result) {
+        when (result) {
             is VerifyPhoneCodeResult.Success -> {
-                VerifyPhoneMainUiState.VerificationSuccess(
-                    result.description
-                )
+                timerJob?.cancel()
+                _uiState.value = VerifyPhoneMainUiState.VerificationSuccess(result.description)
             }
 
             is VerifyPhoneCodeResult.Failed -> {
-                currentState.copy(
-                    isVerifyingCode = false,
-                    message = result.description
-                )
+                updateActiveState { it.copy(isVerifyingCode = false) }
             }
         }
     }
 
     private fun handleVerificationError(error: AppError) {
-        val currentState = activeState() ?: return
         snackbarManager.showMessage(error.asUiMessage())
-        _uiState.value = currentState.copy(
-            isVerifyingCode = false,
-            error = error
-        )
+        updateActiveState { it.copy(isVerifyingCode = false) }
     }
 
     @AssistedFactory

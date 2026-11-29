@@ -32,7 +32,7 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItem
-import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemDisplayMode
+import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemHeader
 import com.github.bumblebee202111.doubean.model.group.TopicItemWithGroup
 import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
@@ -135,9 +135,8 @@ fun NotificationsScreen(
                     notificationPagingItems.itemContentType { "notification" }) { index ->
                     TopicItem(
                         topicItemWithGroup = notificationPagingItems[index],
-                        displayMode = TopicItemDisplayMode.SHOW_GROUP,
+                        header = TopicItemHeader.Group(onGroupClick = onGroupClick),
                         onTopicClick = onTopicClick,
-                        onAuthorClick = onGroupClick
                     )
                 }
             }

@@ -207,14 +207,16 @@ fun TopicScreen(
             null -> null
         }
     }
+
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val commentCount = when (commentSortBy) {
+        TopicCommentSortBy.POPULAR -> popularComments.size
+        TopicCommentSortBy.ALL -> allCommentLazyPagingItems.itemCount
+    }
+    val canJump = commentCount > 1
 
     Scaffold(
         topBar = {
-            val canJump = when (commentSortBy) {
-                TopicCommentSortBy.POPULAR -> popularComments.isNotEmpty()
-                TopicCommentSortBy.ALL -> allCommentLazyPagingItems.itemCount > 0
-            }
             TopicTopAppBar(
                 topic = topicResult?.data,
                 canJump = canJump,
@@ -338,18 +340,7 @@ fun TopicScreen(
         }
     }
 
-    val commentCount = remember(
-        commentSortBy,
-        popularComments,
-        allCommentLazyPagingItems.itemCount
-    ) {
-        when (commentSortBy) {
-            TopicCommentSortBy.POPULAR -> popularComments.size
-            TopicCommentSortBy.ALL -> allCommentLazyPagingItems.itemCount
-        }
-    }
-
-    if (shouldShowDialog && commentCount > 0) {
+    if (shouldShowDialog && canJump) {
         val firstVisibleItemIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
         JumpToCommentOfIndexDialog(
             currentCommentIndex = (firstVisibleItemIndex - itemCountBeforeComments).coerceAtLeast(

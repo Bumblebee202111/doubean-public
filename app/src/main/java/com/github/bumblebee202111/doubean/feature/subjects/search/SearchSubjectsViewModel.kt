@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalCoroutinesApi::class)
-
 package com.github.bumblebee202111.doubean.feature.subjects.search
 
 import androidx.lifecycle.ViewModel
@@ -14,10 +12,10 @@ import com.github.bumblebee202111.doubean.ui.model.toUiMessage
 import com.github.bumblebee202111.doubean.ui.stateInUi
 import com.github.bumblebee202111.doubean.ui.util.asUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -31,63 +29,35 @@ class SearchSubjectsViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
 
     private var currentJob: Job? = null
+    private var lastSubmittedQuery: String = ""
 
     val searchHistory =
         searchHistoryRepository.getHistory(SearchType.SUBJECTS).stateInUi(emptyList())
 
     fun onQueryChanged(newQuery: String) {
-        _uiState.value = _uiState.value.copy(query = newQuery)
-
+        _uiState.update { it.copy(query = newQuery) }
     }
 
     fun onSearchTriggered(searchInput: String) {
         val trimmedQuery = searchInput.trim()
 
         if (trimmedQuery.isBlank()) {
+            currentJob?.cancel()
+            lastSubmittedQuery = ""
             _uiState.value = SearchResultUiState(query = "")
             return
         }
 
-        _uiState.value = _uiState.value.copy(
-            query = trimmedQuery,
-            types = null,
-            isLoading = true,
-            selectedType = null,
-            errorMessage = null
-        )
-
+        lastSubmittedQuery = trimmedQuery
         viewModelScope.launch {
             searchHistoryRepository.addSearchTerm(SearchType.SUBJECTS, trimmedQuery)
         }
 
-        currentJob?.cancel()
-        currentJob = viewModelScope.launch {
-            val result = repository.searchSubjects(query = trimmedQuery)
-            _uiState.value = when (result) {
-                is AppResult.Error -> {
-                    _uiState.value.copy(
-                        isLoading = false,
-                        errorMessage = result.error.asUiMessage()
-                    )
-                }
-
-                is AppResult.Success -> {
-                    val (banned, items, types, initialType) = result.data
-                    banned?.let {
-                        snackbarManager.showMessage(it.toUiMessage())
-                    }
-
-                    _uiState.value.copy(
-                        items = items,
-                        types = types,
-                        selectedType = initialType,
-                        isLoading = false,
-                        errorMessage = null
-                    )
-                }
-            }
-
-        }
+        performSearch(
+            query = trimmedQuery,
+            type = null,
+            resetTypes = true,
+        )
     }
 
     fun onDeleteHistoryItem(query: String) {
@@ -103,40 +73,73 @@ class SearchSubjectsViewModel @Inject constructor(
     }
 
     fun onTypeSelected(type: SubjectsSearchType) {
-        if (type == _uiState.value.selectedType) return
-        _uiState.value = _uiState.value.copy(selectedType = type)
-        currentJob?.cancel()
-        currentJob = viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isLoading = true,
-                selectedType = type,
-                errorMessage = null
-            )
+        val currentState = _uiState.value
+        if (type == currentState.selectedType && currentState.errorMessage == null) return
+        val queryToSearch = lastSubmittedQuery.ifBlank { currentState.query.trim() }
+        if (queryToSearch.isBlank()) return
 
-            val result = repository.searchSubjects(
-                query = _uiState.value.query, type = type
+        performSearch(
+            query = queryToSearch,
+            type = type,
+            resetTypes = false,
+        )
+    }
+
+    fun retry() {
+        val currentState = _uiState.value
+        val queryToSearch = lastSubmittedQuery.ifBlank { currentState.query.trim() }
+        if (queryToSearch.isBlank()) return
+
+        performSearch(
+            query = queryToSearch,
+            type = currentState.selectedType,
+            resetTypes = currentState.types == null,
+        )
+    }
+
+    private fun performSearch(
+        query: String,
+        type: SubjectsSearchType?,
+        resetTypes: Boolean,
+    ) {
+        currentJob?.cancel()
+        _uiState.update { current ->
+            current.copy(
+                query = if (resetTypes) query else current.query,
+                types = if (resetTypes) null else current.types,
+                selectedType = if (resetTypes) null else type,
+                isLoading = true,
+                errorMessage = null,
             )
-            _uiState.value = when (result) {
+        }
+
+        currentJob = viewModelScope.launch {
+            when (val result = repository.searchSubjects(query = query, type = type)) {
                 is AppResult.Error -> {
-                    _uiState.value.copy(
-                        isLoading = false,
-                        errorMessage = result.error.asUiMessage()
-                    )
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = result.error.asUiMessage(),
+                        )
+                    }
                 }
 
                 is AppResult.Success -> {
-                    val (banned, items) = result.data
+                    val (banned, items, types, initialType) = result.data
                     banned?.let {
                         snackbarManager.showMessage(it.toUiMessage())
                     }
-                    _uiState.value.copy(
-                        items = items,
-                        isLoading = false,
-                        errorMessage = null
-                    )
+                    _uiState.update { current ->
+                        current.copy(
+                            items = items,
+                            types = if (resetTypes) types else current.types,
+                            selectedType = if (resetTypes) initialType else type,
+                            isLoading = false,
+                            errorMessage = null,
+                        )
+                    }
                 }
             }
         }
     }
-
 }

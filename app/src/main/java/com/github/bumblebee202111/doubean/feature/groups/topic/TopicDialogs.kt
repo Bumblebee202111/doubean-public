@@ -9,6 +9,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,7 +28,9 @@ fun JumpToCommentOfIndexDialog(
     jumpToCommentOfIndex: (newCommentIndex: Int) -> Unit,
 ) {
     if (commentCount <= 1) {
-        onDismissRequest()
+        LaunchedEffect(Unit) {
+            onDismissRequest()
+        }
         return
     }
     Dialog(onDismissRequest = { onDismissRequest() }) {

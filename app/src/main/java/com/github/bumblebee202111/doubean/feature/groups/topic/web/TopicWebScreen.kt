@@ -2,12 +2,15 @@
 
 package com.github.bumblebee202111.doubean.feature.groups.topic.web
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.R
@@ -22,7 +25,6 @@ import com.google.accompanist.web.LoadingState
 import com.google.accompanist.web.rememberWebViewNavigator
 import com.google.accompanist.web.rememberWebViewState
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopicWebScreen(url: String, onBackClick: () -> Unit) {
@@ -30,7 +32,11 @@ fun TopicWebScreen(url: String, onBackClick: () -> Unit) {
     val navigator = rememberWebViewNavigator()
 
     val loadingState = webViewState.loadingState
-    val errors = webViewState.errorsForCurrentRequest
+    val mainFrameError = webViewState.errorsForCurrentRequest.firstOrNull {
+        it.request == null || it.request?.isForMainFrame == true
+    }
+    val isLoading = loadingState !is LoadingState.Finished
+    val showWebView = mainFrameError == null && !isLoading
 
     val loadingTitle = stringResource(R.string.loading)
 
@@ -49,35 +55,37 @@ fun TopicWebScreen(url: String, onBackClick: () -> Unit) {
                 })
         }
     ) { innerPadding ->
-        when {
-            errors.isNotEmpty() -> {
-                FullScreenErrorWithRetry(
-                    message = errors.first().error.description?.toString()
-                        ?: stringResource(R.string.error_loading_failed),
-                    onRetryClick = { navigator.reload() },
-                    contentPadding = innerPadding
-                )
-            }
+        Box(modifier = Modifier.fillMaxSize()) {
+            DoubeanWebView(
+                state = webViewState,
+                navigator = navigator,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp)
+                    .alpha(if (showWebView) 1f else 0f),
+                client = remember {
+                    DoubeanWebViewClient(listOf(DOUBAN_WEB_CSS_FILENAME))
+                },
+                onCreated = {
+                    it.settings.userAgentString =
+                        "Mozilla/5.0 (Linux; Android 8.1; Nexus 7 Build/JSS15Q) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36"
+                }
+            )
 
-            loadingState !is LoadingState.Finished -> {
-                FullScreenLoadingIndicator(contentPadding = innerPadding)
-            }
+            when {
+                mainFrameError != null -> {
+                    FullScreenErrorWithRetry(
+                        message = mainFrameError.error.description?.toString()
+                            ?: stringResource(R.string.error_loading_failed),
+                        onRetryClick = { navigator.reload() },
+                        contentPadding = innerPadding
+                    )
+                }
 
-            else -> {
-                DoubeanWebView(
-                    state = webViewState,
-                    navigator = navigator,
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .padding(horizontal = 16.dp),
-                    client = remember {
-                        DoubeanWebViewClient(listOf(DOUBAN_WEB_CSS_FILENAME))
-                    },
-                    onCreated = {
-                        it.settings.userAgentString =
-                            "Mozilla/5.0 (Linux; Android 8.1; Nexus 7 Build/JSS15Q) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36"
-                    }
-                )
+                isLoading -> {
+                    FullScreenLoadingIndicator(contentPadding = innerPadding)
+                }
             }
         }
     }

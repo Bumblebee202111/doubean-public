@@ -49,7 +49,7 @@ import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.shared.GroupNotificationPreferencesDialog
 import com.github.bumblebee202111.doubean.feature.groups.shared.SortTopicsByDropDownMenu
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItem
-import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemDisplayMode
+import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemHeader
 import com.github.bumblebee202111.doubean.model.group.GroupDetail
 import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferences
 import com.github.bumblebee202111.doubean.model.group.TopicItem
@@ -362,9 +362,8 @@ private fun LazyListScope.topicItems(
         TopicItem(
             topic = topic,
             group = group?.toSimpleGroup(),
-            displayMode = TopicItemDisplayMode.SHOW_AUTHOR,
+            header = TopicItemHeader.Author(onAuthorClick = onUserClick),
             onTopicClick = onTopicClick,
-            onAuthorClick = onUserClick
         )
         if (index != topicPagingItems.itemCount - 1) {
             HorizontalDivider()
