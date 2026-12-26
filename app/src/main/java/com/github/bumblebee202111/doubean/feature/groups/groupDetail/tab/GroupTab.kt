@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.NotificationAdd
 import androidx.compose.material.icons.filled.Notifications
@@ -275,9 +276,9 @@ private fun LazyListScope.tabActionsItem(
                     checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 val toggleShapes = IconButtonDefaults.toggleableShapes(
-                    shape = MaterialTheme.shapes.small,
-                    pressedShape = MaterialTheme.shapes.extraSmall,
-                    checkedShape = MaterialTheme.shapes.small,
+                    shape = CircleShape,
+                    pressedShape = MaterialTheme.shapes.small,
+                    checkedShape = MaterialTheme.shapes.medium,
                 )
 
                 Row(
@@ -326,8 +327,8 @@ private fun LazyListScope.tabActionsItem(
                             ShareUtil.share(context, shareText)
                         },
                         shapes = IconButtonDefaults.shapes(
-                            shape = MaterialTheme.shapes.small,
-                            pressedShape = MaterialTheme.shapes.extraSmall,
+                            shape = CircleShape,
+                            pressedShape = MaterialTheme.shapes.small,
                         ),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = neutralContainerColor,

@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
@@ -32,10 +30,8 @@ import com.github.bumblebee202111.doubean.ui.common.subject.SubjectCurrentStatus
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectSingleInterestButtonContent
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectStatusActionIconsMap
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
+import com.github.bumblebee202111.doubean.ui.component.doubeanConnectedToggleButtonShapes
 import kotlin.math.roundToInt
-
-private val ConnectedOuterCorner = 8.dp
-private val ConnectedInnerCorner = 3.dp
 
 @Composable
 fun SubjectInterestButtons(
@@ -62,8 +58,6 @@ fun SubjectInterestButtons(
     val interestStatuses = remember(subject.type) {
         subject.type.statuses.filter { it != SubjectInterestStatus.MARK_STATUS_UNMARK }
     }
-    val pressedShape = MaterialTheme.shapes.extraSmall
-    val checkedShape = MaterialTheme.shapes.small
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(
@@ -72,41 +66,6 @@ fun SubjectInterestButtons(
         ) {
             interestStatuses.forEachIndexed { index, status ->
                 val isSelected = status == subject.interest?.status
-                val shapes = when {
-                    interestStatuses.size == 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
-                        shape = checkedShape,
-                        pressedShape = pressedShape,
-                        checkedShape = checkedShape,
-                    )
-
-                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
-                        shape = RoundedCornerShape(
-                            topStart = ConnectedOuterCorner,
-                            bottomStart = ConnectedOuterCorner,
-                            topEnd = ConnectedInnerCorner,
-                            bottomEnd = ConnectedInnerCorner,
-                        ),
-                        pressedShape = pressedShape,
-                        checkedShape = checkedShape,
-                    )
-
-                    index == interestStatuses.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes(
-                        shape = RoundedCornerShape(
-                            topStart = ConnectedInnerCorner,
-                            bottomStart = ConnectedInnerCorner,
-                            topEnd = ConnectedOuterCorner,
-                            bottomEnd = ConnectedOuterCorner,
-                        ),
-                        pressedShape = pressedShape,
-                        checkedShape = checkedShape,
-                    )
-
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
-                        shape = RoundedCornerShape(ConnectedInnerCorner),
-                        pressedShape = pressedShape,
-                        checkedShape = checkedShape,
-                    )
-                }
 
                 FilledTonalToggleButton(
                     checked = isSelected,
@@ -122,7 +81,10 @@ fun SubjectInterestButtons(
                         }
                     },
                     modifier = Modifier.weight(1f),
-                    shapes = shapes,
+                    shapes = doubeanConnectedToggleButtonShapes(
+                        index = index,
+                        count = interestStatuses.size,
+                    ),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 ) {
                     val icon =

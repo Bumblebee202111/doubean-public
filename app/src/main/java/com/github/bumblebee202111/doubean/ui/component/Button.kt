@@ -29,13 +29,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-private val ConnectedOuterCorner = 8.dp
-private val ConnectedInnerCorner = 3.dp
+private val ConnectedOuterCorner = 12.dp
+private val ConnectedInnerCorner = 4.dp
 
 @Composable
 private fun doubeanButtonShapes(): ButtonShapes = ButtonDefaults.shapes(
-    shape = MaterialTheme.shapes.small,
-    pressedShape = MaterialTheme.shapes.extraSmall,
+    shape = MaterialTheme.shapes.medium,
+    pressedShape = MaterialTheme.shapes.small,
 )
 
 @Composable
@@ -43,7 +43,7 @@ private fun connectedSegmentShape(
     index: Int,
     count: Int,
 ): Shape = when {
-    count <= 1 -> MaterialTheme.shapes.small
+    count <= 1 -> MaterialTheme.shapes.medium
     index == 0 -> RoundedCornerShape(
         topStart = ConnectedOuterCorner,
         bottomStart = ConnectedOuterCorner,
@@ -67,7 +67,7 @@ fun doubeanConnectedButtonShapes(
     count: Int,
 ): ButtonShapes = ButtonDefaults.shapes(
     shape = connectedSegmentShape(index, count),
-    pressedShape = MaterialTheme.shapes.extraSmall,
+    pressedShape = MaterialTheme.shapes.small,
 )
 
 @Composable
@@ -76,8 +76,8 @@ fun doubeanConnectedToggleButtonShapes(
     count: Int,
 ): ToggleButtonShapes {
     val shape = connectedSegmentShape(index, count)
-    val pressedShape = MaterialTheme.shapes.extraSmall
-    val checkedShape = MaterialTheme.shapes.small
+    val pressedShape = MaterialTheme.shapes.small
+    val checkedShape = MaterialTheme.shapes.large
     return when {
         count <= 1 || index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
             shape = shape,

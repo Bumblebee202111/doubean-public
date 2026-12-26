@@ -399,7 +399,7 @@ private fun ElessarPhotosView(
     ) {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             items(items = photos, key = { it.id ?: it.image.normal.url }) { photo ->
                 AsyncImage(
@@ -407,6 +407,7 @@ private fun ElessarPhotosView(
                     contentDescription = null,
                     modifier = Modifier
                         .height(160.dp)
+                        .clip(MaterialTheme.shapes.extraSmall)
                         .clickable { onImageClick(photo.image.large.url) },
                     contentScale = ContentScale.FillHeight,
                 )
