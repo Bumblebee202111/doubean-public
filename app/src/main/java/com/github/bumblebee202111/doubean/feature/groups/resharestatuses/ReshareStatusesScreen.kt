@@ -38,6 +38,8 @@ import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.FullScreenEmpty
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
+import com.github.bumblebee202111.doubean.ui.component.FullScreenLoadingIndicator
+import com.github.bumblebee202111.doubean.ui.component.PagingAppendFooter
 import com.github.bumblebee202111.doubean.ui.component.UserNameText
 import com.github.bumblebee202111.doubean.ui.util.toUiMessage
 import com.github.bumblebee202111.doubean.util.DateTimeStyle
@@ -82,7 +84,9 @@ fun ReshareStatusesScreen(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { innerPadding ->
-        val isRefreshing = reshareStatusLazyPagingItems.loadState.refresh is LoadState.Loading
+        val refreshState = reshareStatusLazyPagingItems.loadState.refresh
+        val isRefreshing =
+            refreshState is LoadState.Loading && reshareStatusLazyPagingItems.itemCount > 0
         val bottomPadding = innerPadding.calculateBottomPadding()
         val statePadding = PaddingValues(bottom = bottomPadding)
 
@@ -97,22 +101,23 @@ fun ReshareStatusesScreen(
                     end = innerPadding.calculateEndPadding(layoutDirection),
                 )
         ) {
-            when (val refreshState = reshareStatusLazyPagingItems.loadState.refresh) {
-                is LoadState.Error -> {
+            when {
+                refreshState is LoadState.Loading && reshareStatusLazyPagingItems.itemCount == 0 -> {
+                    FullScreenLoadingIndicator(contentPadding = statePadding)
+                }
 
-                    val errorMessage = refreshState.toUiMessage()
-
+                refreshState is LoadState.Error && reshareStatusLazyPagingItems.itemCount == 0 -> {
                     FullScreenErrorWithRetry(
-                        message = errorMessage.getString(),
+                        message = refreshState.toUiMessage().getString(),
                         onRetryClick = { reshareStatusLazyPagingItems.retry() },
-                        contentPadding = statePadding
+                        contentPadding = statePadding,
                     )
                 }
 
-                is LoadState.NotLoading if reshareStatusLazyPagingItems.itemCount == 0 -> {
+                refreshState is LoadState.NotLoading && reshareStatusLazyPagingItems.itemCount == 0 -> {
                     FullScreenEmpty(
                         message = stringResource(R.string.empty_reshare_list),
-                        contentPadding = statePadding
+                        contentPadding = statePadding,
                     )
                 }
 
@@ -124,61 +129,70 @@ fun ReshareStatusesScreen(
                         items(
                             count = reshareStatusLazyPagingItems.itemCount,
                             key = reshareStatusLazyPagingItems.itemKey { it.id },
-                            contentType = reshareStatusLazyPagingItems.itemContentType { "reshareStatus" }) { index ->
-                            val reshareStatus = reshareStatusLazyPagingItems[index]
+                            contentType = reshareStatusLazyPagingItems.itemContentType { "reshareStatus" },
+                        ) { index ->
+                            val reshareStatus = reshareStatusLazyPagingItems[index] ?: return@items
 
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(
                                         horizontal = 16.dp,
-                                        vertical = 4.dp
+                                        vertical = 12.dp,
                                     ),
                             ) {
                                 TopicActivityItemUserProfileImage(
-                                    url = reshareStatus?.author?.avatar,
-                                    onClick = {
-                                        reshareStatus?.author?.let {
-                                            onUserClick(it.id)
-                                        }
-                                    })
+                                    url = reshareStatus.author.avatar,
+                                    onClick = { onUserClick(reshareStatus.author.id) },
+                                )
                                 Column(
                                     modifier = Modifier
                                         .weight(1f)
                                         .padding(start = 12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         UserNameText(
-                                            reshareStatus?.author?.name ?: "",
-                                            modifier = Modifier.clickable {
-                                                reshareStatus?.author?.let {
-                                                    onUserClick(it.id)
-                                                }
-                                            })
-                                        reshareStatus?.createTime?.let {
-                                            DateTimeText(
-                                                text = it.toRelativeString(style = DateTimeStyle.INTERMEDIATE),
-                                                modifier = Modifier.padding(start = 4.dp)
-                                            )
-                                        }
+                                            name = reshareStatus.author.name,
+                                            modifier = Modifier
+                                                .weight(1f, fill = false)
+                                                .clickable { onUserClick(reshareStatus.author.id) },
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.middle_dot),
+                                            modifier = Modifier.padding(horizontal = 4.dp),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        DateTimeText(
+                                            text = reshareStatus.createTime.toRelativeString(
+                                                style = DateTimeStyle.INTERMEDIATE
+                                            ),
+                                        )
                                     }
-                                    Text(
-                                        text = reshareStatus?.text ?: "",
-                                        style = MaterialTheme.typography.bodyMedium
-                                    )
+                                    if (reshareStatus.text.isNotBlank()) {
+                                        Text(
+                                            text = reshareStatus.text,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                    }
                                 }
                             }
 
-                            if (index != reshareStatusLazyPagingItems.itemCount - 1) {
+                            if (index < reshareStatusLazyPagingItems.itemCount - 1) {
                                 DoubeanHorizontalDivider()
                             }
                         }
+
+                        item(key = "append_state") {
+                            PagingAppendFooter(
+                                loadState = reshareStatusLazyPagingItems.loadState.append,
+                                onRetryClick = { reshareStatusLazyPagingItems.retry() },
+                            )
+                        }
                     }
                 }
-
             }
         }
     }
-
 }
