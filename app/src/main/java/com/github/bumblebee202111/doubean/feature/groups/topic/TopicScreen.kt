@@ -282,6 +282,7 @@ fun TopicScreen(
                             contentType = "CommentActions"
                         ) {
                             TopicCommentActions(
+                                commentCount = topic.commentCount,
                                 shouldShowSpinner = shouldShowSpinner,
                                 commentSortBy = commentSortBy,
                                 updateCommentSortBy = updateCommentSortBy,
@@ -376,6 +377,7 @@ fun TopicScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopicCommentActions(
+    commentCount: Int?,
     shouldShowSpinner: Boolean,
     commentSortBy: TopicCommentSortBy,
     updateCommentSortBy: (TopicCommentSortBy) -> Unit,
@@ -391,18 +393,29 @@ private fun TopicCommentActions(
             bottom = 8.dp,
         )
     ) {
-        if (shouldShowSpinner) {
-            TopicCommentSortByDropDownMenu(
-                commentSortBy = commentSortBy,
-                updateCommentSortBy = updateCommentSortBy,
-                modifier = Modifier.weight(1f)
-            )
-        } else {
-            Text(
-                text = stringResource(id = R.string.all_comments),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f)
-            )
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (shouldShowSpinner) {
+                TopicCommentSortByDropDownMenu(
+                    commentSortBy = commentSortBy,
+                    updateCommentSortBy = updateCommentSortBy,
+                )
+            } else {
+                Text(
+                    text = stringResource(id = R.string.all_comments),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            commentCount?.takeIf { it > 0 }?.let { count ->
+                Text(
+                    text = count.toString(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
         }
         FilterChip(
             selected = authorOnlyMode,

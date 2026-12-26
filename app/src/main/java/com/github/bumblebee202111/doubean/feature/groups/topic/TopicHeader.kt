@@ -2,7 +2,6 @@ package com.github.bumblebee202111.doubean.feature.groups.topic
 
 import android.annotation.SuppressLint
 import android.content.Context
-import androidx.annotation.PluralsRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.SizeTransform
@@ -19,23 +18,29 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,7 +64,10 @@ import com.github.bumblebee202111.doubean.model.group.TopicDetail
 import com.github.bumblebee202111.doubean.ui.common.group.SmallGroupAvatar
 import com.github.bumblebee202111.doubean.ui.common.rememberContextualColors
 import com.github.bumblebee202111.doubean.ui.component.DateTimeText
+import com.github.bumblebee202111.doubean.ui.component.DoubeanTonalButton
+import com.github.bumblebee202111.doubean.ui.component.ListItemCount
 import com.github.bumblebee202111.doubean.ui.component.UserProfileImage
+import com.github.bumblebee202111.doubean.ui.component.doubeanConnectedToggleButtonShapes
 import com.github.bumblebee202111.doubean.util.DateTimeStyle
 import com.github.bumblebee202111.doubean.util.ShareUtil
 import com.github.bumblebee202111.doubean.util.toRelativeString
@@ -190,47 +198,12 @@ fun TopicHeader(
                 onOpenDeepLinkUrl = onOpenDeepLinkUrl
             )
         }
-        Row(
-            modifier = Modifier
-                .padding(
-                    horizontal = 12.dp,
-                )
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            topic.commentCount?.let { count ->
-                CountItem(
-                    count = count,
-                    labelRes = R.plurals.comments
-                )
-            }
-            topic.resharesCount?.let { count ->
-                CountItem(
-                    count = count,
-                    labelRes = R.plurals.reshares,
-                    onClick = if (count != 0) {
-                        { onReshareStatusesClick(topic.id) }
-                    } else null
-                )
-            }
-            topic.likeCount?.let { count ->
-                CountItem(
-                    count = count,
-                    labelRes = R.plurals.likes
-                )
-            }
-            topic.collectionsCount?.let { count ->
-                CountItem(
-                    count = count,
-                    labelRes = R.plurals.collections
-                )
-            }
-        }
-        TopicSocialActions(
+        TopicActionBar(
             topic = topic,
             isLoggedIn = isLoggedIn,
             onReact = onReact,
-            onCollectClick = onCollectActionInitiated
+            onCollectClick = onCollectActionInitiated,
+            onReshareStatusesClick = onReshareStatusesClick,
         )
     }
 }
@@ -282,73 +255,218 @@ private fun TopicTimeDisplay(createTime: LocalDateTime, editTime: LocalDateTime?
 }
 
 @Composable
-private fun CountItem(
-    count: Int,
-    @PluralsRes labelRes: Int,
-    onClick: (() -> Unit)? = null,
-) {
-    val text = pluralStringResource(labelRes, count, count)
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.small)
-            .clickable(enabled = onClick != null, onClick = onClick ?: {})
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-            .wrapContentWidth()
-    )
-}
-
-@Composable
-private fun TopicSocialActions(
-    topic: TopicDetail? = null,
-    isLoggedIn: Boolean = false,
-    onReact: (Boolean) -> Unit = {},
-    onCollectClick: () -> Unit = {},
+private fun TopicActionBar(
+    topic: TopicDetail,
+    isLoggedIn: Boolean,
+    onReact: (Boolean) -> Unit,
+    onCollectClick: () -> Unit,
+    onReshareStatusesClick: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val likeCount = topic.likeCount ?: 0
+    val collectionsCount = topic.collectionsCount ?: 0
+    val resharesCount = topic.resharesCount ?: 0
+
+    val neutralContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val neutralContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val buttonContentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+
+    val actionButtonColors = ButtonDefaults.filledTonalButtonColors(
+        containerColor = neutralContainerColor,
+        contentColor = neutralContentColor,
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.SpaceAround
+            
+            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (isLoggedIn && topic != null) {
-            topic.reactionType?.let { reactionType ->
-                IconButton(
-                    onClick = {
-                        onReact(reactionType != ReactionType.TYPE_VOTE)
-                    }) {
-                    val isVoted = topic.reactionType == ReactionType.TYPE_VOTE
-                    Icon(
-                        imageVector = if (reactionType == ReactionType.TYPE_VOTE) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                        contentDescription = null,
-                        tint = if (isVoted) MaterialTheme.colorScheme.primary else LocalContentColor.current
-                    )
-                }
-            }
+        if (isLoggedIn) {
+            val toggleColors = FilledTonalToggleButtonDefaults.colors(
+                containerColor = neutralContainerColor,
+                contentColor = neutralContentColor,
+                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            val isVoted = topic.reactionType == ReactionType.TYPE_VOTE
+            val isCollected = topic.isCollected == true
 
-            topic.isCollected?.let { isCollected ->
-                IconButton(
-                    onClick = onCollectClick,
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FilledTonalToggleButton(
+                    checked = isVoted,
+                    onCheckedChange = onReact,
+                    enabled = topic.reactionType != null,
+                    shapes = doubeanConnectedToggleButtonShapes(index = 0, count = 2),
+                    colors = toggleColors,
+                    contentPadding = buttonContentPadding,
                 ) {
                     Icon(
-                        imageVector = if (isCollected) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                        contentDescription = null
+                        imageVector = if (isVoted) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                        contentDescription = pluralStringResource(
+                            R.plurals.likes,
+                            likeCount,
+                            likeCount
+                        ),
+                        modifier = Modifier.size(18.dp),
+                    )
+                    if (likeCount > 0) {
+                        Spacer(modifier = Modifier.width(ToggleButtonDefaults.IconSpacing))
+                        Text(
+                            text = likeCount.toString(),
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
+
+                FilledTonalToggleButton(
+                    checked = isCollected,
+                    onCheckedChange = { onCollectClick() },
+                    enabled = topic.isCollected != null,
+                    shapes = doubeanConnectedToggleButtonShapes(index = 1, count = 2),
+                    colors = toggleColors,
+                    contentPadding = buttonContentPadding,
+                ) {
+                    Icon(
+                        imageVector = if (isCollected) {
+                            Icons.Filled.Bookmark
+                        } else {
+                            Icons.Outlined.BookmarkBorder
+                        },
+                        contentDescription = pluralStringResource(
+                            R.plurals.collections,
+                            collectionsCount,
+                            collectionsCount,
+                        ),
+                        modifier = Modifier.size(18.dp),
+                    )
+                    if (collectionsCount > 0) {
+                        Spacer(modifier = Modifier.width(ToggleButtonDefaults.IconSpacing))
+                        Text(
+                            text = collectionsCount.toString(),
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
+            }
+
+            if (resharesCount > 0) {
+                Spacer(modifier = Modifier.width(8.dp))
+                DoubeanTonalButton(
+                    onClick = { onReshareStatusesClick(topic.id) },
+                    colors = actionButtonColors,
+                    contentPadding = buttonContentPadding,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Repeat,
+                        contentDescription = pluralStringResource(
+                            R.plurals.reshares,
+                            resharesCount,
+                            resharesCount,
+                        ),
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(
+                        text = resharesCount.toString(),
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
 
-        }
+            Spacer(modifier = Modifier.weight(1f))
 
-        IconButton(onClick = {
-            topic?.let { shareTopic(context, it) }
-        }) {
-            Icon(
-                Icons.Filled.Share,
-                contentDescription = null
-            )
+            FilledTonalIconButton(
+                onClick = { shareTopic(context, topic) },
+                shapes = IconButtonDefaults.shapes(
+                    shape = MaterialTheme.shapes.small,
+                    pressedShape = MaterialTheme.shapes.extraSmall,
+                ),
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = neutralContainerColor,
+                    contentColor = neutralContentColor,
+                ),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Share,
+                    contentDescription = stringResource(R.string.share),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        } else {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (likeCount > 0) {
+                    ListItemCount(
+                        iconVector = Icons.Outlined.ThumbUp,
+                        count = likeCount,
+                    )
+                }
+                if (collectionsCount > 0) {
+                    ListItemCount(
+                        iconVector = Icons.Outlined.BookmarkBorder,
+                        count = collectionsCount,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (resharesCount > 0) {
+                    DoubeanTonalButton(
+                        onClick = { onReshareStatusesClick(topic.id) },
+                        colors = actionButtonColors,
+                        contentPadding = buttonContentPadding,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Repeat,
+                            contentDescription = pluralStringResource(
+                                R.plurals.reshares,
+                                resharesCount,
+                                resharesCount,
+                            ),
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(
+                            text = resharesCount.toString(),
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
+
+                DoubeanTonalButton(
+                    onClick = { shareTopic(context, topic) },
+                    colors = actionButtonColors,
+                    contentPadding = buttonContentPadding,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(
+                        text = stringResource(R.string.share),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
         }
     }
 }

@@ -78,6 +78,7 @@ class TopicViewModel @AssistedInject constructor(
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val retryTrigger = MutableStateFlow(0)
+    private var isReacting = false
 
     val topicResult = combine(
         authRepository.loggedInUserId,
@@ -140,13 +141,19 @@ class TopicViewModel @AssistedInject constructor(
     }
 
     fun react(isVote: Boolean) {
+        if (isReacting) return
+        isReacting = true
         viewModelScope.launch {
-            val result = topicRepository.react(
-                topicId = topicId,
-                reactionType = if (isVote) ReactionType.TYPE_VOTE else ReactionType.TYPE_CANCEL_VOTE
-            )
-            if (result is AppResult.Error) {
-                snackbarManager.showMessage(result.error.asUiMessage())
+            try {
+                val result = topicRepository.react(
+                    topicId = topicId,
+                    reactionType = if (isVote) ReactionType.TYPE_VOTE else ReactionType.TYPE_CANCEL_VOTE
+                )
+                if (result is AppResult.Error) {
+                    snackbarManager.showMessage(result.error.asUiMessage())
+                }
+            } finally {
+                isReacting = false
             }
         }
     }
