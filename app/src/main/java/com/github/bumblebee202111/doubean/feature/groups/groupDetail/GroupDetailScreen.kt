@@ -15,18 +15,23 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NotificationAdd
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -382,50 +387,69 @@ fun GroupDetailTopBar(
             BackButton(onClick = onBackClick)
         },
         actions = {
-            var moreExpanded by remember { mutableStateOf(false) }
-            var viewInExpanded by remember { mutableStateOf(false) }
-            MoreButton(onClick = { moreExpanded = !moreExpanded })
-            DropdownMenu(expanded = moreExpanded, onDismissRequest = { moreExpanded = false }) {
-                if (group != null) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(id = R.string.share)) },
-                        onClick = {
-                            moreExpanded = false
-                            onShareGroup(group)
-                        }
-                    )
-                }
-                DropdownMenuItem(
-                    text = {
-                        Text(text = stringResource(R.string.view_in))
-                    },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = null
-                        )
-                    },
-                    onClick = {
-                        moreExpanded = false
-                        viewInExpanded = true
-                    })
-            }
             if (group != null) {
-                DropdownMenu(
-                    expanded = viewInExpanded,
-                    onDismissRequest = { viewInExpanded = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.view_in_douban)) },
-                        onClick = { viewInDouban(group.uri) })
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.view_in_browser)) },
-                        onClick = {
-                            viewInBrowser(group.url)
-                        })
-
+                var moreExpanded by remember { mutableStateOf(false) }
+                MoreButton(onClick = { moreExpanded = !moreExpanded })
+                DropdownMenuPopup(
+                    expanded = moreExpanded,
+                    onDismissRequest = { moreExpanded = false },
+                ) {
+                    DropdownMenuGroup(
+                        shapes = MenuDefaults.groupShape(index = 0, count = 2),
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(id = R.string.share)) },
+                            onClick = {
+                                moreExpanded = false
+                                onShareGroup(group)
+                            },
+                            shape = MenuDefaults.itemShape(0, 1).shape,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Share,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(MenuDefaults.GroupSpacing))
+                    DropdownMenuGroup(
+                        shapes = MenuDefaults.groupShape(index = 1, count = 2),
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.view_in_douban)) },
+                            onClick = {
+                                moreExpanded = false
+                                viewInDouban(group.uri)
+                            },
+                            shape = MenuDefaults.itemShape(0, 2).shape,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.view_in_browser)) },
+                            onClick = {
+                                moreExpanded = false
+                                viewInBrowser(group.url)
+                            },
+                            shape = MenuDefaults.itemShape(1, 2).shape,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Public,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
+                        )
+                    }
                 }
             }
-
         },
         scrollBehavior = scrollBehavior,
         collapsedHeight = doubeanTopAppBarHeight,

@@ -1,12 +1,17 @@
 package com.github.bumblebee202111.doubean.feature.subjects.review
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,7 +106,7 @@ fun ReviewScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReviewTopAppBar(
     review: ReviewDetail?,
@@ -109,8 +114,7 @@ private fun ReviewTopAppBar(
     onWebViewClick: (String) -> Unit,
     onOpenInDoubanClick: (String) -> Unit,
 ) {
-    var appBarMenuExpanded by rememberSaveable { mutableStateOf(false) }
-    var viewInMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    var menuExpanded by rememberSaveable { mutableStateOf(false) }
 
     DoubeanTopAppBar(
         title = {},
@@ -118,47 +122,48 @@ private fun ReviewTopAppBar(
             BackButton(onClick = onBackClick)
         },
         actions = {
-            MoreButton(onClick = { appBarMenuExpanded = !appBarMenuExpanded })
+            if (review != null) {
+                MoreButton(onClick = { menuExpanded = !menuExpanded })
 
-            DropdownMenu(
-                expanded = appBarMenuExpanded,
-                onDismissRequest = { appBarMenuExpanded = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(text = stringResource(R.string.view_in)) },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = null
+                DropdownMenuPopup(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    DropdownMenuGroup(
+                        shapes = MenuDefaults.groupShape(index = 0, count = 1),
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.view_in_douban)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenInDoubanClick(review.uri)
+                            },
+                            shape = MenuDefaults.itemShape(0, 2).shape,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
                         )
-                    },
-                    onClick = {
-                        appBarMenuExpanded = false
-                        viewInMenuExpanded = true
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.view_in_web)) },
+                            onClick = {
+                                menuExpanded = false
+                                onWebViewClick(review.url)
+                            },
+                            shape = MenuDefaults.itemShape(1, 2).shape,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Public,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
+                        )
                     }
-                )
-            }
-
-            DropdownMenu(
-                expanded = viewInMenuExpanded,
-                onDismissRequest = { viewInMenuExpanded = false }
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.view_in_web)) },
-                    onClick = {
-                        viewInMenuExpanded = false
-                        review?.url?.let(onWebViewClick)
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.view_in_douban)) },
-                    onClick = {
-                        review?.uri?.let {
-                            viewInMenuExpanded = false
-                            onOpenInDoubanClick(it)
-                        }
-                    }
-                )
+                }
             }
         }
     )

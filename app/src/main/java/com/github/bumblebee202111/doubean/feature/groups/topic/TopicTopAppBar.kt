@@ -1,13 +1,19 @@
 package com.github.bumblebee202111.doubean.feature.groups.topic
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -28,7 +34,6 @@ import com.github.bumblebee202111.doubean.ui.component.BackButton
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTopAppBar
 import com.github.bumblebee202111.doubean.ui.component.MoreButton
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopicTopAppBar(
     topic: TopicDetail?,
@@ -39,8 +44,7 @@ fun TopicTopAppBar(
     onOpenInDoubanClick: (String) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    var appBarMenuExpanded by rememberSaveable { mutableStateOf(false) }
-    var viewInMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    var menuExpanded by rememberSaveable { mutableStateOf(false) }
 
     val contextualColors = rememberContextualColors(
         rawHex = topic?.group?.color,
@@ -72,54 +76,75 @@ fun TopicTopAppBar(
             BackButton(onClick = onBackClick)
         },
         actions = {
-            MoreButton(onClick = { appBarMenuExpanded = !appBarMenuExpanded })
+            if (topic != null) {
+                MoreButton(onClick = { menuExpanded = !menuExpanded })
 
-            DropdownMenu(
-                expanded = appBarMenuExpanded,
-                onDismissRequest = { appBarMenuExpanded = false }) {
-                if (topic != null && canJump) {
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(R.string.jump_to_comment)) },
-                        onClick = {
-                            appBarMenuExpanded = false
-                            onJumpToCommentClick()
+                DropdownMenuPopup(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    val groupCount = if (canJump) 2 else 1
+                    if (canJump) {
+                        DropdownMenuGroup(
+                            shapes = MenuDefaults.groupShape(index = 0, count = groupCount),
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(text = stringResource(R.string.jump_to_comment)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onJumpToCommentClick()
+                                },
+                                shape = MenuDefaults.itemShape(0, 1).shape,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.SwapVert,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                    )
+                                },
+                            )
                         }
-                    )
-                }
-                DropdownMenuItem(
-                    text = {
-                        Text(text = stringResource(R.string.view_in))
-                    },
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = null
+                        Spacer(modifier = Modifier.height(MenuDefaults.GroupSpacing))
+                    }
+
+                    DropdownMenuGroup(
+                        shapes = MenuDefaults.groupShape(
+                            index = groupCount - 1,
+                            count = groupCount,
+                        ),
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.view_in_douban)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenInDoubanClick(topic.uri)
+                            },
+                            shape = MenuDefaults.itemShape(0, 2).shape,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
                         )
-                    },
-                    onClick = {
-                        appBarMenuExpanded = false
-                        viewInMenuExpanded = true
-                    })
-            }
-
-            DropdownMenu(
-                expanded = viewInMenuExpanded,
-                onDismissRequest = { viewInMenuExpanded = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.view_in_web)) },
-                    onClick = {
-                        viewInMenuExpanded = false
-                        topic?.url?.let(onWebViewClick)
-                    })
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.view_in_douban)) },
-                    onClick = {
-                        topic?.uri?.let {
-                            viewInMenuExpanded = false
-                            onOpenInDoubanClick(it)
-                        }
-                    })
-
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.view_in_web)) },
+                            onClick = {
+                                menuExpanded = false
+                                onWebViewClick(topic.url)
+                            },
+                            shape = MenuDefaults.itemShape(1, 2).shape,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Public,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                )
+                            },
+                        )
+                    }
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(

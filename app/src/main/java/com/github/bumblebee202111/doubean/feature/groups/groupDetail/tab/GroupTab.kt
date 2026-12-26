@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.feature.groups.groupdetail.tab
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,19 +11,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NotificationAdd
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButtonColors
+import androidx.compose.material3.IconToggleButtonShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -246,7 +247,7 @@ private fun LazyListScope.tabActionsItem(
         }
 
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
@@ -265,79 +266,82 @@ private fun LazyListScope.tabActionsItem(
             Spacer(Modifier.weight(1f))
             val tab = group.tabs.firstOrNull { it.id == tabId }
             if (tab != null && isPinned != null && topicNotificationPreferences != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                val neutralContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                val neutralContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                val toggleColors = IconButtonDefaults.filledTonalIconToggleButtonColors(
+                    containerColor = neutralContainerColor,
+                    contentColor = neutralContentColor,
+                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                val toggleShapes = IconButtonDefaults.toggleableShapes(
+                    shape = MaterialTheme.shapes.small,
+                    pressedShape = MaterialTheme.shapes.extraSmall,
+                    checkedShape = MaterialTheme.shapes.small,
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     if (isPinned || topicNotificationPreferences.notificationsEnabled) {
                         TabNotificationsButton(
                             notificationsEnabled = topicNotificationPreferences.notificationsEnabled,
-                            onOpenPreferencesDialog = onOpenNotificationPreferencesSheet
+                            colors = toggleColors,
+                            shapes = toggleShapes,
+                            onOpenPreferencesDialog = onOpenNotificationPreferencesSheet,
                         )
                     }
-                    IconButton(
-                        onClick = if (isPinned) {
-                            unpinTab
-                        } else {
-                            {
+                    FilledTonalIconToggleButton(
+                        checked = isPinned,
+                        onCheckedChange = {
+                            if (isPinned) {
+                                unpinTab()
+                            } else {
                                 pinTab(group.name, group.avatar, tab.name.orEmpty())
                             }
                         },
+                        shapes = toggleShapes,
+                        colors = toggleColors,
                     ) {
                         Icon(
                             imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                            contentDescription = if (isPinned) stringResource(R.string.unpin_tab) else stringResource(
-                                R.string.pin_tab
-                            ),
-                            modifier = Modifier.size(20.dp),
-                            tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            contentDescription = if (isPinned) {
+                                stringResource(R.string.unpin_tab)
+                            } else {
+                                stringResource(R.string.pin_tab)
+                            },
+                            modifier = Modifier.size(18.dp),
                         )
                     }
-
-                    var moreExpanded by remember { mutableStateOf(false) }
-                    IconButton(
-                        onClick = { moreExpanded = true },
+                    FilledTonalIconButton(
+                        onClick = {
+                            val shareText = buildString {
+                                append(group.name + "|")
+                                append(tab.name)
+                                group.sharingUrl?.let { sharingUrl ->
+                                    append(" $sharingUrl\r\n")
+                                }
+                            }
+                            ShareUtil.share(context, shareText)
+                        },
+                        shapes = IconButtonDefaults.shapes(
+                            shape = MaterialTheme.shapes.small,
+                            pressedShape = MaterialTheme.shapes.extraSmall,
+                        ),
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = neutralContainerColor,
+                            contentColor = neutralContentColor,
+                        ),
                     ) {
                         Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = moreExpanded,
-                        onDismissRequest = { moreExpanded = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        R.string.share
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            },
-                            onClick = {
-                                val shareText = buildString {
-                                    append(group.name + "|")
-                                    append(tab.name)
-                                    group.sharingUrl?.let { sharingUrl ->
-                                        append(" $sharingUrl\r\n")
-                                    }
-                                }
-                                ShareUtil.share(context, shareText)
-
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Outlined.Share,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            imageVector = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.share),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
             }
-
         }
     }
 }
@@ -369,10 +373,15 @@ private fun LazyListScope.topicItems(
 @Composable
 private fun TabNotificationsButton(
     notificationsEnabled: Boolean,
+    colors: IconToggleButtonColors,
+    shapes: IconToggleButtonShapes,
     onOpenPreferencesDialog: () -> Unit,
 ) {
-    IconButton(
-        onClick = onOpenPreferencesDialog,
+    FilledTonalIconToggleButton(
+        checked = notificationsEnabled,
+        onCheckedChange = { onOpenPreferencesDialog() },
+        shapes = shapes,
+        colors = colors,
     ) {
         Icon(
             imageVector = if (notificationsEnabled) {
@@ -380,9 +389,8 @@ private fun TabNotificationsButton(
             } else {
                 Icons.Default.NotificationAdd
             },
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = if (notificationsEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            contentDescription = stringResource(R.string.tab_notification_preferences),
+            modifier = Modifier.size(18.dp),
         )
     }
 }
