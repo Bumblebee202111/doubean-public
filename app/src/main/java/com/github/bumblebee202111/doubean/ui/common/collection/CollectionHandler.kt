@@ -53,31 +53,38 @@ class CollectionHandler(
         id: String,
         douList: ItemDouList,
     ): Boolean? {
+        if (_collectDialogUiState.value?.updatingDouListId != null) return null
+
         val isCollecting = !douList.isCollected
         var newIsCollected: Boolean? = null
 
-        val result = if (isCollecting) {
-            itemDouListRepository.collectItem(type, id, douList.id)
-        } else {
-            itemDouListRepository.uncollectItem(type, id, douList.id)
-        }
+        _collectDialogUiState.update { it?.copy(updatingDouListId = douList.id) }
+        try {
+            val result = if (isCollecting) {
+                itemDouListRepository.collectItem(type, id, douList.id)
+            } else {
+                itemDouListRepository.uncollectItem(type, id, douList.id)
+            }
 
-        when (result) {
-            is AppResult.Success -> {
-                newIsCollected = when (val data = result.data) {
-                    is DouListItem -> true
-                    is CollectionItem -> data.isCollected
-                    else -> null
+            when (result) {
+                is AppResult.Success -> {
+                    newIsCollected = when (val data = result.data) {
+                        is DouListItem -> true
+                        is CollectionItem -> data.isCollected
+                        else -> null
+                    }
+
+                    updateDialogUiState(douList.id, isCollecting)
+                    delay(300L) 
+                    dismissCollectDialog()
                 }
 
-                updateDialogUiState(douList.id, isCollecting)
-                delay(300L) 
-                dismissCollectDialog()
+                is AppResult.Error -> {
+                    snackbarManager.showMessage(result.error.asUiMessage())
+                }
             }
-
-            is AppResult.Error -> {
-                snackbarManager.showMessage(result.error.asUiMessage())
-            }
+        } finally {
+            _collectDialogUiState.update { it?.copy(updatingDouListId = null) }
         }
         return newIsCollected
     }
@@ -153,6 +160,7 @@ class CollectionHandler(
     private fun updateDialogUiState(douListId: String, newIsCollectedForList: Boolean) {
         _collectDialogUiState.update { currentUiState ->
             currentUiState?.copy(
+                updatingDouListId = null,
                 douLists = currentUiState.douLists.map {
                     if (it.id == douListId) it.copy(isCollected = newIsCollectedForList) else it
                 }

@@ -42,8 +42,8 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.model.subject.TvDetail
 import com.github.bumblebee202111.doubean.ui.common.CollectDialogUiState
+import com.github.bumblebee202111.doubean.ui.common.CollectDouListSheet
 import com.github.bumblebee202111.doubean.ui.common.CreateDouListDialog
-import com.github.bumblebee202111.doubean.ui.common.DouListDialog
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.FullScreenLoadingIndicator
 import com.github.bumblebee202111.doubean.util.OpenInUtils
@@ -141,7 +141,7 @@ fun SubjectScreen(
     }
 
     collectDialogUiState?.let { state ->
-        DouListDialog(
+        CollectDouListSheet(
             uiState = state,
             onDismissRequest = onDismissCollectDialog,
             onDouListClick = onToggleCollection,

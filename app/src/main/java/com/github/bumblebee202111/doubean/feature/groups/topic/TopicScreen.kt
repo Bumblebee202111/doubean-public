@@ -56,8 +56,8 @@ import com.github.bumblebee202111.doubean.model.group.TopicComment
 import com.github.bumblebee202111.doubean.model.group.TopicCommentSortBy
 import com.github.bumblebee202111.doubean.model.group.TopicDetail
 import com.github.bumblebee202111.doubean.ui.common.CollectDialogUiState
+import com.github.bumblebee202111.doubean.ui.common.CollectDouListSheet
 import com.github.bumblebee202111.doubean.ui.common.CreateDouListDialog
-import com.github.bumblebee202111.doubean.ui.common.DouListDialog
 import com.github.bumblebee202111.doubean.ui.component.DoubeanHorizontalDivider
 import com.github.bumblebee202111.doubean.ui.component.FullScreenErrorWithRetry
 import com.github.bumblebee202111.doubean.ui.component.FullScreenLoadingIndicator
@@ -360,7 +360,7 @@ fun TopicScreen(
     }
 
     collectDialogUiState?.let { state ->
-        DouListDialog(
+        CollectDouListSheet(
             uiState = state,
             onDismissRequest = onDismissCollectDialog,
             onDouListClick = onToggleCollection,
