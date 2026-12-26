@@ -1,6 +1,9 @@
 package com.github.bumblebee202111.doubean.feature.subjects.detail
 
 import android.content.Intent
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -16,13 +19,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.feature.subjects.common.InterestSortType
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectDetailHeader
-import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectReviewsSheetContent
-import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectScaffold
+import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectReviewsSheet
 import com.github.bumblebee202111.doubean.feature.subjects.common.SubjectTopBar
 import com.github.bumblebee202111.doubean.feature.subjects.common.rememberRecommendSubjectClickHandler
 import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoBookSeriesModuleItem
@@ -31,6 +35,7 @@ import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoCel
 import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoInterestsModuleItem
 import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoIntroModuleItem
 import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoRecommendModuleItem
+import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoReviewsModuleItem
 import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoSongsModuleItem
 import com.github.bumblebee202111.doubean.feature.subjects.common.subjectInfoTrailersModuleItem
 import com.github.bumblebee202111.doubean.model.doulist.ItemDouList
@@ -65,6 +70,7 @@ fun SubjectScreen(
     val showCreateDouListDialog by viewModel.showCreateDouListDialog.collectAsStateWithLifecycle()
 
     SubjectScreen(
+        subjectType = viewModel.subjectType,
         uiState = uiState,
         collectDialogUiState = collectDialogUiState,
         showCreateDouListDialog = showCreateDouListDialog,
@@ -94,6 +100,7 @@ fun SubjectScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubjectScreen(
+    subjectType: SubjectType,
     uiState: SubjectUiState,
     collectDialogUiState: CollectDialogUiState?,
     showCreateDouListDialog: Boolean,
@@ -117,6 +124,7 @@ fun SubjectScreen(
     onRetryClick: () -> Unit,
 ) {
     var showSubjectInfoSheet by rememberSaveable { mutableStateOf(false) }
+    var showReviewsSheet by rememberSaveable { mutableStateOf(false) }
 
     if (showSubjectInfoSheet && uiState is SubjectUiState.Success) {
         ModalBottomSheet(
@@ -140,6 +148,16 @@ fun SubjectScreen(
         }
     }
 
+    if (showReviewsSheet && uiState is SubjectUiState.Success) {
+        SubjectReviewsSheet(
+            subjectType = uiState.subject.type,
+            reviews = uiState.reviews,
+            onDismissRequest = { showReviewsSheet = false },
+            onReviewClick = onReviewClick,
+            onUserClick = onUserClick,
+        )
+    }
+
     collectDialogUiState?.let { state ->
         CollectDouListSheet(
             uiState = state,
@@ -157,35 +175,32 @@ fun SubjectScreen(
     }
 
     val context = LocalContext.current
+    val layoutDirection = LocalLayoutDirection.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    val topBar: @Composable () -> Unit = {
-        SubjectTopBar(
-            subjectType = (uiState as? SubjectUiState.Success)?.subject?.type
-                ?: SubjectType.UNSUPPORTED,
-            subject = (uiState as? SubjectUiState.Success)?.subject,
-            isLoggedIn = (uiState as? SubjectUiState.Success)?.isLoggedIn == true,
-            onBackClick = onBackClick,
-            onCollectClick = onCollectClick,
-            scrollBehavior = scrollBehavior,
-        )
-    }
-
-    when (uiState) {
-        is SubjectUiState.Success -> {
-            SubjectScaffold(
-                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-                reviewsSheetContent = {
-                    SubjectReviewsSheetContent(
-                        subjectType = uiState.subject.type,
-                        reviews = uiState.reviews,
-                        onReviewClick = onReviewClick,
-                        onUserClick = onUserClick
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            SubjectTopBar(
+                subjectType = (uiState as? SubjectUiState.Success)?.subject?.type ?: subjectType,
+                subject = (uiState as? SubjectUiState.Success)?.subject,
+                isLoggedIn = (uiState as? SubjectUiState.Success)?.isLoggedIn == true,
+                onBackClick = onBackClick,
+                onCollectClick = onCollectClick,
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { innerPadding ->
+        when (uiState) {
+            is SubjectUiState.Success -> {
+                LazyColumn(
+                    contentPadding = PaddingValues(
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        top = innerPadding.calculateTopPadding(),
+                        end = innerPadding.calculateEndPadding(layoutDirection),
+                        bottom = innerPadding.calculateBottomPadding() + 16.dp,
                     )
-                },
-                topBar = topBar
-            ) { innerPadding ->
-                LazyColumn(contentPadding = innerPadding) {
+                ) {
                     with(uiState) {
                         item {
                             SubjectDetailHeader(
@@ -258,6 +273,14 @@ fun SubjectScreen(
                             onSortChange = onToggleInterestSort
                         )
 
+                        subjectInfoReviewsModuleItem(
+                            subjectType = subject.type,
+                            reviews = reviews,
+                            onReviewClick = onReviewClick,
+                            onUserClick = onUserClick,
+                            onViewAllClick = { showReviewsSheet = true },
+                        )
+
                         if (subject is BookDetail) {
                             subject.bookSeries?.let { series ->
                                 subjectInfoBookSeriesModuleItem(
@@ -291,22 +314,12 @@ fun SubjectScreen(
                     }
                 }
             }
-        }
 
-        is SubjectUiState.Loading -> {
-            Scaffold(
-                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-                topBar = topBar,
-            ) { innerPadding ->
+            is SubjectUiState.Loading -> {
                 FullScreenLoadingIndicator(contentPadding = innerPadding)
             }
-        }
 
-        is SubjectUiState.Error -> {
-            Scaffold(
-                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-                topBar = topBar,
-            ) { innerPadding ->
+            is SubjectUiState.Error -> {
                 FullScreenErrorWithRetry(
                     message = uiState.message.getString(),
                     onRetryClick = onRetryClick,
