@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Reply
@@ -31,7 +33,11 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +51,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -75,6 +84,7 @@ import com.github.bumblebee202111.doubean.ui.component.ExpandCollapseText
 import com.github.bumblebee202111.doubean.ui.component.ListItemCount
 import com.github.bumblebee202111.doubean.ui.component.ListItemImages
 import com.github.bumblebee202111.doubean.ui.component.UserProfileImage
+import com.github.bumblebee202111.doubean.ui.component.doubeanConnectedToggleButtonShapes
 import com.github.bumblebee202111.doubean.util.DateTimeStyle
 import com.github.bumblebee202111.doubean.util.toRelativeString
 import java.time.LocalDateTime
@@ -633,51 +643,56 @@ private fun ReviewStats(review: SubjectReview) {
     }
 }
 
+private val InterestSortOptions = listOf(
+    InterestSortType.DEFAULT to R.string.interest_sort_default,
+    InterestSortType.HOT to R.string.interest_sort_hot,
+)
+
 @Composable
 private fun InterestSortToggle(
     currentSort: InterestSortType,
     onSortChange: (InterestSortType) -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        SortText(
-            text = stringResource(R.string.interest_sort_default),
-            isActive = currentSort == InterestSortType.DEFAULT,
-            onClick = { onSortChange(InterestSortType.DEFAULT) }
-        )
-        SortText(
-            text = stringResource(R.string.interest_sort_hot),
-            isActive = currentSort == InterestSortType.HOT,
-            onClick = { onSortChange(InterestSortType.HOT) }
-        )
-    }
-}
-
-@Composable
-private fun SortText(
-    text: String,
-    isActive: Boolean,
-    onClick: () -> Unit,
-) {
-    Text(
-        text = text,
-        style = if (isActive) {
-            MaterialTheme.typography.labelLargeEmphasized
-        } else {
-            MaterialTheme.typography.labelLarge
-        },
-        color = if (isActive) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-        },
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.extraSmall)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+    val toggleColors = FilledTonalToggleButtonDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     )
+
+    Row(
+        modifier = Modifier.selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        InterestSortOptions.forEachIndexed { index, (sortType, labelResId) ->
+            val isSelected = currentSort == sortType
+            FilledTonalToggleButton(
+                checked = isSelected,
+                onCheckedChange = { checked ->
+                    if (checked) {
+                        onSortChange(sortType)
+                    }
+                },
+                modifier = Modifier
+                    .heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
+                    .semantics { role = Role.RadioButton },
+                shapes = doubeanConnectedToggleButtonShapes(
+                    index = index,
+                    count = InterestSortOptions.size,
+                ),
+                colors = toggleColors,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(labelResId),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
 }
 
 @Composable
