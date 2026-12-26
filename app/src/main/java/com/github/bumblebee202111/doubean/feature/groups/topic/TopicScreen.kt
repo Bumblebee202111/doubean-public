@@ -160,7 +160,7 @@ fun TopicScreen(
     onCreateAndCollect: (title: String) -> Unit,
 ) {
     val context = LocalContext.current
-    var shouldShowDialog by rememberSaveable { mutableStateOf(false) }
+    var showJumpToCommentSheet by rememberSaveable { mutableStateOf(false) }
 
     var scrollToCommentItemIndex: Int? by remember { mutableStateOf(null) }
     val listState = rememberLazyListState()
@@ -222,7 +222,7 @@ fun TopicScreen(
                 topic = topicResult?.data,
                 canJump = canJump,
                 onBackClick = onBackClick,
-                onJumpToCommentClick = { shouldShowDialog = true },
+                onJumpToCommentClick = { showJumpToCommentSheet = true },
                 onWebViewClick = onWebViewClick,
                 onOpenInDoubanClick = { OpenInUtils.openInDouban(context, it) },
                 scrollBehavior = scrollBehavior,
@@ -343,18 +343,20 @@ fun TopicScreen(
         }
     }
 
-    if (shouldShowDialog && canJump) {
+    if (showJumpToCommentSheet && canJump) {
         val firstVisibleItemIndex by remember { derivedStateOf { listState.firstVisibleItemIndex } }
-        JumpToCommentOfIndexDialog(
-            currentCommentIndex = (firstVisibleItemIndex - itemCountBeforeComments).coerceAtLeast(
-                0
-            ),
+        val maxCommentIndex = (commentCount - 1).coerceAtLeast(0)
+        JumpToCommentSheet(
+            currentCommentIndex = (firstVisibleItemIndex - itemCountBeforeComments)
+                .coerceIn(0, maxCommentIndex),
             commentCount = commentCount,
             onDismissRequest = {
-                shouldShowDialog = false
-            }) { index ->
-            scrollToCommentItemIndex = index
-        }
+                showJumpToCommentSheet = false
+            },
+            onJumpToComment = { index ->
+                scrollToCommentItemIndex = index
+            },
+        )
     }
 
     collectDialogUiState?.let { state ->

@@ -39,43 +39,60 @@ private fun doubeanButtonShapes(): ButtonShapes = ButtonDefaults.shapes(
 )
 
 @Composable
+private fun connectedSegmentShape(
+    index: Int,
+    count: Int,
+): Shape = when {
+    count <= 1 -> MaterialTheme.shapes.small
+    index == 0 -> RoundedCornerShape(
+        topStart = ConnectedOuterCorner,
+        bottomStart = ConnectedOuterCorner,
+        topEnd = ConnectedInnerCorner,
+        bottomEnd = ConnectedInnerCorner,
+    )
+
+    index == count - 1 -> RoundedCornerShape(
+        topStart = ConnectedInnerCorner,
+        bottomStart = ConnectedInnerCorner,
+        topEnd = ConnectedOuterCorner,
+        bottomEnd = ConnectedOuterCorner,
+    )
+
+    else -> RoundedCornerShape(ConnectedInnerCorner)
+}
+
+@Composable
+fun doubeanConnectedButtonShapes(
+    index: Int,
+    count: Int,
+): ButtonShapes = ButtonDefaults.shapes(
+    shape = connectedSegmentShape(index, count),
+    pressedShape = MaterialTheme.shapes.extraSmall,
+)
+
+@Composable
 fun doubeanConnectedToggleButtonShapes(
     index: Int,
     count: Int,
 ): ToggleButtonShapes {
+    val shape = connectedSegmentShape(index, count)
     val pressedShape = MaterialTheme.shapes.extraSmall
     val checkedShape = MaterialTheme.shapes.small
     return when {
-        count <= 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
-            shape = checkedShape,
-            pressedShape = pressedShape,
-            checkedShape = checkedShape,
-        )
-
-        index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
-            shape = RoundedCornerShape(
-                topStart = ConnectedOuterCorner,
-                bottomStart = ConnectedOuterCorner,
-                topEnd = ConnectedInnerCorner,
-                bottomEnd = ConnectedInnerCorner,
-            ),
+        count <= 1 || index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+            shape = shape,
             pressedShape = pressedShape,
             checkedShape = checkedShape,
         )
 
         index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes(
-            shape = RoundedCornerShape(
-                topStart = ConnectedInnerCorner,
-                bottomStart = ConnectedInnerCorner,
-                topEnd = ConnectedOuterCorner,
-                bottomEnd = ConnectedOuterCorner,
-            ),
+            shape = shape,
             pressedShape = pressedShape,
             checkedShape = checkedShape,
         )
 
         else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
-            shape = RoundedCornerShape(ConnectedInnerCorner),
+            shape = shape,
             pressedShape = pressedShape,
             checkedShape = checkedShape,
         )
