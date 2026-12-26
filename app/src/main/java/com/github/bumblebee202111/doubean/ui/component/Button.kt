@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -19,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -26,11 +29,58 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
+private val ConnectedOuterCorner = 8.dp
+private val ConnectedInnerCorner = 3.dp
+
 @Composable
 private fun doubeanButtonShapes(): ButtonShapes = ButtonDefaults.shapes(
     shape = MaterialTheme.shapes.small,
     pressedShape = MaterialTheme.shapes.extraSmall,
 )
+
+@Composable
+fun doubeanConnectedToggleButtonShapes(
+    index: Int,
+    count: Int,
+): ToggleButtonShapes {
+    val pressedShape = MaterialTheme.shapes.extraSmall
+    val checkedShape = MaterialTheme.shapes.small
+    return when {
+        count <= 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+            shape = checkedShape,
+            pressedShape = pressedShape,
+            checkedShape = checkedShape,
+        )
+
+        index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+            shape = RoundedCornerShape(
+                topStart = ConnectedOuterCorner,
+                bottomStart = ConnectedOuterCorner,
+                topEnd = ConnectedInnerCorner,
+                bottomEnd = ConnectedInnerCorner,
+            ),
+            pressedShape = pressedShape,
+            checkedShape = checkedShape,
+        )
+
+        index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes(
+            shape = RoundedCornerShape(
+                topStart = ConnectedInnerCorner,
+                bottomStart = ConnectedInnerCorner,
+                topEnd = ConnectedOuterCorner,
+                bottomEnd = ConnectedOuterCorner,
+            ),
+            pressedShape = pressedShape,
+            checkedShape = checkedShape,
+        )
+
+        else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
+            shape = RoundedCornerShape(ConnectedInnerCorner),
+            pressedShape = pressedShape,
+            checkedShape = checkedShape,
+        )
+    }
+}
 
 @Composable
 fun DoubeanButton(

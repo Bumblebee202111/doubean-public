@@ -44,7 +44,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.github.bumblebee202111.doubean.R
-import com.github.bumblebee202111.doubean.feature.groups.shared.GroupNotificationPreferencesDialog
+import com.github.bumblebee202111.doubean.feature.groups.shared.GroupNotificationPreferencesSheet
 import com.github.bumblebee202111.doubean.feature.groups.shared.SortTopicsByDropDownMenu
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItem
 import com.github.bumblebee202111.doubean.feature.groups.shared.TopicItemHeader
@@ -119,7 +119,7 @@ fun GroupTab(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
 
-    var openAlertDialog by remember { mutableStateOf(false) }
+    var showNotificationPreferencesSheet by remember { mutableStateOf(false) }
 
     val isRefreshing = topicPagingItems.loadState.refresh is LoadState.Loading
 
@@ -158,7 +158,9 @@ fun GroupTab(
                             topicNotificationPreferences = topicNotificationPreferences,
                             group = group,
                             sortBy = sortBy,
-                            onOpenAlertDialog = { openAlertDialog = true },
+                            onOpenNotificationPreferencesSheet = {
+                                showNotificationPreferencesSheet = true
+                            },
                             onSortByClick = updateSortBy,
                             unpinTab = unpinTab,
                             pinTab = pinTab
@@ -197,19 +199,18 @@ fun GroupTab(
             state = pullToRefreshState
         )
 
-        if (openAlertDialog) {
-            group?.tabs?.find { it.id == tabId }?.let { tab ->
+        if (showNotificationPreferencesSheet) {
+            group?.tabs?.find { it.id == tabId }?.let {
                 if (topicNotificationPreferences != null) {
-                    GroupNotificationPreferencesDialog(
+                    GroupNotificationPreferencesSheet(
                         titleTextResId = R.string.tab_notification_preferences,
                         initialPreference = topicNotificationPreferences,
                         onDismissRequest = {
-                            openAlertDialog = false
-                        }) { preferencesToSave ->
-                        saveNotificationsPreference(
-                            preferencesToSave
-                        )
-                        openAlertDialog = false
+                            showNotificationPreferencesSheet = false
+                        },
+                    ) { preferencesToSave ->
+                        saveNotificationsPreference(preferencesToSave)
+                        showNotificationPreferencesSheet = false
                     }
                 }
             }
@@ -223,7 +224,7 @@ private fun LazyListScope.tabActionsItem(
     topicNotificationPreferences: GroupNotificationPreferences?,
     group: GroupDetail,
     sortBy: TopicSortBy?,
-    onOpenAlertDialog: () -> Unit,
+    onOpenNotificationPreferencesSheet: () -> Unit,
     onSortByClick: (topicSortBy: TopicSortBy) -> Unit,
     unpinTab: () -> Unit,
     pinTab: (groupName: String?, groupAvatar: String?, tabName: String) -> Unit,
@@ -268,7 +269,7 @@ private fun LazyListScope.tabActionsItem(
                     if (isPinned || topicNotificationPreferences.notificationsEnabled) {
                         TabNotificationsButton(
                             notificationsEnabled = topicNotificationPreferences.notificationsEnabled,
-                            onOpenPreferencesDialog = onOpenAlertDialog
+                            onOpenPreferencesDialog = onOpenNotificationPreferencesSheet
                         )
                     }
                     IconButton(

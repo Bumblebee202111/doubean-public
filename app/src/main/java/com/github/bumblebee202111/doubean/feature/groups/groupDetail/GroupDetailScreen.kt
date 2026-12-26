@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.groupdetail.tab.GroupTab
-import com.github.bumblebee202111.doubean.feature.groups.shared.GroupNotificationPreferencesDialog
+import com.github.bumblebee202111.doubean.feature.groups.shared.GroupNotificationPreferencesSheet
 import com.github.bumblebee202111.doubean.model.group.GroupDetail
 import com.github.bumblebee202111.doubean.model.group.GroupMemberRole
 import com.github.bumblebee202111.doubean.model.group.GroupNotificationPreferences
@@ -120,7 +120,7 @@ fun GroupDetailScreen(
     onRetryClick: () -> Unit,
 ) {
 
-    var openNotificationsPreferenceDialog by remember { mutableStateOf(false) }
+    var showNotificationPreferencesSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -157,7 +157,7 @@ fun GroupDetailScreen(
                 uiState = uiState,
                 scrollBehavior = scrollBehavior,
                 showNotificationsPrefDialog = {
-                    openNotificationsPreferenceDialog = true
+                    showNotificationPreferencesSheet = true
                 },
                 subscribeGroup = subscribeGroup,
                 unsubscribeGroup = unsubscribeGroup,
@@ -207,14 +207,14 @@ fun GroupDetailScreen(
 
                 }
 
-                if (notificationPreferences != null && openNotificationsPreferenceDialog) {
-                    GroupNotificationPreferencesDialog(
+                if (notificationPreferences != null && showNotificationPreferencesSheet) {
+                    GroupNotificationPreferencesSheet(
                         titleTextResId = R.string.group_notification_preferences,
                         initialPreference = notificationPreferences,
-                        onDismissRequest = { openNotificationsPreferenceDialog = false }
+                        onDismissRequest = { showNotificationPreferencesSheet = false }
                     ) { preferenceToSave ->
                         saveNotificationsPreference(preferenceToSave)
-                        openNotificationsPreferenceDialog = false
+                        showNotificationPreferencesSheet = false
                     }
                 }
             }

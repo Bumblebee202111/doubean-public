@@ -61,8 +61,13 @@ fun PreferenceGroup(
 }
 
 @Composable
-fun preferenceItemColors(): ListItemColors = ListItemDefaults.segmentedColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+fun preferenceItemColors(
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+): ListItemColors = ListItemDefaults.segmentedColors(
+    containerColor = containerColor,
+    contentColor = contentColor,
+    disabledContainerColor = containerColor,
 )
 
 @Composable
@@ -88,6 +93,7 @@ fun SwitchPreferenceItem(
     summary: String? = null,
     onInfoClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     shapes: ListItemShapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
     colors: ListItemColors = preferenceItemColors(),
 ) {
@@ -95,11 +101,13 @@ fun SwitchPreferenceItem(
         onClick = { onCheckedChange(!checked) },
         shapes = shapes,
         modifier = modifier,
+        enabled = enabled,
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = {
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
+                enabled = enabled,
             )
         },
         colors = colors,
@@ -112,6 +120,7 @@ fun SwitchPreferenceItem(
                 if (onInfoClick != null) {
                     InfoButton(
                         onClick = onInfoClick,
+                        enabled = enabled,
                         contentDescription = stringResource(R.string.more_info),
                     )
                 }
@@ -128,6 +137,7 @@ fun ClickablePreferenceItem(
     trailingContent: @Composable (() -> Unit)? = null,
     onInfoClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     shapes: ListItemShapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
     colors: ListItemColors = preferenceItemColors(),
 ) {
@@ -135,6 +145,7 @@ fun ClickablePreferenceItem(
         onClick = onClick,
         shapes = shapes,
         modifier = modifier,
+        enabled = enabled,
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = trailingContent,
         colors = colors,
@@ -147,6 +158,41 @@ fun ClickablePreferenceItem(
                 if (onInfoClick != null) {
                     InfoButton(
                         onClick = onInfoClick,
+                        enabled = enabled,
+                        contentDescription = stringResource(R.string.more_info),
+                    )
+                }
+            }
+        },
+    )
+}
+
+@Composable
+fun ContentPreferenceItem(
+    title: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onInfoClick: (() -> Unit)? = null,
+    shapes: ListItemShapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+    colors: ListItemColors = preferenceItemColors(),
+    supportingContent: @Composable () -> Unit,
+) {
+    SegmentedListItem(
+        shapes = shapes,
+        modifier = modifier,
+        enabled = enabled,
+        supportingContent = supportingContent,
+        colors = colors,
+        content = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (onInfoClick != null) {
+                    InfoButton(
+                        onClick = onInfoClick,
+                        enabled = enabled,
                         contentDescription = stringResource(R.string.more_info),
                     )
                 }
