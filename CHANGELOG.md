@@ -1,6 +1,18 @@
 Change Log
 ==========
 
+## Version 0.15.0
+
+### Highlights
+- **Material 3 Expressive Redesign**: Refreshed colors, Chinese-optimized typography, transitions, and layouts across topics, subjects, statuses, login, and settings.
+- **Appearance Settings**: Added Light, Dark, and System theme modes with Dynamic Color support.
+- **Redesigned Interests**: Rebuilt with status tabs and switchable grid/list views (https://github.com/Bumblebee202111/doubean-public/issues/53, https://github.com/Bumblebee202111/doubean-public/issues/55).
+
+### Improvements & Fixes
+- **Topics, Doulists & Notifications**: Unified the topic action bar with synced reaction counts, and upgraded jump-to-comment, DouList collection, and group notification preferences to bottom sheets.
+- **Performance**: Faster startup and smoother UI by offloading main-thread I/O and deferring WebView initialization.
+- **Stability**: Improved session handling, token refresh, and account sync, and fixed paging, WebView, search input, status card, and layout bugs.
+
 ## Version 0.15.0-beta.2
 
 - **Interests**: Redesigned with status tabs (Done / Doing / Wish), list & cover-grid toggle, and
