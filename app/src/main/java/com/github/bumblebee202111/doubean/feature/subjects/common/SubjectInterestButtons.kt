@@ -20,15 +20,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.bumblebee202111.doubean.model.subject.MarkableSubject
 import com.github.bumblebee202111.doubean.model.subject.Rating
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
-import com.github.bumblebee202111.doubean.ui.common.subject.SubjectCurrentStatusIconVector
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectCurrentStatusIconRes
 import com.github.bumblebee202111.doubean.ui.common.subject.SubjectSingleInterestButtonContent
-import com.github.bumblebee202111.doubean.ui.common.subject.SubjectStatusActionIconsMap
+import com.github.bumblebee202111.doubean.ui.common.subject.SubjectStatusActionIconResMap
 import com.github.bumblebee202111.doubean.ui.component.DoubeanTextButton
 import com.github.bumblebee202111.doubean.ui.component.doubeanConnectedToggleButtonShapes
 import kotlin.math.roundToInt
@@ -87,16 +88,16 @@ fun SubjectInterestButtons(
                     ),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 ) {
-                    val icon =
-                        if (isSelected) SubjectCurrentStatusIconVector
-                        else SubjectStatusActionIconsMap.getValue(status).asVector()
+                    val iconResId =
+                        if (isSelected) SubjectCurrentStatusIconRes
+                        else SubjectStatusActionIconResMap.getValue(status)
                     val textResId = if (isSelected) {
                         subject.type.statusTextResIds.getValue(status)
                     } else {
                         subject.type.statusActionTextResIds.getValue(status)
                     }
                     Icon(
-                        imageVector = icon,
+                        painter = painterResource(iconResId),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
@@ -124,8 +125,7 @@ fun SubjectInterestUnmarkButton(
         onUpdateStatus(SubjectInterestStatus.MARK_STATUS_UNMARK, null)
     }) {
         SubjectSingleInterestButtonContent(
-            iconVector = SubjectStatusActionIconsMap.getValue(SubjectInterestStatus.MARK_STATUS_UNMARK)
-                .asVector(),
+            iconResId = SubjectStatusActionIconResMap.getValue(SubjectInterestStatus.MARK_STATUS_UNMARK),
             textResId = subject.type.statusActionTextResIds.getValue(SubjectInterestStatus.MARK_STATUS_UNMARK)
         )
     }

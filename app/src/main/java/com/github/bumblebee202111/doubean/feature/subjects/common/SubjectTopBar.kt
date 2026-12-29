@@ -1,9 +1,6 @@
 package com.github.bumblebee202111.doubean.feature.subjects.common
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -20,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.github.bumblebee202111.doubean.R
@@ -93,7 +91,7 @@ fun SubjectTopBar(
                             shape = MenuDefaults.itemShape(itemIndex++, itemCount).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.BookmarkBorder,
+                                    painter = painterResource(R.drawable.ic_bookmark),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )
@@ -109,7 +107,7 @@ fun SubjectTopBar(
                         shape = MenuDefaults.itemShape(itemIndex, itemCount).shape,
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                painter = painterResource(R.drawable.ic_open_in_new),
                                 contentDescription = null,
                                 modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                             )

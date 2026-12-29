@@ -4,8 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -23,7 +21,9 @@ import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.github.bumblebee202111.doubean.R
 
 @Composable
 fun doubeanConnectedButtonShapes(
@@ -155,7 +155,7 @@ fun InfoButton(
         enabled = enabled,
     ) {
         Icon(
-            imageVector = Icons.Outlined.Info,
+            painter = painterResource(R.drawable.ic_info),
             contentDescription = contentDescription,
             modifier = Modifier.size(18.dp),
             tint = if (enabled) tint else LocalContentColor.current,

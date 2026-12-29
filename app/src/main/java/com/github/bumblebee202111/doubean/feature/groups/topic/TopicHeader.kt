@@ -22,13 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
@@ -53,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -306,7 +300,9 @@ private fun TopicActionBar(
                     contentPadding = buttonContentPadding,
                 ) {
                     Icon(
-                        imageVector = if (isVoted) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                        painter = painterResource(
+                            if (isVoted) R.drawable.ic_thumb_up_filled else R.drawable.ic_thumb_up
+                        ),
                         contentDescription = pluralStringResource(
                             R.plurals.likes,
                             likeCount,
@@ -333,11 +329,13 @@ private fun TopicActionBar(
                     contentPadding = buttonContentPadding,
                 ) {
                     Icon(
-                        imageVector = if (isCollected) {
-                            Icons.Filled.Bookmark
-                        } else {
-                            Icons.Outlined.BookmarkBorder
-                        },
+                        painter = painterResource(
+                            if (isCollected) {
+                                R.drawable.ic_bookmark_filled
+                            } else {
+                                R.drawable.ic_bookmark
+                            }
+                        ),
                         contentDescription = pluralStringResource(
                             R.plurals.collections,
                             collectionsCount,
@@ -364,7 +362,7 @@ private fun TopicActionBar(
                     contentPadding = buttonContentPadding,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Repeat,
+                        painter = painterResource(R.drawable.ic_repeat),
                         contentDescription = pluralStringResource(
                             R.plurals.reshares,
                             resharesCount,
@@ -392,7 +390,7 @@ private fun TopicActionBar(
                 ),
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Share,
+                    painter = painterResource(R.drawable.ic_share),
                     contentDescription = stringResource(R.string.share),
                     modifier = Modifier.size(18.dp),
                 )
@@ -404,13 +402,13 @@ private fun TopicActionBar(
             ) {
                 if (likeCount > 0) {
                     ListItemCount(
-                        iconVector = Icons.Outlined.ThumbUp,
+                        iconResId = R.drawable.ic_thumb_up,
                         count = likeCount,
                     )
                 }
                 if (collectionsCount > 0) {
                     ListItemCount(
-                        iconVector = Icons.Outlined.BookmarkBorder,
+                        iconResId = R.drawable.ic_bookmark,
                         count = collectionsCount,
                     )
                 }
@@ -429,7 +427,7 @@ private fun TopicActionBar(
                         contentPadding = buttonContentPadding,
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Repeat,
+                            painter = painterResource(R.drawable.ic_repeat),
                             contentDescription = pluralStringResource(
                                 R.plurals.reshares,
                                 resharesCount,
@@ -452,7 +450,7 @@ private fun TopicActionBar(
                     contentPadding = buttonContentPadding,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Share,
+                        painter = painterResource(R.drawable.ic_share),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )

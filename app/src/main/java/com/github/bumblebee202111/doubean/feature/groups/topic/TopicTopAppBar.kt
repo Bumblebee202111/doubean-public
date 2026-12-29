@@ -4,10 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -23,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.github.bumblebee202111.doubean.R
@@ -97,7 +94,7 @@ fun TopicTopAppBar(
                                 shape = MenuDefaults.itemShape(0, 1).shape,
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Outlined.SwapVert,
+                                        painter = painterResource(R.drawable.ic_swap_vert),
                                         contentDescription = null,
                                         modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                     )
@@ -122,7 +119,7 @@ fun TopicTopAppBar(
                             shape = MenuDefaults.itemShape(0, 2).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    painter = painterResource(R.drawable.ic_open_in_new),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )
@@ -137,7 +134,7 @@ fun TopicTopAppBar(
                             shape = MenuDefaults.itemShape(1, 2).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.Public,
+                                    painter = painterResource(R.drawable.ic_public),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )

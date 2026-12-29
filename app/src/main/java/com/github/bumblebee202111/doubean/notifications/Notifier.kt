@@ -47,7 +47,7 @@ class Notifier @Inject constructor(@ApplicationContext private val context: Cont
                 TOPIC_NOTIFICATION_CHANNEL_ID,
             )
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setSmallIcon(R.drawable.ic_notifications)
+                .setSmallIcon(R.drawable.ic_notifications_filled)
                 .setContentTitle(topic.title)
                 .setContentText(topic.notificationContentText())
                 .setContentIntent(topicPendingIntent(context, topic))
@@ -66,7 +66,7 @@ class Notifier @Inject constructor(@ApplicationContext private val context: Cont
             )
             
             .setContentText(topics.first().title)
-            .setSmallIcon(R.drawable.ic_notifications)
+            .setSmallIcon(R.drawable.ic_notifications_filled)
             
             .setGroup(GROUP_KEY_TOPIC_NOTIFICATION)
             

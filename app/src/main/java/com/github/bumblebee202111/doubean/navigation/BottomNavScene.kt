@@ -12,6 +12,7 @@ import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -59,7 +60,9 @@ data class BottomNavScene(
                         ShortNavigationBarItem(
                             icon = {
                                 Icon(
-                                    imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                                    painter = painterResource(
+                                        if (selected) destination.selectedIconResId else destination.unselectedIconResId
+                                    ),
                                     contentDescription = null
                                 )
                             },

@@ -14,14 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.NotificationAdd
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
@@ -55,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -368,7 +361,7 @@ fun GroupDetailTopBar(
                             modifier = Modifier.weight(1f)
                         )
                         Icon(
-                            imageVector = Icons.Default.ChevronRight,
+                            painter = painterResource(R.drawable.ic_chevron_right),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
@@ -406,7 +399,7 @@ fun GroupDetailTopBar(
                             shape = MenuDefaults.itemShape(0, 1).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.Share,
+                                    painter = painterResource(R.drawable.ic_share),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )
@@ -426,7 +419,7 @@ fun GroupDetailTopBar(
                             shape = MenuDefaults.itemShape(0, 2).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    painter = painterResource(R.drawable.ic_open_in_new),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )
@@ -441,7 +434,7 @@ fun GroupDetailTopBar(
                             shape = MenuDefaults.itemShape(1, 2).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.Public,
+                                    painter = painterResource(R.drawable.ic_public),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )
@@ -576,11 +569,13 @@ private fun GroupNotificationsButton(
         onClick = onOpenPreferencesDialog,
     ) {
         Icon(
-            imageVector = if (notificationsEnabled) {
-                Icons.Filled.Notifications
-            } else {
-                Icons.Filled.NotificationAdd
-            },
+            painter = painterResource(
+                if (notificationsEnabled) {
+                    R.drawable.ic_notifications_filled
+                } else {
+                    R.drawable.ic_notification_add
+                }
+            ),
             contentDescription = null,
             tint = if (notificationsEnabled) {
                 accentColor
@@ -608,7 +603,7 @@ private fun GroupDescriptionSheetContent(
             )
             IconButton(onClick = onClose) {
                 Icon(
-                    Icons.Default.Close,
+                    painter = painterResource(R.drawable.ic_close),
                     contentDescription = stringResource(R.string.content_description_close)
                 )
             }

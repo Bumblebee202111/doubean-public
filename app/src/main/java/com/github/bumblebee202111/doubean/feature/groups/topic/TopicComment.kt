@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -118,7 +116,7 @@ fun TopicComment(
                 }
                 comment.voteCount.takeIf { it > 0 }?.let {
                     Spacer(modifier = Modifier.height(8.dp))
-                    ListItemCount(iconVector = Icons.Outlined.ThumbUp, count = it)
+                    ListItemCount(iconResId = R.drawable.ic_thumb_up, count = it)
                 }
             }
         }
@@ -128,7 +126,7 @@ fun TopicComment(
             modifier = Modifier.padding(top = 4.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.MoreVert,
+                painter = painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(R.string.more)
             )
         }
@@ -284,7 +282,7 @@ private fun TopicRefCommentCard(
             }
             refComment.voteCount.takeIf { it > 0 }?.let {
                 Spacer(modifier = Modifier.height(8.dp))
-                ListItemCount(iconVector = Icons.Outlined.ThumbUp, count = it)
+                ListItemCount(iconResId = R.drawable.ic_thumb_up, count = it)
             }
         }
     }

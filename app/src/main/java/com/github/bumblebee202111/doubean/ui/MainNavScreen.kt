@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Collections
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
@@ -34,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
@@ -201,7 +199,7 @@ private fun NavigationDrawerSheet(
                     label = { Text(stringResource(id = R.string.title_slide_menu_collect)) },
                     selected = false,
                     onClick = onCollectClick,
-                    icon = { Icon(Icons.Outlined.Collections, contentDescription = null) },
+                    icon = { Icon(painterResource(R.drawable.ic_bookmarks), contentDescription = null) },
                     modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                 )
             }
@@ -209,7 +207,7 @@ private fun NavigationDrawerSheet(
             NavigationDrawerItem(
                 label = { Text(text = stringResource(id = R.string.settings)) },
                 selected = false,
-                icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+                icon = { Icon(painterResource(R.drawable.ic_settings), contentDescription = null) },
                 onClick = onSettingsClick,
                 modifier = Modifier
                     .padding(vertical = 8.dp)

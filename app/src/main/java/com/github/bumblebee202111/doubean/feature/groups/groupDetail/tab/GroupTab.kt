@@ -10,12 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.NotificationAdd
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
@@ -35,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -300,7 +295,9 @@ private fun LazyListScope.tabActionsItem(
                         colors = toggleColors,
                     ) {
                         Icon(
-                            imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                            painter = painterResource(
+                                if (isPinned) R.drawable.ic_keep_filled else R.drawable.ic_keep
+                            ),
                             contentDescription = if (isPinned) {
                                 stringResource(R.string.unpin_tab)
                             } else {
@@ -327,7 +324,7 @@ private fun LazyListScope.tabActionsItem(
                         ),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Share,
+                            painter = painterResource(R.drawable.ic_share),
                             contentDescription = stringResource(R.string.share),
                             modifier = Modifier.size(18.dp),
                         )
@@ -376,11 +373,13 @@ private fun TabNotificationsButton(
         colors = colors,
     ) {
         Icon(
-            imageVector = if (notificationsEnabled) {
-                Icons.Default.Notifications
-            } else {
-                Icons.Default.NotificationAdd
-            },
+            painter = painterResource(
+                if (notificationsEnabled) {
+                    R.drawable.ic_notifications_filled
+                } else {
+                    R.drawable.ic_notification_add
+                }
+            ),
             contentDescription = stringResource(R.string.tab_notification_preferences),
             modifier = Modifier.size(18.dp),
         )

@@ -3,10 +3,6 @@ package com.github.bumblebee202111.doubean.ui.component
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,9 +15,11 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.github.bumblebee202111.doubean.R
 
 val doubeanTopAppBarHeight = 56.dp
 val doubeanExpandedTopBarContentPadding = PaddingValues(end = 16.dp, bottom = 24.dp)
@@ -127,7 +125,7 @@ fun MenuButton(
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
-            imageVector = Icons.Filled.Menu,
+            painter = painterResource(R.drawable.ic_menu),
             contentDescription = "Menu",
             tint = tint
         )
@@ -142,7 +140,7 @@ fun BackButton(
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            painter = painterResource(R.drawable.ic_arrow_back),
             contentDescription = "Back",
             tint = tint
         )
@@ -157,7 +155,7 @@ fun MoreButton(
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Icon(
-            imageVector = Icons.Filled.MoreVert,
+            painter = painterResource(R.drawable.ic_more_vert),
             contentDescription = "More",
             tint = tint
         )

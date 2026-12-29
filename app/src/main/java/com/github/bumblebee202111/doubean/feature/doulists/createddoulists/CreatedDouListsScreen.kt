@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,10 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -73,7 +70,7 @@ fun CreatedDouListsScreen(
                         if (uiState is UserDouListsUiState.Success) {
                             val currentUser = uiState.douLists.user
                             val fallbackPainter =
-                                rememberVectorPainter(image = Icons.Filled.AccountCircle)
+                                painterResource(R.drawable.ic_account_circle_filled)
                             AsyncImage(
                                 model = ImageRequest.Builder(LocalContext.current)
                                     .data(currentUser.avatar)
@@ -102,7 +99,7 @@ fun CreatedDouListsScreen(
                 actions = {
                     if (uiState is UserDouListsUiState.Error) {
                         IconButton(onClick = onRetryClick) {
-                            Icon(Icons.Default.Refresh, contentDescription = null)
+                            Icon(painterResource(R.drawable.ic_refresh), contentDescription = null)
                         }
                     }
                 },

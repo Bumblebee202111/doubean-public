@@ -1,16 +1,7 @@
 package com.github.bumblebee202111.doubean.navigation
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Collections
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Timeline
-import androidx.compose.material.icons.outlined.Collections
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Timeline
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.feature.groups.home.navigation.GroupsHomeNavKey
@@ -23,35 +14,35 @@ enum class TopLevelDestination(
     val tab: AppTab,
     val route: NavKey,
     @StringRes val labelResId: Int,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
+    @DrawableRes val selectedIconResId: Int,
+    @DrawableRes val unselectedIconResId: Int,
 ) {
     Home(
         tab = AppTab.Home,
         route = StatusesNavKey,
         labelResId = R.string.title_statuses,
-        selectedIcon = Icons.Filled.Timeline,
-        unselectedIcon = Icons.Outlined.Timeline,
+        selectedIconResId = R.drawable.ic_dynamic_feed_filled,
+        unselectedIconResId = R.drawable.ic_dynamic_feed,
     ),
     Subjects(
         tab = AppTab.Subjects,
         route = SubjectsNavKey,
         labelResId = R.string.title_subjects,
-        selectedIcon = Icons.Filled.Collections,
-        unselectedIcon = Icons.Outlined.Collections,
+        selectedIconResId = R.drawable.ic_interests_filled,
+        unselectedIconResId = R.drawable.ic_interests,
     ),
     Groups(
         tab = AppTab.Groups,
         route = GroupsHomeNavKey,
         labelResId = R.string.title_groups,
-        selectedIcon = Icons.Filled.Groups,
-        unselectedIcon = Icons.Outlined.Groups,
+        selectedIconResId = R.drawable.ic_groups_filled,
+        unselectedIconResId = R.drawable.ic_groups,
     ),
     Me(
         tab = AppTab.Me,
         route = UserProfileNavKey(),
         labelResId = R.string.title_me,
-        selectedIcon = Icons.Filled.Person,
-        unselectedIcon = Icons.Outlined.Person,
+        selectedIconResId = R.drawable.ic_person_filled,
+        unselectedIconResId = R.drawable.ic_person,
     )
 }

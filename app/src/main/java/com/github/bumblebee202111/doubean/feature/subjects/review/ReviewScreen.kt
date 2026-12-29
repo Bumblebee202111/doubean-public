@@ -2,9 +2,6 @@ package com.github.bumblebee202111.doubean.feature.subjects.review
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -21,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -141,7 +139,7 @@ private fun ReviewTopAppBar(
                             shape = MenuDefaults.itemShape(0, 2).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                    painter = painterResource(R.drawable.ic_open_in_new),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )
@@ -156,7 +154,7 @@ private fun ReviewTopAppBar(
                             shape = MenuDefaults.itemShape(1, 2).shape,
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.Public,
+                                    painter = painterResource(R.drawable.ic_public),
                                     contentDescription = null,
                                     modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                 )

@@ -2,8 +2,6 @@ package com.github.bumblebee202111.doubean.feature.groups.topic
 
 import android.content.Context
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -16,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.github.bumblebee202111.doubean.R
 import com.github.bumblebee202111.doubean.model.group.TopicComment
@@ -58,7 +57,7 @@ fun TopicCommentActionsBottomSheet(
             headlineContent = { Text(stringResource(id = R.string.share)) },
             leadingContent = {
                 Icon(
-                    imageVector = Icons.Outlined.Share,
+                    painter = painterResource(R.drawable.ic_share),
                     contentDescription = null
                 )
             },

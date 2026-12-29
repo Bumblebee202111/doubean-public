@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -255,7 +254,7 @@ internal fun FeedItemFooter(
 @Composable
 fun ExternalLinkIcon(modifier: Modifier = Modifier) {
     Icon(
-        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+        painter = painterResource(R.drawable.ic_open_in_new),
         contentDescription = null,
         modifier = modifier
             .padding(start = 8.dp, top = 2.dp)

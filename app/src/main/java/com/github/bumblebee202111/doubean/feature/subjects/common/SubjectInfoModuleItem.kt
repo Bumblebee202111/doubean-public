@@ -1,5 +1,6 @@
 package com.github.bumblebee202111.doubean.feature.subjects.common
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +24,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Reply
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.CollectionsBookmark
-import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
@@ -57,8 +50,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -104,10 +97,10 @@ import com.github.bumblebee202111.doubean.util.DateTimeStyle
 import com.github.bumblebee202111.doubean.util.toRelativeString
 import java.time.LocalDateTime
 
-enum class CountType(val icon: ImageVector) {
-    REACTIONS(Icons.AutoMirrored.Outlined.Reply),
-    USEFUL(Icons.Outlined.ThumbUp),
-    RESHARES(Icons.Outlined.Repeat);
+enum class CountType(@DrawableRes val iconResId: Int) {
+    REACTIONS(R.drawable.ic_reply),
+    USEFUL(R.drawable.ic_thumb_up),
+    RESHARES(R.drawable.ic_repeat);
 }
 
 private const val CollapsedTextMaxLines = 4
@@ -216,11 +209,13 @@ fun LazyListScope.subjectInfoSongsModuleItem(songs: List<String>) {
                     )
                     Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                     Icon(
-                        imageVector = if (expanded) {
-                            Icons.Default.KeyboardArrowUp
-                        } else {
-                            Icons.Default.KeyboardArrowDown
-                        },
+                        painter = painterResource(
+                            if (expanded) {
+                                R.drawable.ic_keyboard_arrow_up
+                            } else {
+                                R.drawable.ic_keyboard_arrow_down
+                            }
+                        ),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
@@ -298,7 +293,7 @@ fun LazyListScope.subjectInfoTrailersModuleItem(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Filled.PlayArrow,
+                                    painter = painterResource(R.drawable.ic_play_arrow_filled),
                                     contentDescription = stringResource(id = R.string.play_trailer),
                                     tint = Color.White,
                                     modifier = Modifier.size(28.dp)
@@ -426,7 +421,7 @@ fun LazyListScope.subjectInfoBookSeriesModuleItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.CollectionsBookmark,
+                    painter = painterResource(R.drawable.ic_collections_bookmark),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
@@ -624,7 +619,7 @@ private fun InterestItem(
         Spacer(modifier = Modifier.size(12.dp))
 
         ListItemCount(
-            iconVector = Icons.Outlined.ThumbUp,
+            iconResId = R.drawable.ic_thumb_up,
             count = interest.voteCount
         )
     }
@@ -794,7 +789,7 @@ private fun ReviewStats(review: SubjectReview) {
             review.resharesCount.takeIf { it > 0 }?.let { CountType.RESHARES to it }
         ).forEach { (type, count) ->
             ListItemCount(
-                iconVector = type.icon,
+                iconResId = type.iconResId,
                 count = count
             )
         }
