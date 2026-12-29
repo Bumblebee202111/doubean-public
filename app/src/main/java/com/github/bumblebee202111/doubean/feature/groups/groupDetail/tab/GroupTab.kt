@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.NotificationAdd
 import androidx.compose.material.icons.filled.Notifications
@@ -102,7 +101,6 @@ fun GroupTab(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroupTab(
     tabId: String?,
@@ -275,11 +273,7 @@ private fun LazyListScope.tabActionsItem(
                     checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
-                val toggleShapes = IconButtonDefaults.toggleableShapes(
-                    shape = CircleShape,
-                    pressedShape = MaterialTheme.shapes.small,
-                    checkedShape = MaterialTheme.shapes.medium,
-                )
+                val toggleShapes = IconButtonDefaults.toggleableShapes()
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -326,10 +320,7 @@ private fun LazyListScope.tabActionsItem(
                             }
                             ShareUtil.share(context, shareText)
                         },
-                        shapes = IconButtonDefaults.shapes(
-                            shape = CircleShape,
-                            pressedShape = MaterialTheme.shapes.small,
-                        ),
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = neutralContainerColor,
                             contentColor = neutralContentColor,

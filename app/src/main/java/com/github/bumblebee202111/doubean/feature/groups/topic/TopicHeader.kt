@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.ThumbUp
@@ -386,10 +385,7 @@ private fun TopicActionBar(
 
             FilledTonalIconButton(
                 onClick = { shareTopic(context, topic) },
-                shapes = IconButtonDefaults.shapes(
-                    shape = CircleShape,
-                    pressedShape = MaterialTheme.shapes.small,
-                ),
+                shapes = IconButtonDefaults.shapes(),
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                     containerColor = neutralContainerColor,
                     contentColor = neutralContentColor,
