@@ -5,10 +5,10 @@ import androidx.paging.PagingState
 import com.github.bumblebee202111.doubean.core.network.api.UserApiService
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectType
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterestWithSubject
-import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectWithInterest
-import com.github.bumblebee202111.doubean.core.network.model.toNetworkSubjectType
 import com.github.bumblebee202111.doubean.data.paging.safePagingLoad
 import com.github.bumblebee202111.doubean.data.subject.toNetworkStatus
+import com.github.bumblebee202111.doubean.data.subject.toNetworkSubjectType
+import com.github.bumblebee202111.doubean.data.subject.toSubjectWithInterest
 import com.github.bumblebee202111.doubean.model.subject.Subject
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectType

@@ -1,10 +1,14 @@
 package com.github.bumblebee202111.doubean.data.user
 
+import com.github.bumblebee202111.doubean.core.network.model.NetworkSimpleUser
+import com.github.bumblebee202111.doubean.core.network.model.fangorns.NetworkOwner
+import com.github.bumblebee202111.doubean.core.network.model.fangorns.NetworkProfileImage
 import com.github.bumblebee202111.doubean.core.network.model.fangorns.NetworkUser
 import com.github.bumblebee202111.doubean.core.network.model.fangorns.NetworkUserDetail
-import com.github.bumblebee202111.doubean.core.network.model.fangorns.toProfileImage
 import com.github.bumblebee202111.doubean.data.db.model.UserEntity
+import com.github.bumblebee202111.doubean.model.SimpleUser
 import com.github.bumblebee202111.doubean.model.user.HiddenTypeInProfile
+import com.github.bumblebee202111.doubean.model.user.ProfileImage
 import com.github.bumblebee202111.doubean.model.user.User
 import com.github.bumblebee202111.doubean.model.user.UserDetail
 
@@ -40,3 +44,15 @@ fun NetworkUserDetail.toUserEntity() =
 
 fun NetworkUser.toUser() =
     User(id = id, uid = uid, name = name, avatar = avatar, uri = uri, alt = alt)
+
+fun NetworkOwner.toUser() =
+    User(id = id, uid = id, name = name, avatar = avatar, uri = uri, alt = alt)
+
+fun NetworkSimpleUser.toSimpleUser() = SimpleUser(id = id, name = name, avatar = avatar)
+
+fun NetworkProfileImage.toProfileImage() = ProfileImage(
+    color = color,
+    isDefault = isDefault,
+    large = large,
+    normal = normal
+)

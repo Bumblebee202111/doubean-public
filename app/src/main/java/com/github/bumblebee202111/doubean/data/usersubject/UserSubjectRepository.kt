@@ -7,13 +7,13 @@ import com.github.bumblebee202111.doubean.core.network.api.UserApiService
 import com.github.bumblebee202111.doubean.core.network.model.NetworkUserProfileSubjects
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterest
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectInterestWithSubject
-import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectInterest
-import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectWithInterest
-import com.github.bumblebee202111.doubean.core.network.model.toMySubjects
-import com.github.bumblebee202111.doubean.core.network.model.toNetworkSubjectType
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
+import com.github.bumblebee202111.doubean.data.subject.toMySubjects
 import com.github.bumblebee202111.doubean.data.subject.toNetworkStatus
+import com.github.bumblebee202111.doubean.data.subject.toNetworkSubjectType
+import com.github.bumblebee202111.doubean.data.subject.toSubjectInterest
 import com.github.bumblebee202111.doubean.data.subject.toSubjectInterestWithUserList
+import com.github.bumblebee202111.doubean.data.subject.toSubjectWithInterest
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.subject.MySubject
 import com.github.bumblebee202111.doubean.model.subject.Subject

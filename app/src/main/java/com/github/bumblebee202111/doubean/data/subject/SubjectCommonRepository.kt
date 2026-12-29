@@ -2,13 +2,11 @@ package com.github.bumblebee202111.doubean.data.subject
 
 import com.github.bumblebee202111.doubean.core.network.api.SubjectApiService
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectModules
-import com.github.bumblebee202111.doubean.core.network.model.fangorns.toPhotoList
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkRecommend
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkReviewDetail
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectReviewList
-import com.github.bumblebee202111.doubean.core.network.model.toBook
-import com.github.bumblebee202111.doubean.core.network.model.toNetworkSubjectType
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
+import com.github.bumblebee202111.doubean.data.common.toPhotoList
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.PhotoList
 import com.github.bumblebee202111.doubean.model.subject.BookVersions

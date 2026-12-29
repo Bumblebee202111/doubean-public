@@ -9,8 +9,6 @@ import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSimp
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSong
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkTvDetail
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkVendor
-import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectInterest
-import com.github.bumblebee202111.doubean.core.network.model.toRating
 import com.github.bumblebee202111.doubean.model.subject.BookDetail
 import com.github.bumblebee202111.doubean.model.subject.BookSeries
 import com.github.bumblebee202111.doubean.model.subject.MovieDetail

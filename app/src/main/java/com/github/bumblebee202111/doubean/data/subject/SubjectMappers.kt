@@ -9,8 +9,6 @@ import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectModul
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectType
 import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectWithInterest
 import com.github.bumblebee202111.doubean.core.network.model.fangorns.NetworkSizedPhoto
-import com.github.bumblebee202111.doubean.core.network.model.fangorns.asEntityAndExternalModel
-import com.github.bumblebee202111.doubean.core.network.model.fangorns.toPhoto
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkCelebrity
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkCreditList
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkRecommendSubject
@@ -27,14 +25,9 @@ import com.github.bumblebee202111.doubean.core.network.model.subject.elessar.Net
 import com.github.bumblebee202111.doubean.core.network.model.subject.elessar.NetworkElessarSubject
 import com.github.bumblebee202111.doubean.core.network.model.subject.elessar.NetworkExtra
 import com.github.bumblebee202111.doubean.core.network.model.subject.elessar.NetworkWork
-import com.github.bumblebee202111.doubean.core.network.model.subject.toSubjectInterest
-import com.github.bumblebee202111.doubean.core.network.model.toBackgroundColorScheme
-import com.github.bumblebee202111.doubean.core.network.model.toNonNullRating
-import com.github.bumblebee202111.doubean.core.network.model.toRating
-import com.github.bumblebee202111.doubean.core.network.model.toSubjectInterestStatus
-import com.github.bumblebee202111.doubean.core.network.model.toSubjectType
-import com.github.bumblebee202111.doubean.core.network.model.toSubjectWithInterest
-import com.github.bumblebee202111.doubean.core.network.model.toSubjectWithRank
+import com.github.bumblebee202111.doubean.data.common.asEntityAndExternalModel
+import com.github.bumblebee202111.doubean.data.common.toBackgroundColorScheme
+import com.github.bumblebee202111.doubean.data.common.toPhoto
 import com.github.bumblebee202111.doubean.data.user.toUser
 import com.github.bumblebee202111.doubean.model.subject.Celebrity
 import com.github.bumblebee202111.doubean.model.subject.CreditList
@@ -50,7 +43,6 @@ import com.github.bumblebee202111.doubean.model.subject.ReviewDetail
 import com.github.bumblebee202111.doubean.model.subject.ReviewSubject
 import com.github.bumblebee202111.doubean.model.subject.SubjectCollection
 import com.github.bumblebee202111.doubean.model.subject.SubjectCollectionItem
-import com.github.bumblebee202111.doubean.model.subject.SubjectInterestStatus
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestWithUser
 import com.github.bumblebee202111.doubean.model.subject.SubjectInterestWithUserList
 import com.github.bumblebee202111.doubean.model.subject.SubjectModule
@@ -59,15 +51,6 @@ import com.github.bumblebee202111.doubean.model.subject.SubjectReviewList
 import com.github.bumblebee202111.doubean.model.subject.SubjectType
 import com.github.bumblebee202111.doubean.model.subject.Vendor
 
-
-fun SubjectInterestStatus.toNetworkStatus(): NetworkSubjectInterestStatus {
-    return when (this) {
-        SubjectInterestStatus.MARK_STATUS_DOING -> NetworkSubjectInterestStatus.MARK_STATUS_DOING
-        SubjectInterestStatus.MARK_STATUS_DONE -> NetworkSubjectInterestStatus.MARK_STATUS_DONE
-        SubjectInterestStatus.MARK_STATUS_MARK -> NetworkSubjectInterestStatus.MARK_STATUS_MARK
-        SubjectInterestStatus.MARK_STATUS_UNMARK -> NetworkSubjectInterestStatus.MARK_STATUS_UNMARK
-    }
-}
 
 fun NetworkCreditList.toCreditList() = CreditList(
     items = items?.map(NetworkCelebrity::toCelebrity) ?: emptyList(),

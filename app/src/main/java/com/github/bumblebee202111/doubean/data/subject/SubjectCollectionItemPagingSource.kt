@@ -3,7 +3,6 @@ package com.github.bumblebee202111.doubean.data.subject
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.github.bumblebee202111.doubean.core.network.api.SubjectApiService
-import com.github.bumblebee202111.doubean.core.network.model.toSubjectWithRankAndInterest
 import com.github.bumblebee202111.doubean.data.paging.safePagingLoad
 import com.github.bumblebee202111.doubean.model.subject.SubjectWithRankAndInterest
 import java.util.concurrent.ConcurrentHashMap

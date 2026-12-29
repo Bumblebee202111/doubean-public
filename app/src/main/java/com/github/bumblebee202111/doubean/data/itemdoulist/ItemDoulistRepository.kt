@@ -2,8 +2,8 @@ package com.github.bumblebee202111.doubean.data.itemdoulist
 
 import com.github.bumblebee202111.doubean.core.network.api.DouListApiService
 import com.github.bumblebee202111.doubean.core.network.model.common.CollectTypeRequestPaths
-import com.github.bumblebee202111.doubean.core.network.model.structure.toCollectionItem
 import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
+import com.github.bumblebee202111.doubean.data.doulist.toCollectionItem
 import com.github.bumblebee202111.doubean.data.doulist.toDouListItem
 import com.github.bumblebee202111.doubean.data.doulist.toItemDouLists
 import com.github.bumblebee202111.doubean.model.common.CollectType

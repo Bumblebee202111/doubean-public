@@ -6,9 +6,10 @@ import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkDou
 import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkItemDouList
 import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkItemDouLists
 import com.github.bumblebee202111.doubean.core.network.model.doulists.NetworkMyCollectedItemDouList
-import com.github.bumblebee202111.doubean.core.network.model.fangorns.toColorScheme
-import com.github.bumblebee202111.doubean.core.network.model.toNonNullRating
+import com.github.bumblebee202111.doubean.core.network.model.structure.NetworkCollectionItem
+import com.github.bumblebee202111.doubean.data.common.toColorScheme
 import com.github.bumblebee202111.doubean.data.common.toFeedItem
+import com.github.bumblebee202111.doubean.data.subject.toNonNullRating
 import com.github.bumblebee202111.doubean.data.user.toUser
 import com.github.bumblebee202111.doubean.model.doulist.DouList
 import com.github.bumblebee202111.doubean.model.doulist.DouListItem
@@ -17,6 +18,7 @@ import com.github.bumblebee202111.doubean.model.doulist.DouLists
 import com.github.bumblebee202111.doubean.model.doulist.ItemDouList
 import com.github.bumblebee202111.doubean.model.doulist.ItemDouLists
 import com.github.bumblebee202111.doubean.model.doulist.MyCollectedItemDouList
+import com.github.bumblebee202111.doubean.model.structure.CollectionItem
 
 fun NetworkDouList.toDouList(): DouList = DouList(
     id = this.id,
@@ -132,3 +134,7 @@ fun NetworkMyCollectedItemDouList.toMyCollectedItemDouList(): MyCollectedItemDou
         doulistType = this.doulistType,
         listType = this.listType
     )
+
+fun NetworkCollectionItem.toCollectionItem() = CollectionItem(
+    isCollected = isCollected,
+)
