@@ -5,7 +5,7 @@ import com.github.bumblebee202111.doubean.core.network.model.NetworkSubjectModul
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkRecommend
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkReviewDetail
 import com.github.bumblebee202111.doubean.core.network.model.subject.NetworkSubjectReviewList
-import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
+import com.github.bumblebee202111.doubean.data.util.makeApiCall
 import com.github.bumblebee202111.doubean.data.common.toPhotoList
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.PhotoList

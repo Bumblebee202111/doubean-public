@@ -1,7 +1,7 @@
 package com.github.bumblebee202111.doubean.data.subject
 
 import com.github.bumblebee202111.doubean.core.network.api.SubjectApiService
-import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
+import com.github.bumblebee202111.doubean.data.util.makeApiCall
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.subject.SubjectSearchResult
 import com.github.bumblebee202111.doubean.model.subject.SubjectsSearchType

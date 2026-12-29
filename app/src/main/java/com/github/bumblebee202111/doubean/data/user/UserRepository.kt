@@ -1,7 +1,7 @@
 package com.github.bumblebee202111.doubean.data.user
 
 import com.github.bumblebee202111.doubean.core.network.api.UserApiService
-import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
+import com.github.bumblebee202111.doubean.data.util.makeApiCall
 import com.github.bumblebee202111.doubean.data.db.dao.UserDao
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.user.ProfileCommunityContribution

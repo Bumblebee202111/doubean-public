@@ -1,7 +1,7 @@
 package com.github.bumblebee202111.doubean.data.doulist
 
 import com.github.bumblebee202111.doubean.core.network.api.DouListApiService
-import com.github.bumblebee202111.doubean.core.network.util.makeApiCall
+import com.github.bumblebee202111.doubean.data.util.makeApiCall
 import com.github.bumblebee202111.doubean.model.AppResult
 import com.github.bumblebee202111.doubean.model.doulist.DouList
 import com.github.bumblebee202111.doubean.model.doulist.DouListPostItem
