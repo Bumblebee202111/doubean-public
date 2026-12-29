@@ -19,6 +19,7 @@ import com.github.bumblebee202111.doubean.model.group.TopicComment
 import com.github.bumblebee202111.doubean.model.group.TopicCommentSortBy
 import com.github.bumblebee202111.doubean.ui.common.SnackbarManager
 import com.github.bumblebee202111.doubean.ui.common.collection.CollectionHandler
+import com.github.bumblebee202111.doubean.ui.component.RexxarWebViewPool
 import com.github.bumblebee202111.doubean.ui.model.toUiMessage
 import com.github.bumblebee202111.doubean.ui.stateInUi
 import com.github.bumblebee202111.doubean.ui.util.asUiMessage
@@ -36,6 +37,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+internal fun topicWebViewPoolKey(topicId: String) = "topic_$topicId"
+
 @HiltViewModel(assistedFactory = TopicViewModel.Factory::class)
 class TopicViewModel @AssistedInject constructor(
     private val authRepository: AuthRepository,
@@ -183,7 +187,7 @@ class TopicViewModel @AssistedInject constructor(
 
     override fun onCleared() {
         super.onCleared()
-        TopicWebViewPool.release(topicId)
+        RexxarWebViewPool.release(topicWebViewPoolKey(topicId))
     }
 
     @AssistedFactory
